@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs><pattern id="p" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(135)">
+    <rect width="24" height="24" fill="#EAF3E3"/><rect width="12" height="24" fill="#E1EED6"/></pattern></defs>
+  <rect width="800" height="600" fill="url(#p)"/>
+  <g fill="none" stroke="#8BCB35" stroke-width="3" stroke-linecap="round">
+    <rect x="250" y="180" width="300" height="220" rx="26" stroke-dasharray="10 10"/>
+    <circle cx="400" cy="265" r="34"/><path d="M300 390l70-70 60 60 45-40 85 70"/>
+  </g>
+  <text x="400" y="460" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="34" font-weight="700" fill="#285A32">بعد — مكان صورة</text>
+  <text x="400" y="500" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="22" fill="#707970">تُستبدل بصورة العميل بعد إذنه</text>
+</svg>

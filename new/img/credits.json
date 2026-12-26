@@ -1,0 +1,23 @@
+{
+ "hero-food": {
+  "file": "img/hero-food.jpg",
+  "title": "File:Healthy Vegetable Bowl.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "FitTasteTic",
+  "page": "https://commons.wikimedia.org/wiki/File:Healthy_Vegetable_Bowl.jpg"
+ },
+ "chicken": {
+  "file": "img/chicken.jpg",
+  "title": "File:Chicken and Zucchini dinner.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Infrogmation\" title=\"User:Infrogmation\">Infrogmation of New Orleans</a>",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicken_and_Zucchini_dinner.jpg"
+ },
+ "gym": {
+  "file": "img/gym.jpg",
+  "title": "File:Attractive man lifting dumbbell weight for exercise in fitness gym.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Nenad Stojkovic",
+  "page": "https://commons.wikimedia.org/wiki/File:Attractive_man_lifting_dumbbell_weight_for_exercise_in_fitness_gym.jpg"
+ }
+}
