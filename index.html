@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AY Nutrition | تغذية وتدريب مع أحمد ياسر</title>
+<meta name="description" content="خطة تغذية على مقاسك وتدريب اختياري ومتابعة على واتساب مع أحمد ياسر.">
+<meta name="theme-color" content="#0b1a12">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="">
+<div class="draftbar draft-only"><span>نسخة مراجعة — كل الكلام والأسعار من ملف واحد</span>
+  <a href="editor.html">عدّل المحتوى</a></div>
+<header class="site-header">
+  <div class="wrap hd">
+    <a class="brand" href="index.html" aria-label="الرئيسية"><span class="brand__mark"><img src="assets/logo.png" alt=""></span>
+      <span class="brand__txt"><span data-brand></span><small data-tagline></small></span></a>
+    <nav class="nav" aria-label="التنقل"><a href="index.html" aria-current="page" data-c="nav.home"></a><a href="plans.html" data-c="nav.plans"></a><a href="courses.html" data-c="nav.courses"></a><a href="book.html" data-c="nav.book"></a><a href="certificates.html" data-c="nav.certificates"></a><a href="app.html" data-c="nav.app"></a><a href="contact.html" data-c="nav.contact"></a></nav>
+    <div class="hd__cta">
+      <a class="btn btn--sm" href="#" data-wa data-msg="wa.general" data-c="nav.order"></a>
+      <button class="burger" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="mobile-nav" id="mobileNav"><a href="index.html" aria-current="page" data-c="nav.home"></a><a href="plans.html" data-c="nav.plans"></a><a href="courses.html" data-c="nav.courses"></a><a href="book.html" data-c="nav.book"></a><a href="certificates.html" data-c="nav.certificates"></a><a href="app.html" data-c="nav.app"></a><a href="contact.html" data-c="nav.contact"></a><a class="btn btn--block" href="#" data-wa data-msg="wa.general" data-c="nav.order"></a></div>
+<main>
+<template id="tpl-trust"><span><svg viewBox="0 0 24 24" aria-hidden="true" class=""><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span data-c="."></span></span></template><template id="tpl-feat"><li><svg viewBox="0 0 24 24" aria-hidden="true" class=""><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span data-c="."></span></li></template><template id="tpl-tier">
+  <div class="card tier" data-cls-if="hot" data-cls="tier--hot">
+    <span class="tier__tag" data-c="tag" data-hide-empty></span>
+    <div class="tier__name" data-c="name"></div>
+    <div class="tier__desc" data-c="desc"></div>
+    <div class="tier__price"><b class="num" data-c="price"></b><em data-c="plans.currency"></em></div>
+    <div class="tier__per"><span data-c="plans.durLabel"></span> <span data-c="per"></span></div>
+    <ul data-list="features" data-tpl="tpl-feat"></ul>
+    <a class="btn btn--block" href="#" data-wa data-msg="wa" data-c="plans.tierCta"></a>
+    <a class="btn btn--block btn--ghost" href="plans.html" data-href="page" data-c="plans.tierMore" style="margin-top:8px"></a>
+  </div>
+</template><template id="tpl-course">
+  <a class="card card--link" href="courses.html" data-href="page">
+    <div class="card__ico" data-ico="icon"></div>
+    <h3 data-c="name"></h3><p class="small muted" data-c="short"></p>
+    <span class="card__kicker" data-c="courses.more"></span>
+  </a>
+</template><template id="tpl-why">
+  <div class="card"><div class="card__ico" data-ico="icon"></div>
+    <h3 data-c="title"></h3><p class="small muted" data-c="text"></p></div>
+</template><template id="tpl-step">
+  <div class="step"><div class="step__n" data-idx></div>
+    <div><h4 data-c="title"></h4><p data-c="text"></p></div></div>
+</template><template id="tpl-gal">
+  <div class="gal__item"><div class="ph ph--tall" data-img="img"><svg viewBox="0 0 24 24" aria-hidden="true" class=""><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg><span data-c="label"></span></div>
+    <div class="gal__cap" data-c="cap"></div></div>
+</template>
+
+<section class="hero"><div class="wrap hero__grid">
+  <div class="rv">
+    <span class="kicker" data-c="home.hero.kicker"></span>
+    <h1><span data-c="home.hero.h1a"></span><br><span data-c="home.hero.h1b"></span></h1>
+    <svg class="brush" viewBox="0 0 300 12" aria-hidden="true"><path d="M2 8c30-6 60-6 90-4s60 4 106-2" fill="none" stroke="#c9e34a" stroke-width="4" stroke-linecap="round"/></svg>
+    <p class="hero__sub" style="margin-top:16px" data-c="home.hero.sub"></p>
+    <div class="btnrow">
+      <a class="btn" href="#" data-wa data-msg="wa.general" data-c="home.hero.cta1"></a>
+      <a class="btn btn--ghost" href="plans.html" data-c="home.hero.cta2"></a>
+    </div>
+    <div class="trust" data-list="home.hero.trust" data-tpl="tpl-trust"></div>
+  </div>
+  <div class="hero__art rv">
+    <img class="hero__img" src="assets/photo-hero.jpg" alt="">
+    <div class="hero__badge"><svg viewBox="0 0 24 24" aria-hidden="true" class=""><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.7-4.2-.2-.2-1.1-1.5-1.1-2.8s.7-2 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.7-.1 1.2z"/></svg><span><span data-c="home.hero.badgeA"></span> <b data-c="home.hero.badgeB"></b></span></div>
+  </div>
+</div></section>
+
+<section class="sec sec--alt"><div class="wrap">
+  <div class="center rv"><span class="kicker" data-c="home.courses.kicker"></span>
+    <h2 data-c="home.courses.h2"></h2><p class="lead center" data-c="home.courses.lead"></p></div>
+  <div class="grid grid--2" style="margin-top:24px" data-list="courses.items" data-limit="2" data-tpl="tpl-course"></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="center rv"><span class="kicker" data-c="home.why.kicker"></span><h2 data-c="home.why.h2"></h2></div>
+  <div class="grid grid--3" style="margin-top:24px" data-list="home.why.items" data-tpl="tpl-why"></div>
+</div></section>
+
+<section class="sec sec--alt" data-hide-if-empty="home.results.items"><div class="wrap">
+  <div class="center rv"><span class="kicker" data-c="home.results.kicker"></span>
+    <h2 data-c="home.results.h2"></h2><p class="lead center" data-c="home.results.lead"></p></div>
+  <div class="gal rv" style="margin-top:22px">
+    <div class="gal__track" data-list="home.results.items" data-tpl="tpl-gal"></div>
+    <div class="gal__nav"><button type="button" data-dir="prev" aria-label="السابق">›</button><button type="button" data-dir="next" aria-label="التالي">‹</button></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="center rv"><span class="kicker" data-c="home.steps.kicker"></span><h2 data-c="home.steps.h2"></h2></div>
+  <div class="grid grid--2" style="margin-top:20px; align-items:center">
+    <div class="rv"><div class="steps" data-list="home.steps.items" data-tpl="tpl-step"></div></div>
+    <div class="rv"><div class="ph ph--wide"><svg viewBox="0 0 24 24" aria-hidden="true" class=""><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg><span data-c="home.steps.imgNote"></span></div></div>
+  </div>
+</div></section>
+
+<section class="sec sec--alt" id="tiers"><div class="wrap">
+  <div class="center rv"><span class="kicker" data-c="plans.tiersHead.kicker"></span><h2 data-c="plans.tiersHead.h2"></h2></div>
+  <div class="grid grid--3" style="margin-top:26px" data-list="plans.items" data-tpl="tpl-tier"></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="grid grid--2" style="gap:26px; align-items:center">
+    <div class="rv"><span class="kicker" data-c="home.about.kicker"></span><h2 data-c="home.about.h2"></h2>
+      <p class="muted" data-c="home.about.bio"></p>
+      <div class="btnrow"><a class="btn" href="#" data-wa data-msg="wa.ask" data-c="home.about.cta"></a></div></div>
+    <div class="rv"><img class="about__img" src="assets/photo-about.jpg" alt=""></div>
+  </div>
+</div></section>
+<section class="sec"><div class="wrap"><div class="band rv">
+  <h2 data-c="home.cta.h2"></h2><p class="muted" data-c="home.cta.p"></p>
+  <div class="btnrow" style="justify-content:center">
+    <a class="btn" href="#" data-wa data-msg="wa.start" data-c="home.cta.b1"></a>
+    <a class="btn btn--ghost" href="plans.html" data-c="home.cta.b2"></a>
+  </div></div></div></section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="ft">
+      <div>
+        <a class="brand" href="index.html"><span class="brand__mark"><img src="assets/logo.png" alt=""></span>
+          <span class="brand__txt"><span data-brand></span><small data-tagline></small></span></a>
+        <p class="small muted" data-c="footer.about"></p>
+        <div class="socials"><a href="#" data-social="instagram">انستجرام</a><a href="#" data-social="facebook">فيسبوك</a><a href="#" data-social="tiktok">تيك توك</a><a href="#" data-social="youtube">يوتيوب</a></div>
+      </div>
+      <div>
+        <h4 data-c="footer.col1"></h4>
+        <a href="plans.html" data-c="nav.plans"></a>
+        <a href="courses.html" data-c="nav.courses"></a>
+        <a href="book.html" data-c="nav.book"></a>
+        <a href="certificates.html" data-c="nav.certificates"></a>
+      </div>
+      <div>
+        <h4 data-c="footer.col2"></h4>
+        <a href="app.html" data-c="nav.app"></a>
+        <a href="faq.html" data-c="nav.faq"></a>
+        <a href="contact.html" data-c="nav.contact"></a>
+        <a href="terms.html" data-c="nav.terms"></a>
+      </div>
+    </div>
+    <div class="copy">
+      <span class="small">© <span data-year></span> <span data-brand></span> — <span data-c="footer.rights"></span></span>
+      <span class="small" data-c="footer.photos"></span>
+    </div>
+  </div>
+</footer>
+<a class="wa-float" href="#" data-wa data-msg="wa.general" aria-label="تواصل على واتساب"><svg viewBox="0 0 24 24" aria-hidden="true" class=""><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.7-4.2-.2-.2-1.1-1.5-1.1-2.8s.7-2 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.7-.1 1.2z"/></svg></a>
+
+<script src="assets/content.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

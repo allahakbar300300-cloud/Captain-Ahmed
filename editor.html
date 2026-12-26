@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>تعديل محتوى الموقع</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.ed{max-width:860px;margin:0 auto;padding:18px}
+.ed h1{font-size:24px}
+.ed fieldset{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}
+.ed legend{font-weight:800;color:#c9e34a;padding:0 8px;font-size:15px}
+.ed fieldset fieldset{background:rgba(255,255,255,.02)}
+.ed .field{margin-bottom:10px}
+.ed textarea{min-height:80px}
+.ed .bar{position:sticky;top:0;z-index:5;background:rgba(11,26,18,.97);padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);margin-bottom:14px}
+.ed .hint2{font-size:12.5px;color:var(--muted)}
+</style></head>
+<body><div class="ed">
+<h1>تعديل محتوى الموقع</h1>
+<p class="small muted">عدّل أي خانة هنا واضغط «حمّل content.js»، وبعدين ارفع الملف اللي نزل مكان القديم في مجلد assets. مفيش حاجة بتتحفظ على النت، كله على جهازك.</p>
+<div class="bar"><button class="btn" id="dl">حمّل content.js</button><span class="hint2" id="cnt"></span></div>
+<div id="form"></div>
+</div>
+<script src="assets/content.js"></script>
+<script>
+(function(){
+  var C = window.CONTENT, root = document.getElementById('form'), n = 0, box = root;
+  var TITLES = {site:'بيانات الموقع', social:'روابط السوشيال', nav:'القائمة', footer:'الفوتر', wa:'رسايل واتساب',
+    home:'الصفحة الرئيسية', plans:'الخطط والأسعار', courses:'الكورسات', book:'الكتاب', certificates:'الشهادات',
+    app:'التطبيق', contact:'تواصل', faq:'الأسئلة الشائعة', terms:'الشروط'};
+  function fs(title, into){ var f = document.createElement('fieldset'), l = document.createElement('legend');
+    l.textContent = title; f.appendChild(l); into.appendChild(f); return f; }
+  function field(p, v, into){
+    var d = document.createElement('div'), l = document.createElement('label'), inp;
+    d.className = 'field'; l.textContent = p;
+    if (typeof v === 'boolean') { inp = document.createElement('input'); inp.type = 'checkbox'; inp.checked = v; }
+    else if (typeof v === 'number') { inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.value = v; }
+    else if (String(v).length > 70) { inp = document.createElement('textarea'); inp.value = v; }
+    else { inp = document.createElement('input'); inp.type = 'text'; inp.value = v; }
+    inp.setAttribute('data-path', p); inp.setAttribute('data-kind', typeof v);
+    d.appendChild(l); d.appendChild(inp); into.appendChild(d); n++;
+  }
+  function walk(obj, path, into){
+    Object.keys(obj).forEach(function(k){
+      if (k.charAt(0) === '_') return;
+      var v = obj[k], p = path ? path + '.' + k : k;
+      if (v && typeof v === 'object' && !Array.isArray(v)) {
+        var f = fs((TITLES[p] || k) + ' — ' + p, into);
+        walk(v, p, f);
+      } else if (Array.isArray(v)) {
+        var f2 = fs(k + ' — ' + p + ' (' + v.length + ')', into);
+        if (!v.length) { var e = document.createElement('p'); e.className = 'small muted'; e.textContent = 'فاضية'; f2.appendChild(e); }
+        else if (typeof v[0] === 'string' || typeof v[0] === 'number') {
+          var d0 = document.createElement('div'); d0.className = 'field';
+          var ta = document.createElement('textarea'); ta.value = v.join('\n');
+          ta.setAttribute('data-path', p); ta.setAttribute('data-kind', 'lines');
+          d0.appendChild(ta); f2.appendChild(d0); n++;
+        } else {
+          v.forEach(function(item, i){
+            var f3 = fs('#' + (i + 1), f2);
+            if (item && typeof item === 'object') walk(item, p + '.' + i, f3);
+            else field(p + '.' + i, item, f3);
+          });
+        }
+      } else field(p, v, into);
+    });
+  }
+  walk(C, '', box);
+  document.getElementById('cnt').textContent = n + ' خانة';
+
+  function setPath(o, path, val){ var ps = path.split('.'); for (var i = 0; i < ps.length - 1; i++) o = o[ps[i]]; o[ps[ps.length - 1]] = val; }
+  function apply(){
+    root.querySelectorAll('[data-path]').forEach(function(el){
+      var k = el.getAttribute('data-kind'), v;
+      if (k === 'boolean') v = el.checked;
+      else if (k === 'number') v = parseFloat(el.value) || 0;
+      else if (k === 'lines') v = el.value.split('\n').filter(function(x){ return x.trim() !== ''; });
+      else v = el.value;
+      setPath(C, el.getAttribute('data-path'), v);
+    });
+    return C;
+  }
+  var KEYRE = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+  function ser(v, ind){
+    var pad = '  '.repeat(ind), pad2 = '  '.repeat(ind + 1);
+    if (v === null || v === undefined) return '""';
+    if (typeof v === 'string') return JSON.stringify(v);
+    if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+    if (Array.isArray(v)) {
+      if (!v.length) return '[]';
+      var simple = v.every(function(x){ return typeof x !== 'object' || x === null; });
+      if (simple) return '[' + v.map(function(x){ return typeof x === 'string' ? JSON.stringify(x) : String(x); }).join(', ') + ']';
+      return '[\n' + v.map(function(x){ return pad2 + ser(x, ind + 1); }).join(',\n') + '\n' + pad + ']';
+    }
+    var ks = Object.keys(v);
+    if (!ks.length) return '{}';
+    return '{\n' + ks.map(function(k){
+      return pad2 + (KEYRE.test(k) ? k : JSON.stringify(k)) + ': ' + ser(v[k], ind + 1);
+    }).join(',\n') + '\n' + pad + '}';
+  }
+  document.getElementById('dl').addEventListener('click', function(){
+    apply();
+    var head = '/* content.js — كل كلام الموقع وأسعاره وروابطه في الملف ده بس\n' +
+      '   عدّل القيم هنا، احفظ، وارفع الملف مكان القديم في مجلد assets.\n' +
+      '   القيم اللي مكتوب جانبها «اقتراح» محتاجة تأكيد. */\n';
+    var body = 'window.CONTENT = {\n' + Object.keys(C).map(function(k){
+      var note = TITLES[k] ? '  /* ---------- ' + TITLES[k] + ' ---------- */\n' : '';
+      return note + '  ' + (KEYRE.test(k) ? k : JSON.stringify(k)) + ': ' + ser(C[k], 1);
+    }).join(',\n\n') + '\n};\n';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([head + body], { type: 'text/javascript;charset=utf-8' }));
+    a.download = 'content.js';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+})();
+</script></body></html>
