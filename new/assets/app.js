@@ -4,7 +4,9 @@
    ========================================================= */
 (function () {
   "use strict";
-  var C = window.CONTENT || {};
+  var LANG = "ar";
+  try { LANG = localStorage.getItem("ay-lang") === "en" ? "en" : "ar"; } catch (e) {}
+  var C = (LANG === "en" ? window.CONTENT_EN : window.CONTENT) || window.CONTENT || {};
 
   /* ---------------- helpers ---------------- */
   function get(path, root) {
@@ -231,6 +233,26 @@
       es.forEach(function (e) { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } });
     }, { threshold: .5 });
     items.forEach(function (n) { io.observe(n); });
+  }
+
+  /* ---------------- language ---------------- */
+  function initLang() {
+    var H = document.documentElement;
+    H.setAttribute("lang", LANG);
+    H.setAttribute("dir", LANG === "en" ? "ltr" : "rtl");
+    els("[data-lang-toggle]").forEach(function (b) {
+      b.textContent = LANG === "en" ? "ع" : "EN";
+      b.setAttribute("aria-label", LANG === "en" ? "العربية" : "English");
+      b.addEventListener("click", function () {
+        try { localStorage.setItem("ay-lang", LANG === "en" ? "ar" : "en"); } catch (e) {}
+        location.reload();
+      });
+    });
+    var h1 = el("h1");
+    if (h1 && h1.textContent.trim()) document.title = h1.textContent.trim() + " | AY Nutrition";
+    var lead = el(".phero .lead") || el(".hero__lead");
+    var md = document.querySelector('meta[name="description"]');
+    if (lead && md && lead.textContent.trim()) md.setAttribute("content", lead.textContent.trim());
   }
 
   /* ---------------- theme ---------------- */
@@ -595,6 +617,7 @@
   /* ---------------- boot ---------------- */
   function boot() {
     initTheme();
+    initLang();
     render(document, null);
     initCoursePage();
     if (document.body.hasAttribute("data-page-course")) render(document, null);
@@ -605,6 +628,7 @@
     initBA();
     initFilters();
     initStars();
+    initLang();
     initCounters();
     initCalcs();
     initContact();

@@ -589,3 +589,7 @@ body,.hdr,.card,.prog,.art,.ftr,.strip,.stat,.quote,.newsfield,.phero,.tool,.faq
 .art__img{aspect-ratio:16/10;background:var(--green-soft);display:grid;place-items:center}
 .art__img svg{width:44px;height:44px;stroke:var(--forest);fill:none;stroke-width:1.4}
 .arts .art:first-child .art__img{aspect-ratio:auto;height:100%}
+
+/* ---------- language toggle ---------- */
+.hdr__lang{font-size:.78rem;font-weight:800;letter-spacing:.04em;min-width:38px;padding:0 8px;width:auto}
+.hdr__lang{font-size:.9rem;line-height:1;letter-spacing:0;display:inline-grid;place-items:center;height:40px;min-width:42px;padding:0 10px;border-radius:12px}

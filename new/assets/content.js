@@ -36,6 +36,11 @@ window.CONTENT = {
     close: "إغلاق",
     themeLight: "الوضع الفاتح",
     themeDark: "الوضع الداكن",
+    home: "الرئيسية",
+    before: "قبل",
+    after: "بعد",
+    whatsapp: "واتساب",
+    notFound: "الصفحة مش موجودة",
     langLabel: "اللغة",
     more: "اعرف أكتر",
     readMore: "اقرأ المقال",
@@ -498,7 +503,11 @@ window.CONTENT = {
     lead: "الصور الخارجية المستخدمة على الموقع وترخيصها.",
     items: [
       { file: "img/food-bowl.jpg", what: "طبق خضار", license: "CC BY-SA 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/gym-weights.jpg", what: "أثقال في الجيم", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" }
+      { file: "img/oatmeal.jpg", what: "شوفان بالتوت", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/dumbbells.jpg", what: "دمبلز", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/dumbbells2.jpg", what: "دمبلز ملوّنة", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/plates.jpg", what: "أثقال في الجيم", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/gym-weights.jpg", what: "تدريب بالأثقال", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" }
     ],
     portrait: "صور أحمد ياسر على الموقع صور شخصية خاصة به.",
     logo: "شعار AY Nutrition ملك أحمد ياسر."
