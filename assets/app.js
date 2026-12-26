@@ -37,6 +37,42 @@
     return 'https://wa.me/' + String(number).replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(msg || '');
   }
 
+  /* ---------- رسالة الطلب ----------
+     بتتبني من بيانات الباقة أو الكورس نفسها (content.js)، مش مكتوبة بإيد حد.
+     تعدّل السعر أو المميزات في content.js، الرسالة تتعدل معاها. */
+  function lineOf(k, v) { return v ? txt(k) + ' ' + txt(v) : ''; }
+  function money(v) { return v ? txt(v) + ' ' + txt(get('plans.currency')) : ''; }
+  function bullets(arr, field) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(function (x) {
+      var v = field ? (x && typeof x === 'object' ? x[field] : '') : x;
+      return txt(v);
+    }).filter(function (v) { return v; }).map(function (v) { return '\u2022 ' + v; });
+  }
+  function orderMsg(item, L, isCourse) {
+    if (!item) return '';
+    L = L || {};
+    var out = [txt(item.wa) || txt(L.head)];
+    [lineOf(L.name, item.name),
+     lineOf(L.price, money(item.price)),
+     lineOf(L.dur, item.per || item.dur),
+     isCourse ? lineOf(L.level, item.level) : ''
+    ].forEach(function (l) { if (l) out.push(l); });
+    var feats = isCourse ? bullets(item.learn, 'title') : bullets(item.features);
+    if (feats.length) {
+      out.push('');
+      if (L.feats) out.push(txt(L.feats));
+      out = out.concat(feats);
+    }
+    if (L.from) { out.push(''); out.push(txt(L.from)); }
+    return out.join('\n');
+  }
+  function orderLink(item, isCourse) {
+    var body = orderMsg(item, isCourse ? get('courses.msg') : get('plans.msg'), isCourse);
+    var num = txt(get('site.whatsapp'));
+    return { body: body, href: (num && body) ? waLink(num, body) : '' };
+  }
+
   /* ---------- render ---------- */
   function render(scope, root) {
     scope.querySelectorAll('[data-list]').forEach(function (box) {
@@ -67,7 +103,7 @@
       });
     });
 
-    scope.querySelectorAll('[data-c],[data-href],[data-src],[data-wa],[data-social],[data-email],[data-app],[data-ico],[data-img],[data-ph],[data-cls]').forEach(function (el) {
+    scope.querySelectorAll('[data-c],[data-href],[data-src],[data-wa],[data-wa-plan],[data-wa-course],[data-social],[data-email],[data-app],[data-ico],[data-img],[data-ph],[data-cls]').forEach(function (el) {
       if (el.__done) return;
       el.__done = 1;
       var c = el.getAttribute('data-c');
@@ -87,7 +123,23 @@
         if (!m) el.hidden = true;
       }
       if (el.hasAttribute('data-app')) el.setAttribute('href', txt(get('site.appUrl')) || '#');
-      if (el.hasAttribute('data-wa')) {
+      var planRef = el.getAttribute('data-wa-plan');
+      var courseRef = el.getAttribute('data-wa-course');
+      if (planRef != null || courseRef != null) {
+        var isCourse = courseRef != null;
+        var ref = isCourse ? courseRef : planRef;
+        var item = (ref === '.' || ref === '') ? root : get(ref, root);
+        var link = orderLink(item, isCourse);
+        el.setAttribute('href', link.href || '#');
+        el.setAttribute('target', '_blank');
+        el.setAttribute('rel', 'noopener');
+        if (!link.href) {
+          el.addEventListener('click', function (e) {
+            e.preventDefault();
+            toast(link.body ? 'ضيف رقم الواتساب في ملف content.js في خانة site.whatsapp' : 'مفيش بيانات للباقة دي في ملف content.js');
+          });
+        }
+      } else if (el.hasAttribute('data-wa')) {
         var msg = el.getAttribute('data-msg');
         msg = msg ? get(msg, root) : get('wa.general');
         var num = txt(get('site.whatsapp'));
@@ -221,6 +273,18 @@
     var ci = parseInt(new URLSearchParams(location.search).get('c') || '1', 10);
     if (Array.isArray(get('courses.items'))) C.courses.current = C.courses.items[ci - 1] || C.courses.items[0];
     render(document, null);
+
+    /* معاينة الرسالة اللي هتتبعت على واتساب */
+    document.querySelectorAll('[data-wa-prev]').forEach(function (box) {
+      var ref = box.getAttribute('data-wa-prev');
+      var isCourse = String(ref).indexOf('courses.') === 0;
+      var item = get(ref, null);
+      var out = box.querySelector('[data-wa-prev-text]');
+      var body = orderMsg(item, isCourse ? get('courses.msg') : get('plans.msg'), isCourse);
+      if (!out || !body) { box.hidden = true; return; }
+      out.textContent = body;
+    });
+
     document.querySelectorAll('[data-gallery]').forEach(mountGallery);
     document.querySelectorAll('[data-hide-if-empty]').forEach(function (sec) {
       var v = get(sec.getAttribute('data-hide-if-empty'));
@@ -291,8 +355,7 @@
         note.textContent = get('plans.chooser.resNote');
         var a = document.createElement('a');
         a.className = 'btn';
-        a.setAttribute('data-wa', '');
-        a.setAttribute('data-msg', 'plans.items.' + (key === 'p1' ? 0 : key === 'p2' ? 1 : 2) + '.wa');
+        a.setAttribute('data-wa-plan', 'plans.items.' + (key === 'p1' ? 0 : key === 'p2' ? 1 : 2));
         a.textContent = get('plans.chooser.resCta');
         out.appendChild(h); out.appendChild(note); out.appendChild(a);
         render(out, null);

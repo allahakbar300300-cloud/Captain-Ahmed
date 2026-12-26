@@ -38,8 +38,13 @@
     <div class="tier__price"><b class="num" data-c="courses.current.price"></b><em data-c="plans.currency"></em>
       <span class="tier__per" data-c="courses.current.dur"></span></div>
     <div class="btnrow">
-      <a class="btn" href="#" data-wa data-msg="courses.current.wa" data-c="courses.cta"></a>
+      <a class="btn" href="#" data-wa-course="courses.current" data-c="courses.cta"></a>
       <a class="btn btn--ghost" href="courses.html" data-c="courses.all"></a>
+    </div>
+    <div class="wa-prev" data-wa-prev="courses.current">
+      <span class="wa-prev__t" data-c="courses.preview.title"></span>
+      <p class="wa-prev__msg" data-wa-prev-text></p>
+      <span class="wa-prev__n" data-c="courses.preview.note"></span>
     </div>
   </div>
   <div class="rv"><div class="ph ph--wide"><svg viewBox="0 0 24 24" aria-hidden="true" class=""><path d="M8 5v14l11-7z"/></svg><span data-c="courses.videoNote"></span></div></div>
@@ -58,7 +63,7 @@
       <ul class="lead small" style="margin-top:14px" data-list="courses.current.fit" data-tpl="tpl-fit"></ul>
       <h2 style="margin-top:26px" data-c="courses.datesHead"></h2>
       <table class="cmp" style="margin-top:14px"><tbody data-list="courses.current.dates" data-tpl="tpl-row"></tbody></table>
-      <a class="btn btn--block" style="margin-top:16px" href="#" data-wa data-msg="courses.current.wa" data-c="courses.bookBtn"></a>
+      <a class="btn btn--block" style="margin-top:16px" href="#" data-wa-course="courses.current" data-c="courses.bookBtn"></a>
     </div>
   </div>
 </div></section>
@@ -109,7 +114,7 @@
 <a class="wa-float" href="#" data-wa data-msg="wa.general" aria-label="تواصل على واتساب"><svg viewBox="0 0 24 24" aria-hidden="true" class=""><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.7-4.2-.2-.2-1.1-1.5-1.1-2.8s.7-2 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.7-.1 1.2z"/></svg></a>
 <div class="sticky-cta"><div class="sticky-cta__price">
   <b class="num" data-c="courses.current.price"></b><span class="small muted" data-c="courses.current.name"></span></div>
-  <a class="btn" href="#" data-wa data-msg="courses.current.wa" data-c="courses.bookBtn"></a></div>
+  <a class="btn" href="#" data-wa-course="courses.current" data-c="courses.bookBtn"></a></div>
 <script src="assets/content.js"></script>
 <script src="assets/app.js"></script>
 </body>
