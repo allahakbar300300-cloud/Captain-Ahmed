@@ -68,7 +68,13 @@
   </div>
   <div class="arts" data-list="knowledge.articles" data-tpl="tpl-art"></div>
   <p class="note" data-search-empty hidden>مفيش نتائج مطابقة.</p>
-</div></section><template id="tpl-service">
+</div></section><template id="tpl-strip">
+  <a class="strip__item" data-href="link"><span class="strip__ico"><svg viewBox="0 0 24 24" aria-hidden="true" data-ico="icon"></svg></span><span class="strip__t" data-c="title"></span></a>
+</template>
+<template id="tpl-stat">
+  <div class="stat"><b data-c="value" data-count></b><span data-c="label"></span></div>
+</template>
+<template id="tpl-service">
   <article class="card card--hover rv">
     <div class="card__ico"><svg viewBox="0 0 24 24" aria-hidden="true" data-ico="icon"></svg></div>
     <h3 data-c="title"></h3>
@@ -91,6 +97,9 @@
 </template>
 <template id="tpl-prog">
   <article class="prog" data-hot="">
+    <div class="prog__img"><img data-img="photo" data-c-alt="photoAlt" alt="" loading="lazy">
+      <span class="prog__pricechip"><b data-c="price"></b><span data-c="currency"></span></span></div>
+    <div class="prog__body">
     <div class="prog__tag" data-c="tag"></div>
     <h3 class="prog__name" data-c="name"></h3>
     <div class="prog__price"><b data-c="price"></b><span data-c="currency"></span></div>
@@ -99,6 +108,7 @@
     <p class="prog__note" data-c="note"></p>
     <div class="prog__foot">
       <a class="btn btn--block" href="#" data-wa-plan="." data-c="cta"></a>
+    </div>
     </div>
   </article>
 </template>
@@ -123,6 +133,7 @@
 <template id="tpl-quote">
   <article class="quote">
     <svg class="quote__mark" viewBox="0 0 24 24"><path d="M7 7h4v6a4 4 0 0 1-4 4M15 7h4v6a4 4 0 0 1-4 4"/></svg>
+    <div class="quote__stars" data-stars="rating"></div>
     <p data-c="text"></p>
     <div class="quote__who">
       <span class="quote__av">؟</span>
@@ -132,9 +143,9 @@
 </template>
 <template id="tpl-art">
   <article class="art rv">
-    <div class="art__img art__img--art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-1.5-1.3-3.5-2-6-2H3v14h3c2.5 0 4.5.7 6 2 1.5-1.3 3.5-2 6-2h3V5h-3c-2.5 0-4.5.7-6 2z"/><path d="M12 7v14"/></svg></div>
+    <div class="art__img art__img--art"><img data-img="photo" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-1.5-1.3-3.5-2-6-2H3v14h3c2.5 0 4.5.7 6 2 1.5-1.3 3.5-2 6-2h3V5h-3c-2.5 0-4.5.7-6 2z"/><path d="M12 7v14"/></svg></div>
     <div class="art__body">
-      <div class="art__meta"><span class="art__cat" data-c="cat"></span><span>·</span><span><span data-c="mins"></span> <span data-c="ui.minutes"></span></span></div>
+      <div class="art__meta"><span class="art__date" data-date="date"></span><span>·</span><span class="art__cat" data-c="cat"></span><span>·</span><span><span data-c="mins"></span> <span data-c="ui.minutes"></span></span></div>
       <h3 data-c="title"></h3>
       <p data-c="excerpt"></p>
       <a class="art__more" href="#" data-article-link><span data-c="ui.readMore"></span>
@@ -192,7 +203,9 @@
         </div>
         <h4 style="margin-top:22px" data-c="newsletter.title"></h4>
         <div class="ftr__news">
-          <a class="btn btn--sm" href="#" data-wa-msg="newsletter.wa" data-c="newsletter.button"></a>
+          <div class="newsfield">
+            <a class="btn btn--sm" href="#" data-wa-msg="newsletter.wa" data-c="newsletter.button"></a>
+          </div>
           <p class="ftr__note" data-c="newsletter.note"></p>
         </div>
       </div>

@@ -127,10 +127,12 @@
         var cl = node.querySelector("[data-course-link]");
         if (cl) cl.setAttribute("href", "course.html?c=" + (i + 1));
         if (item && item.cat) node.setAttribute("data-cat", item.cat);
+        var chip = node.querySelector(".prog__pricechip");
+        if (chip && item && !item.price) chip.hidden = true;
       });
     });
 
-    els("[data-c],[data-href],[data-ico],[data-img],[data-ph],[data-show],[data-c-ph],[data-c-alt],[data-wa-plan],[data-wa-course],[data-wa-msg]", scope).forEach(function (node) {
+    els("[data-c],[data-href],[data-ico],[data-img],[data-ph],[data-show],[data-c-ph],[data-c-alt],[data-date],[data-wa-plan],[data-wa-course],[data-wa-msg]", scope).forEach(function (node) {
       if (node.__done) return;
       node.__done = 1;
       var c = node.getAttribute("data-c");
@@ -161,6 +163,14 @@
       if (alt) node.setAttribute("alt", txt(get(alt, root)));
       var ph = node.getAttribute("data-c-ph");
       if (ph) node.setAttribute("placeholder", txt(get(ph, root)));
+      var dt = node.getAttribute("data-date");
+      if (dt) {
+        var dv = txt(get(dt, root));
+        var m = dv.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        var months = get("ui.months") || [];
+        if (m) node.textContent = parseInt(m[3], 10) + " " + (months[parseInt(m[2], 10) - 1] || "") + " " + m[1];
+        else node.textContent = dv;
+      }
       var show = node.getAttribute("data-show");
       if (show) {
         var val = get(show, root);
@@ -183,6 +193,44 @@
         node.setAttribute("rel", "noopener");
       }
     });
+  }
+
+  /* ---------------- stars ---------------- */
+  function initStars() {
+    var star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.3 9.4l6.1-.8z"/></svg>';
+    els("[data-stars]").forEach(function (box) {
+      var n = parseInt(txt(get(box.getAttribute("data-stars"))), 10) || 0;
+      var html = "";
+      for (var i = 1; i <= 5; i++) html += '<span class="star' + (i <= n ? " is-on" : "") + '">' + star + "</span>";
+      box.innerHTML = html;
+      box.setAttribute("aria-label", n ? n + "/5" : get("ui.noRating") || "");
+    });
+  }
+
+  /* ---------------- count up ---------------- */
+  function initCounters() {
+    var items = els("[data-count]");
+    if (!items.length) return;
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var run = function (node) {
+      var target = parseInt(node.textContent.replace(/[^0-9]/g, ""), 10);
+      if (!isFinite(target) || target <= 0) return;
+      if (reduce) return;
+      var start = null, dur = 1100;
+      var step = function (ts) {
+        if (!start) start = ts;
+        var k = Math.min(1, (ts - start) / dur);
+        var eased = 1 - Math.pow(1 - k, 3);
+        node.textContent = String(Math.round(target * eased));
+        if (k < 1) requestAnimationFrame(step); else node.textContent = String(target);
+      };
+      requestAnimationFrame(step);
+    };
+    if (!("IntersectionObserver" in window)) { items.forEach(run); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } });
+    }, { threshold: .5 });
+    items.forEach(function (n) { io.observe(n); });
   }
 
   /* ---------------- theme ---------------- */
@@ -556,6 +604,8 @@
     initCarousel();
     initBA();
     initFilters();
+    initStars();
+    initCounters();
     initCalcs();
     initContact();
     initArticle();

@@ -47,6 +47,7 @@ window.CONTENT = {
     back: "رجوع",
     all: "الكل",
     order: "اطلب البرنامج",
+    months: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
     orderCourse: "احجز الكورس",
     emptyNote: "القسم ده فاضي لحد ما تبعت المحتوى الحقيقي."
   },
@@ -63,8 +64,30 @@ window.CONTENT = {
     badges: ["خطة على مقاسك", "متابعة مستمرة", "تدريب اختياري"],
     photo: "img/ahmed-hero.jpg",
     photoAlt: "أحمد ياسر — أخصائي تغذية ومدرب لياقة",
+    photo2: "img/dumbbells.jpg",
+    photo2Alt: "تدريب بالأوزان",
     foodPhoto: "img/food-bowl.jpg",
     foodCaption: "أكل حقيقي من مطبخك"
+  },
+
+  strip: {
+    items: [
+      { icon: "apple", title: "تغذية رياضية", link: "services.html#s1" },
+      { icon: "dumbbell", title: "تدريب شخصي", link: "services.html#s2" },
+      { icon: "scale", title: "إدارة الوزن", link: "services.html#s3" },
+      { icon: "flame", title: "بناء عضل", link: "services.html#s4" },
+      { icon: "activity", title: "أداء رياضي", link: "services.html#s5" },
+      { icon: "message", title: "متابعة عن بُعد", link: "services.html#s6" }
+    ]
+  },
+
+  stats: {
+    items: [
+      { value: "3", label: "برامج تغذية وتدريب" },
+      { value: "3", label: "كورسات مسجلة" },
+      { value: "4", label: "أدوات حساب مجانية" }
+    ],
+    note: "أرقام من محتوى الموقع نفسه. مفيش أرقام عملاء أو نتايج منشورة."
   },
 
   services: {
@@ -124,28 +147,28 @@ window.CONTENT = {
     },
     items: [
       {
-        id: "p1", page: "programs.html#p1", name: "باقة التغذية الأساسية", tag: "البداية",
+        id: "p1", photo: "img/food-bowl.jpg", photoAlt: "طبق أكل صحي", page: "programs.html#p1", name: "باقة التغذية الأساسية", tag: "البداية",
         price: "1,500", per: "شهر", currency: "جنيه", hot: false,
         features: ["تقييم تغذية فردي", "خطة أكل شخصية", "قائمة بدائل للأكل", "إرشاد للعادات الغذائية", "متابعة دورية"],
         note: "مناسبة لو عايز تبدأ بتغذية بس.",
         cta: "اطلب البرنامج"
       },
       {
-        id: "p2", page: "programs.html#p2", name: "برنامج التحول الكامل", tag: "الأكثر طلبًا",
+        id: "p2", photo: "img/plates.jpg", photoAlt: "أثقال في الجيم", page: "programs.html#p2", name: "برنامج التحول الكامل", tag: "الأكثر طلبًا",
         price: "2,800", per: "3 شهور", currency: "جنيه", hot: true,
         features: ["متابعة تغذية كاملة", "برنامج تدريب", "متابعة الوزن والقياسات", "مراجعة التقدم", "تعديل الخطة"],
         note: "تغذية وتدريب مع بعض، بمتابعة أقرب.",
         cta: "اطلب البرنامج"
       },
       {
-        id: "p3", page: "programs.html#p3", name: "المتابعة الخاصة 1:1", tag: "أماكن محدودة",
+        id: "p3", photo: "img/oatmeal.jpg", photoAlt: "فطار صحي", page: "programs.html#p3", name: "المتابعة الخاصة 1:1", tag: "أماكن محدودة",
         price: "4,500", per: "3 شهور", currency: "جنيه", hot: false,
         features: ["تغذية وتدريب مع بعض", "متابعة أقرب وأكثر تفصيلًا", "جلسات استشارة فردية", "مراجعة تقدم منتظمة", "أولوية في الرد"],
         note: "لمن يريد متابعة شخصية عن قرب.",
         cta: "اطلب البرنامج"
       },
       {
-        id: "p4", page: "programs.html#p4", name: "برنامج الأداء والتدريب", tag: "تدريب فقط",
+        id: "p4", photo: "img/dumbbells2.jpg", photoAlt: "دمبلز في الجيم", page: "programs.html#p4", name: "برنامج الأداء والتدريب", tag: "تدريب فقط",
         price: "", per: "", currency: "جنيه", hot: false,
         priceNote: "السعر بعد الاستشارة",
         features: ["تقييم لياقة", "برنامج تمارين شخصي", "اختيار التمارين", "تدرّج في الحمل", "متابعة الأداء"],
@@ -286,7 +309,7 @@ window.CONTENT = {
     cats: ["الكل", "تغذية رياضية", "أكل صحي", "بناء عضل", "خسارة دهون", "علم التمرين", "أسلوب حياة"],
     articles: [
       {
-        id: "a1", cat: "تغذية رياضية", mins: 4, date: "2026-12-20",
+        id: "a1", photo: "img/oatmeal.jpg", cat: "تغذية رياضية", mins: 4, date: "2026-12-20",
         title: "السعرات: من أين تبدأ فعلاً؟",
         excerpt: "أول رقم محتاجه في أي خطة هو احتياجك اليومي. إزاي تقدّره بطريقة معقولة، وإزاي تعرف إنه صح لجسمك.",
         body: [
@@ -297,7 +320,7 @@ window.CONTENT = {
         ]
       },
       {
-        id: "a2", cat: "خسارة دهون", mins: 3, date: "2026-12-18",
+        id: "a2", photo: "img/food-bowl.jpg", cat: "خسارة دهون", mins: 3, date: "2026-12-18",
         title: "ليه الوزن بيثبت مع إنك ملتزم؟",
         excerpt: "ثبات الوزن أسبوع مش فشل. فيه أسباب طبيعية، وفيه حاجات تقيسها غير الميزان.",
         body: [
@@ -308,7 +331,7 @@ window.CONTENT = {
         ]
       },
       {
-        id: "a3", cat: "بناء عضل", mins: 4, date: "2026-12-15",
+        id: "a3", photo: "img/plates.jpg", cat: "بناء عضل", mins: 4, date: "2026-12-15",
         title: "البروتين: كام وأمتى؟",
         excerpt: "الكمية اليومية أهم من التوقيت، لكن التوزيع على الوجبات بيساعد.",
         body: [
@@ -319,7 +342,7 @@ window.CONTENT = {
         ]
       },
       {
-        id: "a4", cat: "علم التمرين", mins: 3, date: "2026-12-12",
+        id: "a4", photo: "img/dumbbells2.jpg", cat: "علم التمرين", mins: 3, date: "2026-12-12",
         title: "التدرّج: أسهل حاجة بتفرق في التمرين",
         excerpt: "لو التمرين نفسه بنفس الأوزان لشهور، الجسم بيوقف يتطور. إزاي تعمل تدرّج من غير تعقيد.",
         body: [
