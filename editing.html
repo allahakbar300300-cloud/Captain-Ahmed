@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إزاي تعدّل الموقع | AY Nutrition</title>
+<meta name="description" content="خطوات لتعديل الموقع من الموبايل.">
+<meta name="theme-color" content="#0b1a12">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="">
+<div class="draftbar draft-only"><span>نسخة مراجعة — كل الكلام والأسعار من ملف واحد</span>
+  <a href="editor.html">عدّل المحتوى</a></div>
+<header class="site-header">
+  <div class="wrap hd">
+    <a class="brand" href="index.html" aria-label="الرئيسية"><span class="brand__mark"><img src="assets/logo.png" alt=""></span>
+      <span class="brand__txt"><span data-brand></span><small data-tagline></small></span></a>
+    <nav class="nav" aria-label="التنقل"><a href="index.html" data-c="nav.home"></a><a href="plans.html" data-c="nav.plans"></a><a href="courses.html" data-c="nav.courses"></a><a href="book.html" data-c="nav.book"></a><a href="certificates.html" data-c="nav.certificates"></a><a href="app.html" data-c="nav.app"></a><a href="contact.html" data-c="nav.contact"></a></nav>
+    <div class="hd__cta">
+      <a class="btn btn--sm" href="#" data-wa data-msg="wa.general" data-c="nav.order"></a>
+      <button class="burger" aria-label="القائمة" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="mobile-nav" id="mobileNav"><a href="index.html" data-c="nav.home"></a><a href="plans.html" data-c="nav.plans"></a><a href="courses.html" data-c="nav.courses"></a><a href="book.html" data-c="nav.book"></a><a href="certificates.html" data-c="nav.certificates"></a><a href="app.html" data-c="nav.app"></a><a href="contact.html" data-c="nav.contact"></a><a class="btn btn--block" href="#" data-wa data-msg="wa.general" data-c="nav.order"></a></div>
+<main>
+
+<section class="hero"><div class="wrap"><div class="center rv">
+  <span class="kicker">دليل سريع</span>
+  <h1>إزاي تعدّل الموقع من الموبايل</h1>
+  <p class="lead center">تلات حاجات بس: تحط صورة، تغيّر سعر أو سطر كلام، وتشوف التغيير. كله من متصفح التلفون من غير أي برامج.</p>
+</div></div></section>
+
+<section class="sec sec--alt editing"><div class="wrap" style="max-width:780px">
+
+  <div class="step-card rv">
+    <h2 style="font-size:20px">١. تحط صورة نتايج أو شهادة</h2>
+    <ol>
+      <li>افتح <code>github.com/allahakbar300300-cloud/ay-nutrition</code> من متصفح التلفون، واتأكد إنك داخل بحسابك.</li>
+      <li>دوس على فولدر <code>results</code> لصور النتايج، أو <code>certs</code> لصور الشهادات.</li>
+      <li>دوس <b>Add file</b> وبعدين <b>Upload files</b>.</li>
+      <li>اختار الصورة من التلفون.</li>
+      <li>مهم: اسم الصورة لازم يبقى رقم من <code>1</code> لـ <code>6</code>. لو اسمها مختلف، بعد الرفع دوس عليها، دوس علامة القلم، غيّر الاسم لـ <code>1.jpg</code>، وبعدين <b>Commit changes</b>.</li>
+      <li>انزل تحت ودوس <b>Commit changes</b>.</li>
+      <li>استنى دقيقة، افتح الموقع واعمل تحديث. الصورة بتظهر لوحدها في القسم بتاعها.</li>
+    </ol>
+    <p class="small muted">صور بأسماء 1 لـ 6، والترتيب بيمشي على الرقم. أي مقاس شغال، بس خلي الصورة أقل من 1 ميجا عشان الموقع يفضل سريع. لو مفيش صور خالص، القسم مش بيظهر.</p>
+  </div>
+
+  <div class="step-card rv">
+    <h2 style="font-size:20px">٢. تغيّر سعر أو سطر كلام</h2>
+    <ol>
+      <li>افتح الريبو، وبعدين فولدر <code>assets</code>، وبعدين ملف <code>content.js</code>.</li>
+      <li>دوس علامة القلم فوق يمين الصفحة.</li>
+      <li>الأسعار كلها تحت <code>plans</code> وبعدها <code>items</code>، وكل باقة ليها سطر <code>price</code>.</li>
+      <li>غيّر الرقم اللي بين علامتين تنصيص، من غير ما تلمس أي حاجة تانية.</li>
+      <li>انزل تحت ودوس <b>Commit changes</b>.</li>
+    </ol>
+    <p class="small muted">في أول الملف شرح بالعربي لكل قسم. ولو مش مرتاح للأرقام، افتح <code>editor.html</code> من الموقع: بيوريك كل القيم في فورم وتنزل منه ملف جديد ترفعه مكان القديم.</p>
+  </div>
+
+  <div class="step-card rv">
+    <h2 style="font-size:20px">٣. تشوف التغيير</h2>
+    <ol>
+      <li>GitHub بياخد من دقيقة لدقيقتين عشان ينشر التعديل.</li>
+      <li>اعمل تحديث للصفحة (اسحب لتحت).</li>
+      <li>لو مش ظاهر، اقفل التاب وافتحه من جديد.</li>
+      <li>لو لسه مش ظاهر بعد دقيقتين، ابعتلي وأنا أشوف.</li>
+    </ol>
+    <p class="small muted">لو خربت حاجة، متقلقش: GitHub بيحفظ كل نسخة قديمة، وأنا أقدر أرجّع أي حاجة في دقيقة.</p>
+  </div>
+
+  <div class="btnrow" style="justify-content:center">
+    <a class="btn" href="https://github.com/allahakbar300300-cloud/ay-nutrition" target="_blank" rel="noopener">افتح الريبو</a>
+    <a class="btn btn--ghost" href="editor.html">محرر المحتوى</a>
+  </div>
+</div></section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="ft">
+      <div>
+        <a class="brand" href="index.html"><span class="brand__mark"><img src="assets/logo.png" alt=""></span>
+          <span class="brand__txt"><span data-brand></span><small data-tagline></small></span></a>
+        <p class="small muted" data-c="footer.about"></p>
+        <div class="socials"><a href="#" data-social="instagram">انستجرام</a><a href="#" data-social="facebook">فيسبوك</a><a href="#" data-social="tiktok">تيك توك</a><a href="#" data-social="youtube">يوتيوب</a></div>
+      </div>
+      <div>
+        <h4 data-c="footer.col1"></h4>
+        <a href="plans.html" data-c="nav.plans"></a>
+        <a href="courses.html" data-c="nav.courses"></a>
+        <a href="book.html" data-c="nav.book"></a>
+        <a href="certificates.html" data-c="nav.certificates"></a>
+      </div>
+      <div>
+        <h4 data-c="footer.col2"></h4>
+        <a href="app.html" data-c="nav.app"></a>
+        <a href="faq.html" data-c="nav.faq"></a>
+        <a href="contact.html" data-c="nav.contact"></a>
+        <a href="terms.html" data-c="nav.terms"></a>
+      </div>
+    </div>
+    <div class="copy">
+      <span class="small">© <span data-year></span> <span data-brand></span> — <span data-c="footer.rights"></span></span>
+      <span class="small" data-c="footer.photos"></span>
+      <a class="small" href="editing.html" data-c="footer.edit"></a>
+    </div>
+  </div>
+</footer>
+<a class="wa-float" href="#" data-wa data-msg="wa.general" aria-label="تواصل على واتساب"><svg viewBox="0 0 24 24" aria-hidden="true" class=""><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.7-4.2-.2-.2-1.1-1.5-1.1-2.8s.7-2 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.7-.1 1.2z"/></svg></a>
+
+<script src="assets/content.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -395,3 +395,14 @@ body.nofoat .wa-float{display:none}
   opacity:0; transform:translateY(10px); transition:.2s; pointer-events:none}
 .toast--on{opacity:1; transform:none}
 .chooser__pick{font-weight:700; color:#eef7cd; margin-bottom:6px}
+
+/* معرض الصور من الفولدرات */
+.gal__img{width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:16px; border:1px solid var(--line2); background:#0b1811}
+.cert-gal{display:grid; gap:12px; grid-template-columns:repeat(2,1fr)}
+.cert-gal .gal__img{aspect-ratio:4/3}
+@media (min-width:640px){ .cert-gal{grid-template-columns:repeat(3,1fr)} }
+.copy a{color:var(--muted2); text-decoration:underline}
+.editing .step-card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:16px}
+.editing ol{padding-inline-start:22px}
+.editing li{margin:10px 0; line-height:1.9}
+.editing code{background:#0b1811; border:1px solid var(--line2); border-radius:6px; padding:1px 6px; font-size:14px; direction:ltr; display:inline-block}

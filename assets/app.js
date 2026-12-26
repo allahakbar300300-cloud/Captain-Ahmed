@@ -118,6 +118,46 @@
     });
   }
 
+  /* معرض بيقرا الصور من فولدر: results/1.jpg أو certs/1.jpg ... لحد 6 */
+  function mountGallery(box) {
+    var dir = box.getAttribute('data-gallery') + '/';
+    var max = parseInt(box.getAttribute('data-gallery-max') || '6', 10);
+    var exts = ['jpg', 'jpeg', 'png', 'webp'];
+    var found = [];
+    function step(i) {
+      if (i > max) return done();
+      (function tryExt(k) {
+        if (k >= exts.length) { step(i + 1); return; }
+        var src = dir + i + '.' + exts[k];
+        var im = new Image();
+        im.onload = function () { found.push(src); step(i + 1); };
+        im.onerror = function () { tryExt(k + 1); };
+        im.src = src;
+      })(0);
+    }
+    function done() {
+      if (!found.length) {
+        var sec = box.closest('[data-gallery-section]') || box;
+        sec.hidden = true;
+        return;
+      }
+      box.innerHTML = '';
+      var certs = box.getAttribute('data-gallery') === 'certs';
+      found.forEach(function (src) {
+        var item = document.createElement('div');
+        item.className = certs ? 'cert-item' : 'gal__item';
+        var img = document.createElement('img');
+        img.className = 'gal__img';
+        img.src = src;
+        img.loading = 'lazy';
+        img.alt = '';
+        item.appendChild(img);
+        box.appendChild(item);
+      });
+    }
+    step(1);
+  }
+
   function toast(text) {
     var d = document.querySelector('.toast');
     if (!d) { d = document.createElement('div'); d.className = 'toast'; document.body.appendChild(d); }
@@ -138,6 +178,7 @@
     var ci = parseInt(new URLSearchParams(location.search).get('c') || '1', 10);
     if (Array.isArray(get('courses.items'))) C.courses.current = C.courses.items[ci - 1] || C.courses.items[0];
     render(document, null);
+    document.querySelectorAll('[data-gallery]').forEach(mountGallery);
     document.querySelectorAll('[data-hide-if-empty]').forEach(function (sec) {
       var v = get(sec.getAttribute('data-hide-if-empty'));
       if (!Array.isArray(v) || !v.length) { var s = sec.closest('section') || sec; s.hidden = true; }

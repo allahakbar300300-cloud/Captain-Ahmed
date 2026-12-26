@@ -2,3 +2,4 @@ node_modules/
 .DS_Store
 _build.py
 _editor.html
+_editing_body.html
