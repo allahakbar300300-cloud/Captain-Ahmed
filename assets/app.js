@@ -120,29 +120,66 @@
 
   /* معرض بيقرا الصور من فولدر: results/1.jpg أو certs/1.jpg ... لحد 6 */
   function mountGallery(box) {
-    var dir = box.getAttribute('data-gallery') + '/';
+    var dirName = box.getAttribute('data-gallery');
+    var dir = dirName + '/';
     var max = parseInt(box.getAttribute('data-gallery-max') || '6', 10);
     var exts = ['jpg', 'jpeg', 'png', 'webp'];
     var found = [];
-    function step(i) {
-      if (i > max) return done();
-      (function tryExt(k) {
-        if (k >= exts.length) { step(i + 1); return; }
-        var src = dir + i + '.' + exts[k];
+
+    function load(src) {
+      return new Promise(function (resolve) {
         var im = new Image();
-        im.onload = function () { found.push(src); step(i + 1); };
-        im.onerror = function () { tryExt(k + 1); };
+        im.onload = function () { resolve(src); };
+        im.onerror = function () { resolve(null); };
         im.src = src;
-      })(0);
+      });
     }
-    function done() {
+
+    /* اسم ممكن يكون فيه امتداد، وممكن من غيره */
+    function probeName(name) {
+      if (/\.(jpe?g|png|webp)$/i.test(name)) return load(dir + name);
+      var k = 0;
+      function next() {
+        if (k >= exts.length) return Promise.resolve(null);
+        return load(dir + name + '.' + exts[k++]).then(function (s) { return s || next(); });
+      }
+      return next();
+    }
+
+    /* list.txt: كل سطر اسم صورة، والترتيب هو ترتيب العرض */
+    function readList() {
+      if (!window.fetch) return Promise.resolve([]);
+      return fetch(dir + 'list.txt', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) return '';
+        return r.text();
+      }).then(function (t) {
+        return String(t).split(/\r?\n/).map(function (line) { return line.trim(); })
+          .filter(function (line) { return line && line.charAt(0) !== '#'; });
+      }).catch(function () { return []; });
+    }
+
+    function numericNames() {
+      var out = [];
+      for (var i = 1; i <= max; i++) out.push(String(i));
+      return out;
+    }
+
+    function run(names) {
+      return names.reduce(function (p, name) {
+        return p.then(function () {
+          return probeName(name).then(function (src) { if (src) found.push(src); });
+        });
+      }, Promise.resolve());
+    }
+
+    function render() {
       if (!found.length) {
         var sec = box.closest('[data-gallery-section]') || box;
         sec.hidden = true;
         return;
       }
       box.innerHTML = '';
-      var certs = box.getAttribute('data-gallery') === 'certs';
+      var certs = dirName === 'certs';
       found.forEach(function (src) {
         var item = document.createElement('div');
         item.className = certs ? 'cert-item' : 'gal__item';
@@ -155,7 +192,13 @@
         box.appendChild(item);
       });
     }
-    step(1);
+
+    readList().then(function (list) {
+      return run(list.length ? list : numericNames());
+    }).then(render).catch(function () {
+      found = [];
+      render();
+    });
   }
 
   function toast(text) {
