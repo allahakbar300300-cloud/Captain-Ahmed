@@ -143,7 +143,7 @@ window.ASSESSMENT_EN = {
       { id: "q51", label: "How many exercises a week for the small muscle? Consecutive for the muscle (biceps and shoulders)", type: "checkbox", single: true, required: true, options: ["1", "2", "3", "4", "5", "6", "more"] }
     ]},
     { id: "s7", title: "Nutrition and habits", desc: "The past and the present, so I know where you stand and we move from that point forward, and I build the plan on it correctly so it is not too easy for you and too light... or too hard and not suitable for you. So please answer the previous questions accurately.....complete the answers so you don't feel like you liked it more than that", qs: [
-      { id: "q52", label: "I liked the style of the questions / continue, and if there is anything to add", type: "radio", required: true, options: ["I liked the style of the questions", "Continue, and if there is anything to add"] },
+      { id: "q52", label: "I liked the style of the questions / continue, and if there is anything to add", type: "radio", required: true, options: ["Continue, and I liked the style of the questions", "Continue, and the rest is up to God"] },
       { id: "q53", label: "If you were checked by a doctor, what did the doctor say in detail? Meaning what exactly did they tell you to avoid? And in case you have an injury", type: "text", required: true },
       { id: "q54", label: "Is there an allergy to a certain type of food?", type: "text", required: true },
       { id: "q55", label: "Is there a certain food that upsets your stomach and gives you irritable bowel? And if so, which food upsets your stomach, please record it here.", type: "text", required: true },
