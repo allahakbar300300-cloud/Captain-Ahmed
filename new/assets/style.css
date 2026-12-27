@@ -683,6 +683,12 @@ body,.hdr,.card,.prog,.art,.ftr,.strip,.stat,.quote,.newsfield,.phero,.tool,.faq
 .sheet__row{display:grid;grid-template-columns:45% 55%;gap:10px;border-bottom:1px solid #E5EAE2;padding:7px 2px}
 .sheet__q{font-weight:700;color:#202820;font-size:12px}
 .sheet__a{color:#333;font-size:12px;word-break:break-word;white-space:pre-wrap}
+.sheet__row--img{grid-template-columns:40% 1fr 56px}
+.sheet__thumb{width:56px}
+.sheet__thumb img{display:block;width:56px;height:56px;object-fit:cover;object-position:center top;border-radius:5px;border:1px solid #E0E6DC;background:#fff}
+.sheet__row--tall{grid-template-columns:40% 1fr 62px}
+.sheet__thumb--tall{width:62px}
+.sheet__thumb--tall img{width:62px;height:180px;object-fit:contain}
 .sheet__a--wide{display:block;color:#777;border:0}
 .sheet__foot{position:absolute;bottom:20px;inset-inline:46px;display:flex;justify-content:space-between;font-size:10px;color:#888}
 .sheet__acts{margin-top:12px;gap:10px;flex-wrap:wrap}

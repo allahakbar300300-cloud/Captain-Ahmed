@@ -76,11 +76,11 @@ window.ASSESSMENT_EN = {
       ] },
       { id: "q14", label: "What stopped you before from reaching your goal?", help: "Say everything. Example: (time-not liking training-liking food-money-health problems-weak mindset-not being consistent-etc...)", type: "textarea", required: false },
       { id: "q15", label: "What drives you mentally to keep going after this fitness goal?", help: "Examples: (training with someone-the food I like in the diet-a workout that is not exhausting-etc......)", type: "textarea", required: true },
-      { id: "q16", label: "What made you and pushed you to start now, and was not there before, or why did you get close to starting now when you could have started long ago", help: "Examples: (my weight went up a lot-the money is available-weak willpower-etc......)", type: "textarea", required: true },
-      { id: "q17", label: "Have you trained before or is this the first time? And what stopped you before", type: "textarea", required: true }
+      { id: "q16", label: "What made you and pushed you to start now, and it was not there before, or why did you get close to starting now when you could have started long ago", help: "Examples: (my weight went up a lot-the money is available-weak willpower-etc......)", type: "textarea", required: true },
+      { id: "q17", label: "Have you trained online before, or is this the first time? And what stopped you before", type: "textarea", required: true }
     ]},
     { id: "s4", title: "Health status", qs: [
-      { id: "q18", label: "What is your body's inherited type?", type: "checkbox", single: true, required: true, options: ["Heavy since childhood", "Thin", "Normal body"] },
+      { id: "q18", label: "What is your family's inherited body type?", type: "checkbox", single: true, required: true, options: ["Heavy since childhood", "Thin", "Normal body"] },
       { id: "q19", label: "At school, was your body thin or leaning towards fat?", type: "radio", required: true, options: ["Thin", "Medium", "Fat", "Very obese"] },
       { id: "q20", label: "Which picture is closest to your current body shape?", type: "radio", required: true, options: [
         "Posture deviations or something extra, extra body fat and wants to add muscle",

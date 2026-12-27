@@ -1033,6 +1033,40 @@
       return found;
     }
 
+    /* الصورة اللي بتتحط جنب الإجابة: صورة الخيار اللي اختاره، أو صورة السؤال نفسها */
+    function sheetImageFor(q) {
+      if (q.optionImages) {
+        var pick = answers[q.id];
+        var idx = (q.options || []).indexOf(pick);
+        if (idx > -1 && q.optionImages[idx]) return { src: q.optionImages[idx], tall: false };
+        return null;
+      }
+      if (q.image) return { src: q.image, tall: !!q.imageTall };
+      return null;
+    }
+
+    function thumbFor(im) {
+      var box = mk("div", "sheet__thumb" + (im.tall ? " sheet__thumb--tall" : ""));
+      var img = document.createElement("img");
+      img.src = im.src;
+      img.alt = "";
+      box.appendChild(img);
+      return box;
+    }
+
+    function whenSheetImagesReady() {
+      if (!sheetHost) return Promise.resolve();
+      var imgs = [].slice.call(sheetHost.querySelectorAll("img"));
+      return Promise.all(imgs.map(function (i) {
+        if (i.complete && i.naturalWidth) return Promise.resolve();
+        return new Promise(function (res) {
+          i.onload = res;
+          i.onerror = res;
+          setTimeout(res, 3000);
+        });
+      }));
+    }
+
     function buildSheet() {
       if (!sheetHost) return;
       sheetHost.innerHTML = "";
@@ -1094,6 +1128,12 @@
           var row = mk("div", "sheet__row");
           row.appendChild(mk("div", "sheet__q", q.label));
           row.appendChild(mk("div", "sheet__a", v));
+          var im = sheetImageFor(q);
+          if (im) {
+            row.classList.add("sheet__row--img");
+            if (im.tall) row.classList.add("sheet__row--tall");
+            row.appendChild(thumbFor(im));
+          }
           put(row);
         });
       });
@@ -1138,7 +1178,8 @@
       if (!window.htmlToImage || !sheetHost) return Promise.resolve([]);
       var pgs = [].slice.call(sheetHost.querySelectorAll(".sheet__page"));
       var out = [];
-      return pgs.reduce(function (chain, pg, i) {
+      return whenSheetImagesReady().then(function () {
+        return pgs.reduce(function (chain, pg, i) {
         return chain.then(function () {
           return window.htmlToImage.toPng(pg, { pixelRatio: 2, backgroundColor: "#ffffff", cacheBust: true })
             .then(function (url) {
@@ -1146,7 +1187,8 @@
             })
             .catch(function () {});
         });
-      }, Promise.resolve()).then(function () { return out; });
+        }, Promise.resolve()).then(function () { return out; });
+      });
     }
 
     function downloadAll() {
