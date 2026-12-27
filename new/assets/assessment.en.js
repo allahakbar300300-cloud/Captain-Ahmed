@@ -111,7 +111,7 @@ window.ASSESSMENT_EN = {
       ] },
       { id: "q33", label: "When do you want your training time to be during the day? What time?", type: "text", required: true },
       { id: "q34", label: "How do you plan to train?", type: "checkbox", single: true, required: true, options: [
-        "In the gym", "At home", "Running or cardio 3 times or more a week", "I won't train for now and will depend on food only"
+        "In the gym", "At home", "Running or cardio 3 times or more a week", "I won't train at all and will rely on food only"
       ] },
       { id: "q35", label: "If you will train at home, what suits you? You can upload pictures if you like.", type: "checkbox", single: true, required: true, options: [
         "Resistance bands only", "Dumbbells only", "Resistance bands and dumbbells (and this is the best choice for training at home)", "I will train in the gym, preferably"
