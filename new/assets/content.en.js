@@ -333,7 +333,7 @@ window.CONTENT_EN = {
         ]
       },
       {
-        id: "a2", photo: "img/meal-prep.jpg", cat: "Fat loss", mins: 3, date: "2026-12-18",
+        id: "a2", photo: "img/weight-stall.jpg", cat: "Fat loss", mins: 3, date: "2026-12-18",
         title: "Why the scale stalls when you are on plan",
         excerpt: "A week of flat weight is not failure. There are normal reasons, and there are things to measure besides the scale.",
         body: [
@@ -513,7 +513,7 @@ window.CONTENT_EN = {
     lead: "External images used on the site and their licences.",
     items: [
       { file: "img/food-bowl.jpg", what: "Vegetable bowl", license: "CC BY-SA 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/meal-prep.jpg", what: "Salad and fruit", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/weight-stall.jpg", what: "Scale and tape measure (Ahmed's own photo)", license: "Own photo — Ahmed Yasser", link: "article-2.html" },
       { file: "img/calories-plan.jpg", what: "Balanced calorie plate (Ahmed's own photo)", license: "Own photo — Ahmed Yasser", link: "article-1.html" },
       { file: "img/chicken.jpg", what: "Chicken breast with pasta and vegetables", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/training-session.jpg", what: "Barbell training", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },

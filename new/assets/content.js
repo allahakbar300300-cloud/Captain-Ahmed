@@ -335,7 +335,7 @@ window.CONTENT = {
         ]
       },
       {
-        id: "a2", photo: "img/meal-prep.jpg", cat: "خسارة دهون", mins: 3, date: "2026-12-18",
+        id: "a2", photo: "img/weight-stall.jpg", cat: "خسارة دهون", mins: 3, date: "2026-12-18",
         title: "ليه الوزن بيثبت مع إنك ملتزم؟",
         excerpt: "ثبات الوزن أسبوع مش فشل. فيه أسباب طبيعية، وفيه حاجات تقيسها غير الميزان.",
         body: [
@@ -515,7 +515,7 @@ window.CONTENT = {
     lead: "الصور الخارجية المستخدمة على الموقع وترخيصها.",
     items: [
       { file: "img/food-bowl.jpg", what: "طبق خضار", license: "CC BY-SA 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/meal-prep.jpg", what: "سلطة وفاكهة", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/weight-stall.jpg", what: "ميزان وشريط قياس (صورة أحمد)", license: "صورة خاصة — ملك أحمد ياسر", link: "article-2.html" },
       { file: "img/calories-plan.jpg", what: "طبق سعرات متوازن (صورة أحمد)", license: "صورة خاصة — ملك أحمد ياسر", link: "article-1.html" },
       { file: "img/chicken.jpg", what: "صدور فراخ مع مكرونة وخضار", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/training-session.jpg", what: "تمرين بحديد", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },

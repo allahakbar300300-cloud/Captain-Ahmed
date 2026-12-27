@@ -6,13 +6,6 @@
     "author": "",
     "page": "https://commons.wikimedia.org/"
   },
-  "meal-prep.jpg": {
-    "source": "Wikimedia Commons",
-    "title": "Healthy meal prep with fresh salad, fruits, and planning tools displayed on a table.jpg",
-    "license": "CC BY 2.0",
-    "author": "Shixart1985",
-    "page": "https://commons.wikimedia.org/wiki/File:Healthy_meal_prep_with_fresh_salad,_fruits,_and_planning_tools_displayed_on_a_table.jpg"
-  },
   "chicken.jpg": {
     "source": "Wikimedia Commons",
     "title": "020230311 baked chicken breast.jpg",
@@ -68,5 +61,12 @@
     "license": "Own photo — provided by Ahmed Yasser",
     "author": "Ahmed Yasser",
     "page": "article-1.html"
+  },
+  "weight-stall.jpg": {
+    "source": "Ahmed Yasser (own photo)",
+    "title": "Scale, tape measure and notebook",
+    "license": "Own photo — provided by Ahmed Yasser",
+    "author": "Ahmed Yasser",
+    "page": "article-2.html"
   }
 }
