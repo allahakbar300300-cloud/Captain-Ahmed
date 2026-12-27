@@ -752,6 +752,16 @@
       return txt(a).trim();
     }
 
+    function figFor(src, alt, tall) {
+      var fig = document.createElement("figure");
+      fig.className = "q__fig" + (tall ? " q__fig--tall" : "");
+      var img = document.createElement("img");
+      img.src = src;
+      img.alt = alt || "";
+      fig.appendChild(img);
+      return fig;
+    }
+
     function field(q) {
       var wrap = document.createElement("div");
       wrap.className = "q";
@@ -790,6 +800,9 @@
         help.textContent = q.help;
         wrap.appendChild(help);
       }
+
+      /* صور الفورم الأصلي: بتتحط مكانها بالظبط، بعد نص السؤال وقبل الإجابة */
+      if (q.image) wrap.appendChild(figFor(q.image, q.label, q.imageTall));
 
       if (q.type === "text" || q.type === "textarea") {
         var inp = document.createElement(q.type === "textarea" ? "textarea" : "input");
@@ -834,6 +847,13 @@
           sp.textContent = o;
           l.appendChild(rb);
           l.appendChild(sp);
+          if (q.optionImages && q.optionImages[i]) {
+            var oi = document.createElement("img");
+            oi.className = "opt__img";
+            oi.src = q.optionImages[i];
+            oi.alt = "";
+            l.appendChild(oi);
+          }
           opts.appendChild(l);
         });
         wrap.appendChild(opts);

@@ -87,7 +87,8 @@ window.ASSESSMENT_EN = {
         "Hard Gainer, thin and wants to gain weight and add muscle",
         "Heavy and wants to lose fat and add muscle",
         "Skinny Fat, thin with extra fat and wants to fix body shape"
-      ] }
+      ],
+        optionImages: ["img/form-body-opt1.jpg", null, "img/form-body-opt3.jpg", "img/form-body-opt4.jpg"] }
     ]},
     { id: "s5", title: "Health status", qs: [
       { id: "q21", label: "Do you suffer from low or high blood pressure?", type: "radio", required: true, options: ["Normal", "High", "Low", "I don't know"] },
@@ -115,13 +116,13 @@ window.ASSESSMENT_EN = {
       { id: "q35", label: "If you will train at home, what suits you? You can upload pictures if you like.", type: "checkbox", single: true, required: true, options: [
         "Resistance bands only", "Dumbbells only", "Resistance bands and dumbbells (and this is the best choice for training at home)", "I will train in the gym, preferably"
       ] },
-      { id: "q36", label: "How many push-ups can you do continuously?", type: "text", required: true, inputmode: "numeric" },
-      { id: "q37", label: "How many sit-ups can you do continuously?", type: "text", required: true, inputmode: "numeric" },
-      { id: "q38", label: "How many pull-ups can you do continuously?", type: "text", required: true, inputmode: "numeric" },
-      { id: "q39", label: "How many squats can you do continuously?", type: "text", required: true, inputmode: "numeric" },
-      { id: "q40", label: "What is the heaviest weight you can lift with the bar in the flat barbell chest press exercise and reach muscle failure at 10 reps, meaning you cannot get any extra rep", type: "text", required: true },
-      { id: "q41", label: "What is the heaviest weight you can lift including the total of the leg press plates in the exercise and reach muscle failure at 10 reps, meaning you cannot get any extra rep", type: "text", required: true },
-      { id: "q42", label: "How many minutes can you run at a medium speed (after the warm-up) until you get tired? Example: walking for half an hour at a fast pace and then you get tired? Or at most 10 minutes and you get tired... so state the duration and the effort it takes", type: "text", required: true },
+      { id: "q36", image: "img/form-pushup.jpg", label: "How many push-ups can you do continuously?", type: "text", required: true, inputmode: "numeric" },
+      { id: "q37", image: "img/form-situp.jpg", label: "How many sit-ups can you do continuously?", type: "text", required: true, inputmode: "numeric" },
+      { id: "q38", image: "img/form-pullup.jpg", label: "How many pull-ups can you do continuously?", type: "text", required: true, inputmode: "numeric" },
+      { id: "q39", image: "img/form-squat.jpg", label: "How many squats can you do continuously?", type: "text", required: true, inputmode: "numeric" },
+      { id: "q40", image: "img/form-benchpress.jpg", label: "What is the heaviest weight you can lift with the bar in the flat barbell chest press exercise and reach muscle failure at 10 reps, meaning you cannot get any extra rep", type: "text", required: true },
+      { id: "q41", image: "img/form-legpress.jpg", label: "What is the heaviest weight you can lift including the total of the leg press plates in the exercise and reach muscle failure at 10 reps, meaning you cannot get any extra rep", type: "text", required: true },
+      { id: "q42", image: "img/form-treadmill.jpg", label: "How many minutes can you run at a medium speed (after the warm-up) until you get tired? Example: walking for half an hour at a fast pace and then you get tired? Or at most 10 minutes and you get tired... so state the duration and the effort it takes", type: "text", required: true },
       { id: "q43", label: "Have you trained before?", type: "checkbox", single: true, required: true, options: ["No", "Yes"] },
       { id: "q44", label: "For how many years have you been training?", type: "checkbox", single: true, required: true, options: [
         "Continuous and regular athlete", "Practiced sport on and off", "Practiced sport for a short period and was not continuous", "Something else"
@@ -176,7 +177,7 @@ window.ASSESSMENT_EN = {
       { id: "q69", label: "It is preferable to do a vitamin D test / and if the weight is very high and there is severe obesity, or very thin, then it is preferable to do a thyroid test and male and female hormones and Free Test, Total Test, T3, T4, Estrogen Lipid Profile / it will be very important if the fat percentage is very high to do these tests: Cholesterol Total, HDL, LDL, VLDL, Triglycerides,", type: "textarea", required: true },
       { id: "q70", label: "If you do any tests, please add them here.", type: "photo", required: false, photos: ["Any tests you have done"] },
       { id: "q71", label: "Body photos (very necessary for the change) and please make sure to wear suitable clothes like the two photos and trousers, and completely avoid wearing any underwear in the photos", type: "photo", required: true, photos: ["Front", "Back", "Side"] },
-      { id: "q72", label: "Measurements", type: "measures", required: true, options: ["Chest circumference (cm)", "Arm circumference (cm)", "Waist circumference (cm)", "Hips circumference (cm)", "Neck circumference (cm)"] },
+      { id: "q72", image: "img/form-measure.png", imageTall: true, label: "Measurements", type: "measures", required: true, options: ["Chest circumference (cm)", "Arm circumference (cm)", "Waist circumference (cm)", "Hips circumference (cm)", "Neck circumference (cm)"] },
       { id: "q73", label: "Photos of the supplements you have, if any. Gather all the supplements you have and put them in one photo, and the most important thing is that the supplement name and its brand are clear", type: "photo", required: false, photos: ["One photo of all your supplements, with the name and brand visible"] },
       { id: "q74", label: "Photos of the equipment available for training at home, or the limited gym equipment, example (dumbbells - resistance bands - available bars) in one photo", type: "photo", required: false, photos: ["One photo of your available equipment (dumbbells - resistance bands - bars)"] },
       { id: "q75", label: "Any previous tests.", type: "photo", required: false, photos: ["Any previous tests"] },

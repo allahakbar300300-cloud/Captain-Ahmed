@@ -629,6 +629,12 @@ body,.hdr,.card,.prog,.art,.ftr,.strip,.stat,.quote,.newsfield,.phero,.tool,.faq
 .opt:hover{border-color:var(--green)}
 .opt input{margin:4px 0 0;width:18px;height:18px;flex:0 0 auto;accent-color:var(--green)}
 .opt:has(input:checked){border-color:var(--green);background:var(--green-soft)}
+.opt{flex-wrap:wrap}
+.opt__img{display:block;width:110px;height:auto;margin:8px 0 0 26px;border-radius:6px;border:1px solid var(--line);background:#fff}
+[dir="ltr"] .opt__img{margin:8px 26px 0 0}
+.q__fig{margin:10px 0 12px;display:flex;justify-content:center}
+.q__fig img{display:block;width:auto;max-width:100%;max-height:340px;height:auto;border-radius:var(--r-sm);border:1px solid var(--line);background:#fff}
+.q__fig--tall img{max-height:700px;max-width:260px}
 .photo{background:var(--bg-soft);border:1px dashed var(--green);border-radius:var(--r-sm);padding:12px 14px;margin-top:6px}
 .photo b{display:block;font-size:.85rem;margin-bottom:6px;color:var(--forest)}
 [data-theme="dark"] .photo b{color:var(--green)}

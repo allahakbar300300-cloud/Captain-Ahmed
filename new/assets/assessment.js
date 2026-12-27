@@ -88,7 +88,8 @@ window.ASSESSMENT = {
         "Hard Gainer رفيع وعايز تزيد في الوزن وتزيد عضلات",
         "مليان وعايز تخس وتزيد عضلات",
         "Skinny Fat رفيع وفيه دهون زياده وعايز تظبط شكل جسمك"
-      ] }
+      ],
+        optionImages: ["img/form-body-opt1.jpg", null, "img/form-body-opt3.jpg", "img/form-body-opt4.jpg"] }
     ]},
     { id: "s5", title: "الحالـــة الصحيـة", qs: [
       { id: "q21", label: "هل بتعاني من انخفاض او ارتفاع في ضغط الدم؟", type: "radio", required: true, options: ["طبيعي", "مرتفع", "منخفض", "لا اعرف"] },
@@ -116,13 +117,13 @@ window.ASSESSMENT = {
       { id: "q35", label: "لو هتتمرن في البيت ايه المناسب ليك؟ ممكن ترفع صور لو حابب.", type: "checkbox", single: true, required: true, options: [
         "احبال مقاومة فقط", "دمبل فقط", "احبال مقاومة ودمبل (ودا افضل اختيار للتمرين في البيت)", "هتمرن في الجيم يفضل"
       ] },
-      { id: "q36", label: "تقدر تعمل كام عدة ضغط بشكل متواصل ؟", type: "text", required: true, inputmode: "numeric" },
-      { id: "q37", label: "تقدر تعمل كام عدة بطن بشكل متواصل ؟", type: "text", required: true, inputmode: "numeric" },
-      { id: "q38", label: "تقدر تعمل كام عدة عقلة بشكل متواصل ؟", type: "text", required: true, inputmode: "numeric" },
-      { id: "q39", label: "تقدر تعمل كام عدة اسكواتس بشكل متواصل ؟", type: "text", required: true, inputmode: "numeric" },
-      { id: "q40", label: "ما هو اقصي وزن تقدر تلعب بيه بالبار في تمرينة (تجميع بار فلات) barbell chest press وتوصل للمشل العضلي في 10 عدات يعني متقدرش تجيب اي عدة اضافية", type: "text", required: true },
-      { id: "q41", label: "ما هو اقصي وزن تقدر تلعب بية شامل اجمالي leg press الطارات في التمرينة وتوصل للمشل العضلي في 10 عدات يعني متقدرش تجيب اي عدة اضافية", type: "text", required: true },
-      { id: "q42", label: "تقدر تجري على سرعة متوسطة (بعد المد السريع) كام دقيقة لغاية اما تتعب؟ مثال : مشي لمدة نص ساعة على المد السريع و بعدين بتتعب ؟ ولا بالكتير 10 دقايق وتتعب ... فتقول المدة الزمنية والمجهود اللي بيعمله", type: "text", required: true },
+      { id: "q36", image: "img/form-pushup.jpg", label: "تقدر تعمل كام عدة ضغط بشكل متواصل ؟", type: "text", required: true, inputmode: "numeric" },
+      { id: "q37", image: "img/form-situp.jpg", label: "تقدر تعمل كام عدة بطن بشكل متواصل ؟", type: "text", required: true, inputmode: "numeric" },
+      { id: "q38", image: "img/form-pullup.jpg", label: "تقدر تعمل كام عدة عقلة بشكل متواصل ؟", type: "text", required: true, inputmode: "numeric" },
+      { id: "q39", image: "img/form-squat.jpg", label: "تقدر تعمل كام عدة اسكواتس بشكل متواصل ؟", type: "text", required: true, inputmode: "numeric" },
+      { id: "q40", image: "img/form-benchpress.jpg", label: "ما هو اقصي وزن تقدر تلعب بيه بالبار في تمرينة (تجميع بار فلات) barbell chest press وتوصل للمشل العضلي في 10 عدات يعني متقدرش تجيب اي عدة اضافية", type: "text", required: true },
+      { id: "q41", image: "img/form-legpress.jpg", label: "ما هو اقصي وزن تقدر تلعب بية شامل اجمالي leg press الطارات في التمرينة وتوصل للمشل العضلي في 10 عدات يعني متقدرش تجيب اي عدة اضافية", type: "text", required: true },
+      { id: "q42", image: "img/form-treadmill.jpg", label: "تقدر تجري على سرعة متوسطة (بعد المد السريع) كام دقيقة لغاية اما تتعب؟ مثال : مشي لمدة نص ساعة على المد السريع و بعدين بتتعب ؟ ولا بالكتير 10 دقايق وتتعب ... فتقول المدة الزمنية والمجهود اللي بيعمله", type: "text", required: true },
       { id: "q43", label: "كنت بتمرن قبل كدة ؟", type: "checkbox", single: true, required: true, options: ["لا", "أه"] },
       { id: "q44", label: "بتقالك سنين بتمرن ؟", type: "checkbox", single: true, required: true, options: [
         "رياضي مستمر و منتظم", "عربي ممارس رياضة", "مارست الرياضة فترة قصيرة ومكنتش مستمر", "شئ اخر"
@@ -177,7 +178,7 @@ window.ASSESSMENT = {
       { id: "q69", label: "يفضل عمل تحليل فيتامين D / ولو الوزن زيادة جدا و سمنة مفرطه او رفيع جدا فا يفضل نعمل تحليل غدة درقية و هرمونات ذكورة وانونة و Free Test, Total Test, T3, T4, Estrogen Lipid Profile / هيكون مهم جدا لو نسب الدهون عاليه ة جدا نعمل التحاليل دي Cholesterol Total, HDL, LDL, VLDL, Triglycerides,", type: "textarea", required: true },
       { id: "q70", label: "في حين عمل اي تحاليل يرجي اضافتها هنا.", type: "photo", required: false, photos: ["أي تحاليل عملتها"] },
       { id: "q71", label: "صور للجسم (ضروري جدا للتغير) ويرجي التاكد من ارتداء ملابس مناسبة مثل الصورتين والبنطلون وتجنب تماما ارتداء اي ملابس داخلية في الصور", type: "photo", required: true, photos: ["امامي", "خلفي", "جانبي"] },
-      { id: "q72", label: "المقاسات", type: "measures", required: true, options: ["محيط الصدر (سم)", "محيط الذراع (سم)", "محيط الوسط (سم)", "محيط الارداف (سم)", "محيط العنق (سم)"] },
+      { id: "q72", image: "img/form-measure.png", imageTall: true, label: "المقاسات", type: "measures", required: true, options: ["محيط الصدر (سم)", "محيط الذراع (سم)", "محيط الوسط (سم)", "محيط الارداف (سم)", "محيط العنق (سم)"] },
       { id: "q73", label: "صور للمكملات اللي عندك ان وجد وجمع كل المكملات اللي عندك ومجهزهم صورة واحدة وأهم حاجه يكون بابن اسم المكمل و توكه", type: "photo", required: false, photos: ["صورة واحدة فيها كل المكملات اللي عندك، واسم المكمل ظاهر فيها"] },
       { id: "q74", label: "صور للاجهزة المتوفرة في حالة التمرين من البيت او اجهزة الجيم محدودة مثال (الدمبل - احبال المقاومة -البارات المتاحة ) في صورة واحدة", type: "photo", required: false, photos: ["صورة واحدة فيها الأجهزة المتاحة عندك (دمبل - أحبال مقاومة - بارات)"] },
       { id: "q75", label: "اي تحاليل سابقه.", type: "photo", required: false, photos: ["أي تحاليل سابقة"] },
