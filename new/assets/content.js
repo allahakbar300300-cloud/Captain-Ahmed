@@ -79,10 +79,9 @@ window.CONTENT = {
     badges: ["خطة على مقاسك", "متابعة مستمرة", "تدريب اختياري"],
     photo: "img/ahmed-hero.jpg",
     photoAlt: "أحمد ياسر — أخصائي تغذية ومدرب لياقة",
-    photo2: "img/dumbbells.jpg",
-    photo2Alt: "تدريب بالأوزان",
     foodPhoto: "img/food-bowl.jpg",
-    foodCaption: "أكل حقيقي من مطبخك"
+    cardSub: "أحمد ياسر",
+    foodCaption: "أخصائي تغذية رياضية ومدرب لياقة"
   },
 
   strip: {

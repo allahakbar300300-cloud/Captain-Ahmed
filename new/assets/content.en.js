@@ -77,10 +77,9 @@ window.CONTENT_EN = {
     badges: ["Made for you", "Ongoing follow-up", "Training optional"],
     photo: "img/ahmed-hero.jpg",
     photoAlt: "Ahmed Yasser, nutrition coach and personal trainer",
-    photo2: "img/dumbbells.jpg",
-    photo2Alt: "Dumbbells in the gym",
     foodPhoto: "img/food-bowl.jpg",
-    foodCaption: "Real food from your kitchen"
+    cardSub: "Ahmed Yasser",
+    foodCaption: "Sports Nutritionist and Fitness Trainer"
   },
 
   strip: {
