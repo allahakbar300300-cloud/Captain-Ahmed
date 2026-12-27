@@ -89,7 +89,7 @@ window.ASSESSMENT = {
         "مليان وعايز تخس وتزيد عضلات",
         "Skinny Fat رفيع وفيه دهون زياده وعايز تظبط شكل جسمك"
       ],
-        optionImages: ["img/form-body-opt1.jpg", null, "img/form-body-opt3.jpg", "img/form-body-opt4.jpg"] }
+        optionImages: ["img/form-body-opt1.jpg", "img/form-body-opt2.jpg", "img/form-body-opt3.jpg", "img/form-body-opt4.jpg"] }
     ]},
     { id: "s5", title: "الحالـــة الصحيـة", qs: [
       { id: "q21", label: "هل بتعاني من انخفاض او ارتفاع في ضغط الدم؟", type: "radio", required: true, options: ["طبيعي", "مرتفع", "منخفض", "لا اعرف"] },

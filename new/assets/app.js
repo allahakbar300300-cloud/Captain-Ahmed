@@ -848,11 +848,15 @@
           l.appendChild(rb);
           l.appendChild(sp);
           if (q.optionImages && q.optionImages[i]) {
+            /* صورة الخيار في صف لوحدها بنفس مقاس كل الخيارات التانية */
+            var ow = document.createElement("span");
+            ow.className = "opt__imgrow";
             var oi = document.createElement("img");
             oi.className = "opt__img";
             oi.src = q.optionImages[i];
             oi.alt = "";
-            l.appendChild(oi);
+            ow.appendChild(oi);
+            l.appendChild(ow);
           }
           opts.appendChild(l);
         });

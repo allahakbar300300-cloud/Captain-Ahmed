@@ -88,7 +88,7 @@ window.ASSESSMENT_EN = {
         "Heavy and wants to lose fat and add muscle",
         "Skinny Fat, thin with extra fat and wants to fix body shape"
       ],
-        optionImages: ["img/form-body-opt1.jpg", null, "img/form-body-opt3.jpg", "img/form-body-opt4.jpg"] }
+        optionImages: ["img/form-body-opt1.jpg", "img/form-body-opt2.jpg", "img/form-body-opt3.jpg", "img/form-body-opt4.jpg"] }
     ]},
     { id: "s5", title: "Health status", qs: [
       { id: "q21", label: "Do you suffer from low or high blood pressure?", type: "radio", required: true, options: ["Normal", "High", "Low", "I don't know"] },
