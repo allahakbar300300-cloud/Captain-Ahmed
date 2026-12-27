@@ -55,11 +55,34 @@ var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.set
       <button class="btn btn--ghost btn--block" type="button" data-hook="authDemo" data-t="auth.demo"></button>
     </div>
 
+    <div class="dlogin card" data-invite-only hidden>
+      <h1 data-t="invite.h1"></h1>
+      <p class="muted small" data-t="invite.lead"></p>
+      <p class="note" data-hook="inviteName"></p>
+      <label class="dlabel" data-t="invite.phone"></label>
+      <input class="dinput" type="tel" inputmode="tel" data-hook="invPhone" autocomplete="tel">
+      <label class="dlabel" data-t="auth.email"></label>
+      <input class="dinput" type="email" inputmode="email" data-hook="invEmail" autocomplete="username">
+      <label class="dlabel" data-t="auth.pass"></label>
+      <input class="dinput" type="password" data-hook="invPass" autocomplete="new-password">
+      <button class="btn btn--block" type="button" data-hook="invGo" data-t="invite.btn"></button>
+      <div class="authmsg" data-hook="invMsg" role="alert" hidden></div>
+    </div>
+
     <div class="dlogin card" data-live-session hidden>
       <h1 data-t="auth.signedH1"></h1>
       <p class="muted small" data-hook="authWho"></p>
       <button class="btn btn--block" type="button" data-go="home" data-t="auth.continue"></button>
       <button class="btn btn--ghost btn--block" type="button" data-hook="authOut" data-t="auth.out"></button>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="pending">
+    <div class="dlogin card">
+      <h1 data-t="pending.h1"></h1>
+      <p class="muted small" data-t="pending.lead"></p>
+      <p class="note" data-hook="pendingWho"></p>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="pendingOut" data-t="auth.out"></button>
     </div>
   </section>
 
@@ -131,6 +154,22 @@ var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.set
       <b data-t="coach.list"></b>
       <div class="dclients" data-hook="clients"></div>
     </div>
+    <div class="card">
+      <b data-t="coach.invites"></b>
+      <p class="muted small" data-t="coach.invitesHint"></p>
+      <label class="dlabel" data-t="coach.invName"></label>
+      <input class="dinput" type="text" data-hook="invNewName">
+      <label class="dlabel" data-t="coach.invPhone"></label>
+      <input class="dinput" type="tel" inputmode="tel" data-hook="invNewPhone">
+      <button class="btn btn--block" type="button" data-hook="invCreate" data-t="coach.invCreate"></button>
+      <div class="invlist" data-hook="invList"></div>
+    </div>
+
+    <div class="card">
+      <b data-t="coach.pending"></b>
+      <div class="dsubs" data-hook="pendingList"></div>
+    </div>
+
     <div class="card">
       <b data-t="coach.subs"></b>
       <p class="muted small" data-t="coach.subsHint"></p>

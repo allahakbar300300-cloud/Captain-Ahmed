@@ -222,6 +222,52 @@ window.AYDataLive = (function () {
       }).catch(function (e) { throw fail(e); });
     },
 
+    /* ---------- الدعوات والموافقة ---------- */
+    createInvite: function (name, phone) {
+      return sb.from("invites").insert({ label: name || null, phone: phone || null }).select()
+        .then(function (r) { check(r); return (r.data || [])[0]; })
+        .catch(function (e) { throw fail(e); });
+    },
+    listInvites: function () {
+      return sb.from("invites").select("token,label,phone,created_at,expires_at,used_at,revoked")
+        .order("created_at", { ascending: false }).limit(60)
+        .then(function (r) { check(r); return r.data || []; })
+        .catch(function (e) { throw fail(e); });
+    },
+    revokeInvite: function (token) {
+      return sb.from("invites").update({ revoked: true }).eq("token", token)
+        .then(function (r) { check(r); return true; })
+        .catch(function (e) { throw fail(e); });
+    },
+    inviteStatus: function (token) {
+      return sb.rpc("invite_status", { t: token })
+        .then(function (r) { check(r); return r.data || { valid: false }; })
+        .catch(function () { return { valid: false }; });
+    },
+    claimInvite: function (token, name, phone) {
+      return sb.rpc("claim_invite", { t: token, p_name: name, p_phone: phone })
+        .then(function (r) { check(r); return r.data || { ok: false, reason: "unknown" }; })
+        .catch(function (e) { throw fail(e); });
+    },
+    myApproval: function () {
+      if (!userId) return Promise.resolve(null);
+      return sb.from("clients").select("approved,name,phone").eq("id", userId).maybeSingle()
+        .then(function (r) { check(r); return r.data || null; })
+        .catch(function () { return null; });
+    },
+    listPending: function () {
+      return sb.from("clients").select("id,name,phone,created_at,approved").eq("approved", false)
+        .order("created_at", { ascending: false }).limit(100)
+        .then(function (r) { check(r); return r.data || []; })
+        .catch(function (e) { throw fail(e); });
+    },
+    setApproved: function (id, ok) {
+      return sb.from("clients").update({ approved: !!ok, approved_at: ok ? new Date().toISOString() : null })
+        .eq("id", id)
+        .then(function (r) { check(r); return true; })
+        .catch(function (e) { throw fail(e); });
+    },
+
     listSubmissions: function () {
       return sb.from("submissions").select("id,created_at,name,phone,lang,status")
         .order("created_at", { ascending: false }).limit(100)

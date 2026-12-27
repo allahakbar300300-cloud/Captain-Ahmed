@@ -112,3 +112,11 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 .photo__status{margin:6px 0 0;font-size:.82rem;line-height:1.7;color:var(--muted)}
 .photo__status.is-bad{color:#d9534f;font-weight:700}
 .photo__status[hidden]{display:none}
+
+/* ---------- الدعوات ---------- */
+.invlist{display:grid;gap:8px;margin-top:10px}
+.invrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.invmeta{display:flex;flex-direction:column;gap:2px;font-size:.86rem}
+.invacts{display:flex;gap:6px;flex:none}
+.invacts .btn{padding:8px 10px;font-size:.8rem}
+.dclient .invacts{margin-inline-start:auto}

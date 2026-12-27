@@ -44,6 +44,36 @@
       "coach.total": "إجمالي العملاء",
       "coach.today": "تسجيلات النهارده",
       "coach.list": "العملاء",
+      "invite.h1": "تسجيل عميل جديد",
+      "invite.lead": "اللينك ده من أحمد ياسر. اكتب رقم الموبايل اللي وصلك عليه، وبعدين إيميلك وكلمة سر.",
+      "invite.phone": "رقم الموبايل",
+      "invite.btn": "سجّل",
+      "invite.nameFor": "الدعوة دي لـ",
+      "invite.badPhone": "اللينك ده مش للرقم اللي كتبته. اتأكد من الرقم اللي وصلك عليه الدعوة، أو كلّم أحمد.",
+      "invite.badLink": "اللينك ده مش صالح. اطلب من أحمد لينك جديد.",
+      "invite.used": "اللينك ده اتستخدم خلاص. لو انت اللي سجلت، ادخل من صفحة الدخول.",
+      "invite.expired": "اللينك ده انتهت صلاحيته. اطلب من أحمد لينك جديد.",
+      "invite.needPhone": "اكتب رقم الموبايل اللي وصلك عليه اللينك.",
+      "invite.done": "تم التسجيل. حسابك مستني موافقة أحمد ياسر.",
+      "pending.h1": "لسه مستني موافقة المدرب",
+      "pending.lead": "حسابك اتسجل تمام. أحمد ياسر هيراجعه ويوافق عليه، وبعدها هتلاقي بياناتك وخطتك هنا.",
+      "coach.invites": "دعوات العملاء",
+      "coach.invitesHint": "اكتب اسم العميل ورقمه، وابعتله اللينك. اللينك بيشتغل مرة واحدة وبس على الرقم ده.",
+      "coach.invName": "اسم العميل",
+      "coach.invPhone": "رقم موبايله",
+      "coach.invCreate": "اعمل لينك دعوة",
+      "coach.invCopy": "انسخ اللينك",
+      "coach.invCopied": "اتنسخ ✓",
+      "coach.invRevoke": "الغي اللينك",
+      "coach.invUnused": "متستخدمش",
+      "coach.invUsed": "اتستخدم",
+      "coach.invExpired": "انتهى",
+      "coach.invRevoked": "ملغي",
+      "coach.pending": "مستنيين موافقتك",
+      "coach.noPending": "مفيش حد مستني.",
+      "coach.approve": "وافق",
+      "coach.reject": "ارفض",
+      "coach.noInvites": "لسه مفيش دعوات.",
       "coach.subs": "التقييمات اللي وصلت من الموقع",
       "coach.subsHint": "كل تقييم بيوصل بإجاباته وصوره. دوس على أي واحد تشوفه كامل.",
       "sub.photos": "صور التقييم",
@@ -134,6 +164,36 @@
       "coach.total": "Clients registered",
       "coach.today": "Check-ins today",
       "coach.list": "Clients",
+      "invite.h1": "New client sign-up",
+      "invite.lead": "This link is from Ahmed Yasser. Enter the phone number it reached you on, then your email and a password.",
+      "invite.phone": "Phone number",
+      "invite.btn": "Sign up",
+      "invite.nameFor": "This invite is for",
+      "invite.badPhone": "This link is not for the number you entered. Check the number the invite came to, or contact Ahmed.",
+      "invite.badLink": "This link is not valid. Ask Ahmed for a new one.",
+      "invite.used": "This link has already been used. If that was you, sign in instead.",
+      "invite.expired": "This link has expired. Ask Ahmed for a new one.",
+      "invite.needPhone": "Enter the phone number the link reached you on.",
+      "invite.done": "Registered. Your account is waiting for Ahmed's approval.",
+      "pending.h1": "Waiting for the coach to approve",
+      "pending.lead": "Your account is created. Ahmed will review it and approve it, and then your data and plan appear here.",
+      "coach.invites": "Client invites",
+      "coach.invitesHint": "Type the client's name and phone, then send him the link. It works once, and only for that number.",
+      "coach.invName": "Client name",
+      "coach.invPhone": "His phone",
+      "coach.invCreate": "Create an invite link",
+      "coach.invCopy": "Copy the link",
+      "coach.invCopied": "Copied ✓",
+      "coach.invRevoke": "Revoke",
+      "coach.invUnused": "unused",
+      "coach.invUsed": "used",
+      "coach.invExpired": "expired",
+      "coach.invRevoked": "revoked",
+      "coach.pending": "Waiting for your approval",
+      "coach.noPending": "Nobody is waiting.",
+      "coach.approve": "Approve",
+      "coach.reject": "Reject",
+      "coach.noInvites": "No invites yet.",
       "coach.subs": "Assessments submitted on the site",
       "coach.subsHint": "Each assessment arrives with its answers and photos. Tap one to open it.",
       "sub.photos": "Assessment photos",
@@ -225,7 +285,7 @@
     "كل شاشة: السيرفر بيتأكد مين اللي بيسأل في كل طلب، ويرفض أي حاجة برة سجلات الشخص نفسه."
   ];
 
-  var state = { client: null, checkins: [], photos: [], plan: null, clients: [], summary: { totalClients: 0, checkinsToday: 0 }, cur: null, water: 0, subs: [], sub: null, mode: "demo", session: null, coach: false };
+  var state = { client: null, checkins: [], photos: [], plan: null, clients: [], summary: { totalClients: 0, checkinsToday: 0 }, cur: null, water: 0, subs: [], sub: null, invite: null, inviteState: "", approved: true, mode: "demo", session: null, coach: false };
   var selectedClientId = null;
 
   function q(s, r) { return (r || document).querySelector(s); }
@@ -289,11 +349,144 @@
     showNotice(msg || "");
   }
 
+  function inviteToken() {
+    try {
+      var q2 = location.search.replace(/^\?/, "");
+      var m = q2.match(/invite=([0-9a-fA-F-]{36})/);
+      if (m) return m[1];
+      var h2 = location.hash.match(/invite=([0-9a-fA-F-]{36})/);
+      if (h2) return h2[1];
+    } catch (e) {}
+    return null;
+  }
+
+  function checkInvite() {
+    var t = inviteToken();
+    if (!t || state.mode !== "live" || !window.AYDataLive) return Promise.resolve();
+    state.invite = t;
+    return window.AYDataLive.inviteStatus(t).then(function (st) {
+      if (st && st.valid) {
+        state.inviteState = "valid";
+        var nm = q('[data-hook="inviteName"]');
+        if (nm) nm.textContent = st.label ? S["invite.nameFor"] + " " + st.label : "";
+      } else {
+        state.inviteState = "invalid";
+        var msg = q('[data-hook="invMsg"]');
+        if (msg) { msg.hidden = false; msg.className = "authmsg is-err"; msg.textContent = S["invite.badLink"]; }
+      }
+      applyMode();
+    });
+  }
+
+  function inviteSignUp() {
+    var ph = (q('[data-hook="invPhone"]') || {}).value || "";
+    var em = (q('[data-hook="invEmail"]') || {}).value || "";
+    var pw = (q('[data-hook="invPass"]') || {}).value || "";
+    var msg = q('[data-hook="invMsg"]');
+    function say(t, bad) { if (!msg) return; msg.hidden = false; msg.textContent = t; msg.className = "authmsg " + (bad ? "is-err" : "is-ok"); try { msg.scrollIntoView({ block: "center" }); } catch (e) {} }
+    if (!ph.trim()) return say(S["invite.needPhone"], true);
+    if (!em.trim() || em.indexOf("@") < 1) return say(S.authBadEmail, true);
+    if (pw.length < 6) return say(S.authShort, true);
+    say(S.authBusy, false);
+    window.AYDataLive.signUp(em.trim(), pw).then(function (r) {
+      if (r && r.needsConfirm) { say(S.authConfirm.replace("{email}", em.trim()), false); return; }
+      state.session = { user: { id: r.clientId }, email: em.trim() };
+      return window.AYDataLive.claimInvite(state.invite, "", ph.trim()).then(function (res) {
+        if (!res || !res.ok) {
+          var reason = (res && res.reason) || "unknown";
+          if (reason === "phone_mismatch") return say(S["invite.badPhone"], true);
+          if (reason === "used") return say(S["invite.used"], true);
+          if (reason === "expired") return say(S["invite.expired"], true);
+          if (reason === "revoked") return say(S["invite.badLink"], true);
+          return say(S["invite.badLink"], true);
+        }
+        state.approved = false;
+        say(S["invite.done"], false);
+        location.hash = "pending";
+        route();
+      });
+    }).catch(function () { say(S.authErr, true); });
+  }
+
+  function gateApproval() {
+    if (state.mode !== "live" || !state.session || !window.AYDataLive.myApproval) return Promise.resolve(true);
+    return window.AYDataLive.myApproval().then(function (row) {
+      state.approved = !!(row && row.approved);
+      return state.approved;
+    }).catch(function () { return true; });
+  }
+
+  function renderInvites() {
+    var host = q('[data-hook="invList"]');
+    if (!host) return Promise.resolve();
+    if (state.mode !== "live" || !state.coach) { host.innerHTML = ""; return Promise.resolve(); }
+    return window.AYDataLive.listInvites().then(function (rows) {
+      host.innerHTML = "";
+      if (!rows.length) { host.innerHTML = '<p class="muted small">' + S["coach.noInvites"] + "</p>"; return; }
+      rows.forEach(function (r) {
+        var used = !!r.used_at, exp = new Date(r.expires_at) < new Date();
+        var stt = r.revoked ? S["coach.invRevoked"] : used ? S["coach.invUsed"] : exp ? S["coach.invExpired"] : S["coach.invUnused"];
+        var url = location.origin + location.pathname + "?invite=" + r.token;
+        var row = document.createElement("div");
+        row.className = "invrow";
+        row.innerHTML = '<div class="invmeta"><b>' + (r.label || "—") + '</b><span class="dm">' + (r.phone || "") + " · " + stt + "</span></div>";
+        var acts = document.createElement("div");
+        acts.className = "invacts";
+        if (!used && !r.revoked) {
+          var cp = document.createElement("button");
+          cp.type = "button"; cp.className = "btn btn--ghost"; cp.textContent = S["coach.invCopy"];
+          cp.addEventListener("click", function () {
+            try { navigator.clipboard.writeText(url).then(function () { cp.textContent = S["coach.invCopied"]; }, function () { cp.textContent = url; }); }
+            catch (e) { cp.textContent = url; }
+          });
+          acts.appendChild(cp);
+          var rv = document.createElement("button");
+          rv.type = "button"; rv.className = "btn btn--ghost"; rv.textContent = S["coach.invRevoke"];
+          rv.addEventListener("click", function () {
+            rv.disabled = true;
+            window.AYDataLive.revokeInvite(r.token).then(renderInvites, function () { rv.disabled = false; });
+          });
+          acts.appendChild(rv);
+        }
+        row.appendChild(acts);
+        host.appendChild(row);
+      });
+    }).catch(function () {});
+  }
+
+  function renderPendingList() {
+    var host = q('[data-hook="pendingList"]');
+    if (!host) return Promise.resolve();
+    if (state.mode !== "live" || !state.coach) { host.innerHTML = ""; return Promise.resolve(); }
+    return window.AYDataLive.listPending().then(function (rows) {
+      host.innerHTML = "";
+      if (!rows.length) { host.innerHTML = '<p class="muted small">' + S["coach.noPending"] + "</p>"; return; }
+      rows.forEach(function (r) {
+        var row = document.createElement("div");
+        row.className = "dclient";
+        row.innerHTML = '<span><span class="dn">' + (r.name || "—") + '</span><br><span class="dm">' + (r.phone || "") + " · " + (r.created_at || "").slice(0, 10) + "</span></span>";
+        var acts = document.createElement("span");
+        acts.className = "invacts";
+        var ok = document.createElement("button");
+        ok.type = "button"; ok.className = "btn"; ok.textContent = S["coach.approve"];
+        ok.addEventListener("click", function () { ok.disabled = true; window.AYDataLive.setApproved(r.id, true).then(function () { renderPendingList(); renderCoach(); }); });
+        var no = document.createElement("button");
+        no.type = "button"; no.className = "btn btn--ghost"; no.textContent = S["coach.reject"];
+        no.addEventListener("click", function () { no.disabled = true; window.AYDataLive.setApproved(r.id, false).then(renderPendingList); });
+        acts.appendChild(ok); acts.appendChild(no);
+        row.appendChild(acts);
+        host.appendChild(row);
+      });
+    }).catch(function () {});
+  }
+
   function applyMode() {
     var live = state.mode === "live";
     var signedIn = !!(state.session && state.session.user);
     qa("[data-demo-only]").forEach(function (el) { el.hidden = live; });
-    qa("[data-live-only]").forEach(function (el) { el.hidden = !live || signedIn; });
+    var inv = state.inviteState === "valid" && !signedIn;
+    qa("[data-live-only]").forEach(function (el) { el.hidden = !live || signedIn || inv; });
+    qa("[data-invite-only]").forEach(function (el) { el.hidden = !live || signedIn || !inv; });
     qa("[data-live-session]").forEach(function (el) { el.hidden = !live || !signedIn; });
     var coachTab = q('[data-tab="coach"]');
     if (coachTab) coachTab.hidden = live && !state.coach;
@@ -349,10 +542,13 @@
         if (m) m.hidden = true;
         return loadClient();
       }).then(function () {
+        return gateApproval();
+      }).then(function (ok2) {
+        authBusyUI(false);
+        if (!ok2) { location.hash = "pending"; route(); return; }
         renderCoach();
         location.hash = (state.coach && !state.client) ? "coach" : "home";
         route();
-        authBusyUI(false);
       });
     }).catch(function (e) {
       authBusyUI(false);
@@ -374,7 +570,9 @@
       state.coach = !!res.coach;
       setMode("live");
       showNotice(state.session ? "" : S.noticeSignin);
-      return "live";
+      return checkInvite().then(function () {
+        return state.session ? gateApproval() : true;
+      }).then(function () { return "live"; });
     }).catch(function () { useDemo(S.noticeFallback); return "demo"; });
   }
 
@@ -474,6 +672,8 @@
       if (!list) return;
       list.innerHTML = "";
       renderSubs();
+      renderInvites();
+      renderPendingList();
       state.clients.forEach(function (c) {
         var b = document.createElement("button");
         b.type = "button";
@@ -590,6 +790,7 @@
     if (h.indexOf("sub/") === 0) { subId = h.slice(4); h = "sub"; }
     if (SCREENS.indexOf(h) < 0) h = "signin";
     if (state.mode === "live" && !state.session) h = "signin";
+    if (state.mode === "live" && state.session && !state.approved) h = "pending";
     if (h === "coach" && state.mode === "live" && !state.coach) h = "home";
     qa(".screen").forEach(function (s) { s.classList.toggle("is-on", s.getAttribute("data-screen") === h); });
     qa(".dtab a").forEach(function (a) { a.classList.toggle("is-on", a.getAttribute("data-tab") === h); });
@@ -612,6 +813,7 @@
       applyMode();
       renderHow();
       if (mode === "live" && !state.session) { renderHow(); route(); return; }
+      if (state.mode === "live" && state.session && !state.approved) { route(); return; }
       return loadClient().then(function () {
         renderCoach();
         /* المدرب بيفتح على لوحة العملاء على طول */
@@ -634,6 +836,23 @@
     if (bIn) bIn.addEventListener("click", function () { authDo("in"); });
     if (bUp) bUp.addEventListener("click", function () { authDo("up"); });
     if (bDemo) bDemo.addEventListener("click", function () { useDemo(S.noticeDemo); renderHow(); location.hash = "home"; });
+    var invGo = q('[data-hook="invGo"]');
+    if (invGo) invGo.addEventListener("click", inviteSignUp);
+    var invCreate = q('[data-hook="invCreate"]');
+    if (invCreate) invCreate.addEventListener("click", function () {
+      var nm = (q('[data-hook="invNewName"]') || {}).value || "";
+      var ph = (q('[data-hook="invNewPhone"]') || {}).value || "";
+      invCreate.disabled = true;
+      window.AYDataLive.createInvite(nm.trim(), ph.trim()).then(function () {
+        var i1 = q('[data-hook="invNewName"]'), i2 = q('[data-hook="invNewPhone"]');
+        if (i1) i1.value = ""; if (i2) i2.value = "";
+        renderInvites();
+      }).catch(function () {}).then(function () { invCreate.disabled = false; });
+    });
+    var pOut = q('[data-hook="pendingOut"]');
+    if (pOut) pOut.addEventListener("click", function () {
+      window.AYDataLive.signOut().then(function () { location.reload(); });
+    });
     var bRes = q('[data-hook="authResend"]');
     if (bRes) bRes.addEventListener("click", function () {
       var em2 = bRes.getAttribute("data-email") || "";
