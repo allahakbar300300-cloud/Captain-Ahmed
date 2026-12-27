@@ -7,10 +7,14 @@
 """
 import html
 import pathlib
+import sys
 
 here = pathlib.Path(__file__).resolve().parent
-sql_path = here / "demo" / "sql" / "ay-portal.sql"
-out_path = here / "demo" / "sql" / "index.html"
+# python3 _sqlpage.py [source.sql] [output.html] [عنوان] [وصف]
+sql_path = here / (sys.argv[1] if len(sys.argv) > 1 else "demo/sql/ay-portal.sql")
+out_path = here / (sys.argv[2] if len(sys.argv) > 2 else "demo/sql/index.html")
+TITLE = sys.argv[3] if len(sys.argv) > 3 else "سكربت قاعدة البيانات"
+INTRO = sys.argv[4] if len(sys.argv) > 4 else "السكربت ده بيعمل جداول الحسابات والصلاحيات ومخزن الصور. بيتشغّل مرة واحدة بس، وتقدر تشغّله تاني من غير أي ضرر."
 
 sql = sql_path.read_text(encoding="utf-8")
 
@@ -60,8 +64,8 @@ page = """<!doctype html>
     <b>AY Nutrition</b>
   </div>
 
-  <h1>سكربت قاعدة البيانات</h1>
-  <p>السكربت ده بيعمل جداول الحسابات والصلاحيات ومخزن الصور. بيتشغّل مرة واحدة بس، وتقدر تشغّله تاني من غير أي ضرر.</p>
+  <h1>@@TITLE@@</h1>
+  <p>@@INTRO@@</p>
 
   <div class="copybar">
     <button class="btn" id="copy" type="button">انسخ السكربت كله</button>
@@ -78,7 +82,7 @@ page = """<!doctype html>
   <textarea id="sql" readonly spellcheck="false" aria-label="SQL">@@SQL@@</textarea>
 
   <p class="small muted">لو زرار النسخ مشتغلش عندك: اضغط جوه المربع، اختار الكل (Select all)، وبعدين نسخ (Copy).</p>
-  <p class="small muted">الملف الخام موجود هنا لو احتجته: <a class="dl" href="ay-portal.sql">ay-portal.sql</a></p>
+  <p class="small muted">الملف الخام موجود هنا لو احتجته: <a class="dl" href="@@RAW@@">@@RAW@@</a></p>
 </div>
 
 <script>
@@ -118,7 +122,7 @@ page = """<!doctype html>
 </script>
 </body>
 </html>
-""".replace("@@SQL@@", html.escape(sql))
+""".replace("@@SQL@@", html.escape(sql)).replace("@@TITLE@@", html.escape(TITLE)).replace("@@INTRO@@", html.escape(INTRO)).replace("@@RAW@@", sql_path.name)
 
 out_path.write_text(page, encoding="utf-8")
 print("wrote", out_path, len(page), "bytes")
