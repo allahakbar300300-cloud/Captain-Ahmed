@@ -122,6 +122,12 @@ window.AYDataLive = (function () {
         return { clientId: userId, needsConfirm: false };
       }).catch(function (e) { throw fail(e); });
     },
+    resend: function (email) {
+      return sb.auth.resend({ type: "signup", email: email }).then(function (r) {
+        check(r);
+        return { ok: true };
+      }).catch(function (e) { throw fail(e); });
+    },
     signOut: function () {
       return sb.auth.signOut().then(function () { userId = null; coach = false; return { ok: true }; })
         .catch(function (e) { throw fail(e); });

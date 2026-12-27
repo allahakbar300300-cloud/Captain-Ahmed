@@ -69,10 +69,18 @@
       "auth.out": "خروج",
       "auth.who": "مسجل دخول كـ",
       authBusy: "لحظة…",
-      authMissing: "اكتب الإيميل وكلمة السر",
-      authShort: "كلمة السر لازم 6 حروف على الأقل",
-      authErr: "مش عارف أدخلك، جرب تاني",
-      authConfirm: "اتعمل حساب. افتح إيميلك وأكّد الحساب، وبعدها ادخل.",
+      authNeedEmail: "اكتب الإيميل الأول.",
+      authNeedPass: "اكتب كلمة السر.",
+      authBadEmail: "الإيميل ده شكله مش مظبوط — راجع الحروف اللي بعد @.",
+      authShort: "كلمة السر قصيرة — ٦ حروف على الأقل.",
+      authErr: "حصلت مشكلة، جرب تاني.",
+      authWrong: "الإيميل أو كلمة السر غلط.",
+      authRate: "محاولات كتير في وقت قصير — استنى دقيقة وجرب تاني.",
+      authExists: "الإيميل ده متسجل قبل كده — ادخل بيه بدل ما تعمل حساب جديد.",
+      authConfirm: "الحساب اتعمل ✓ بعتنا رسالة تأكيد على {email}. افتح الإيميل، اضغط اللينك، وبعدين ارجع ادخل.",
+      authConfirmResend: "لو الرسالة مجتش في دقيقة، اضغط الزرار اللي تحت.",
+      "auth.resend": "ابعت رسالة التأكيد تاني",
+      authResent: "بعتناها تاني على {email}. شوف الإيميل (وكمان الـSpam).",
       authCoach: "انت داخل كمدرب — هتشوف كل العملاء.",
       authClient: "انت داخل كعميل — هتشوف بياناتك انت بس.",
       noticeSignin: "مفيش حساب مفتوح دلوقتي. سجّل دخول أو اعمل حساب جديد، أو افتح الشاشات بالبيانات الوهمية.",
@@ -144,10 +152,18 @@
       "auth.out": "Sign out",
       "auth.who": "Signed in as",
       authBusy: "One moment…",
-      authMissing: "Enter your email and password",
-      authShort: "The password needs at least 6 characters",
-      authErr: "Could not sign you in, try again",
-      authConfirm: "Account created. Open your email and confirm it, then sign in.",
+      authNeedEmail: "Enter your email first.",
+      authNeedPass: "Enter your password.",
+      authBadEmail: "That email does not look right — check what comes after the @.",
+      authShort: "The password is too short — at least 6 characters.",
+      authErr: "Something went wrong, try again.",
+      authWrong: "The email or the password is wrong.",
+      authRate: "Too many tries in a short time — wait a minute and try again.",
+      authExists: "That email is already registered — sign in with it instead.",
+      authConfirm: "Account created ✓ We sent a confirmation email to {email}. Open it, tap the link, then come back and sign in.",
+      authConfirmResend: "If it has not arrived in a minute, use the button below.",
+      "auth.resend": "Send the confirmation email again",
+      authResent: "Sent again to {email}. Check the inbox and the spam folder.",
       authCoach: "You are signed in as the coach — you see every client.",
       authClient: "You are signed in as a client — you see your own data only.",
       noticeSignin: "No account is open. Sign in or create one, or open the screens with sample data.",
@@ -272,30 +288,65 @@
   }
 
   /* ---------- الدخول الحقيقي ---------- */
+  function focusField(el) { if (el) { try { el.focus(); } catch (e) {} } }
+
+  function authBusyUI(on, which) {
+    var bIn = q('[data-hook="authSignIn"]'), bUp = q('[data-hook="authSignUp"]');
+    if (bIn) { bIn.disabled = !!on; bIn.textContent = (on && which === "in") ? S.authBusy : S["auth.signin"]; }
+    if (bUp) { bUp.disabled = !!on; bUp.textContent = (on && which === "up") ? S.authBusy : S["auth.signup"]; }
+  }
+
+  /* الرسالة بتظهر تحت الزراير على طول، وبتتقري من قارئ الشاشة، وبتنزل في نص الشاشة */
+  function showMsg(text, kind) {
+    var msg = q('[data-hook="authMsg"]');
+    if (!msg) return;
+    msg.hidden = false;
+    msg.textContent = text;
+    msg.className = "authmsg " + (kind === "err" ? "is-err" : "is-ok");
+    try { msg.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    catch (e) { try { msg.scrollIntoView(); } catch (e2) {} }
+  }
+
   function authDo(kind) {
     var em = q('[data-hook="authEmail"]'), pw = q('[data-hook="authPass"]');
-    var email = (em && em.value || "").trim(), pass = (pw && pw.value) || "";
-    var msg = q('[data-hook="authMsg"]');
-    function say(t, bad) { if (!msg) return; msg.hidden = false; msg.textContent = t; msg.classList.toggle("is-bad", !!bad); }
-    if (!email || !pass) return say(S.authMissing, true);
-    if (pass.length < 6) return say(S.authShort, true);
-    say(S.authBusy);
+    var email = ((em && em.value) || "").trim(), pass = (pw && pw.value) || "";
+    var resendBtn = q('[data-hook="authResend"]');
+    if (resendBtn) resendBtn.hidden = true;
+
+    if (!email) { showMsg(S.authNeedEmail, "err"); focusField(em); return; }
+    if (email.indexOf("@") < 1 || email.indexOf(".") < 1 || /\s/.test(email)) { showMsg(S.authBadEmail, "err"); focusField(em); return; }
+    if (!pass) { showMsg(S.authNeedPass, "err"); focusField(pw); return; }
+    if (pass.length < 6) { showMsg(S.authShort, "err"); focusField(pw); return; }
+
+    authBusyUI(true, kind);
     var p = kind === "up" ? window.AYDataLive.signUp(email, pass) : window.AYDataLive.signIn(email, pass);
     p.then(function (r) {
-      if (r && r.needsConfirm) { say(S.authConfirm); return; }
+      if (r && r.needsConfirm) {
+        authBusyUI(false);
+        showMsg(S.authConfirm.replace("{email}", email) + " " + S.authConfirmResend, "ok");
+        if (resendBtn) { resendBtn.hidden = false; resendBtn.setAttribute("data-email", email); }
+        return;
+      }
       state.session = { user: { id: r.clientId }, email: email };
       return window.AYDataLive.refreshRole().then(function (isCoach) {
         state.coach = !!isCoach;
         applyMode();
-        if (msg) msg.hidden = true;
+        var m = q('[data-hook="authMsg"]');
+        if (m) m.hidden = true;
         return loadClient();
       }).then(function () {
         renderCoach();
         location.hash = (state.coach && !state.client) ? "coach" : "home";
         route();
+        authBusyUI(false);
       });
     }).catch(function (e) {
-      say((e && e.message) || S.authErr, true);
+      authBusyUI(false);
+      var m = (e && e.message) || "";
+      if (/invalid login credentials/i.test(m)) showMsg(S.authWrong, "err");
+      else if (/rate limit|too many|only request this/i.test(m)) showMsg(S.authRate, "err");
+      else if (/already registered|already been registered/i.test(m)) showMsg(S.authExists, "err");
+      else showMsg(m || S.authErr, "err");
     });
   }
 
@@ -493,6 +544,17 @@
     if (bIn) bIn.addEventListener("click", function () { authDo("in"); });
     if (bUp) bUp.addEventListener("click", function () { authDo("up"); });
     if (bDemo) bDemo.addEventListener("click", function () { useDemo(S.noticeDemo); renderHow(); location.hash = "home"; });
+    var bRes = q('[data-hook="authResend"]');
+    if (bRes) bRes.addEventListener("click", function () {
+      var em2 = bRes.getAttribute("data-email") || "";
+      if (!em2) return;
+      bRes.disabled = true;
+      window.AYDataLive.resend(em2).then(function () {
+        showMsg(S.authResent.replace("{email}", em2), "ok");
+      }).catch(function (e) {
+        showMsg((e && e.message) || S.authErr, "err");
+      }).then(function () { bRes.disabled = false; });
+    });
     if (bOut) bOut.addEventListener("click", function () {
       window.AYDataLive.signOut().then(function () {
         state.session = null; state.coach = false;

@@ -84,3 +84,12 @@
 .note.is-bad{color:#d9534f}
 .dlogin .note{margin-top:10px}
 body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
+
+/* ---------- رسالة الدخول/التسجيل: واضحة تحت الزراير ---------- */
+.authmsg{margin:12px 0 0;padding:12px 14px;border-radius:12px;border:1px solid;font-size:.9rem;line-height:1.85;text-align:start}
+.authmsg[hidden]{display:none}
+.authmsg.is-err{color:#8f1d16;background:#fdeceb;border-color:#f0b9b4}
+.authmsg.is-ok{color:#1d5f2c;background:#eaf7ec;border-color:#bfe2c7}
+[data-theme="dark"] .authmsg.is-err{color:#ffb4ab;background:#3b1512;border-color:#6d2620}
+[data-theme="dark"] .authmsg.is-ok{color:#b7e6c0;background:#122b17;border-color:#255a30}
+.dlogin .btn[disabled]{opacity:.65;cursor:default}

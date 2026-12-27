@@ -6,8 +6,8 @@
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css">
-<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="../assets/style.css?v=20261227a">
+<link rel="stylesheet" href="demo.css?v=20261227a">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -49,7 +49,8 @@ var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.set
       <input class="dinput" type="password" autocomplete="current-password" data-hook="authPass">
       <button class="btn btn--block" type="button" data-hook="authSignIn" data-t="auth.signin"></button>
       <button class="btn btn--ghost btn--block" type="button" data-hook="authSignUp" data-t="auth.signup"></button>
-      <p class="note" data-hook="authMsg" hidden></p>
+      <div class="authmsg" data-hook="authMsg" role="alert" hidden></div>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="authResend" data-t="auth.resend" hidden></button>
       <p class="note" data-t="auth.note"></p>
       <button class="btn btn--ghost btn--block" type="button" data-hook="authDemo" data-t="auth.demo"></button>
     </div>
@@ -165,9 +166,9 @@ var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.set
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js"></script>
-<script src="data.js"></script>
-<script src="data-supabase.js"></script>
-<script src="demo.js"></script>
+<script src="supabase-config.js?v=20261227a"></script>
+<script src="data.js?v=20261227a"></script>
+<script src="data-supabase.js?v=20261227a"></script>
+<script src="demo.js?v=20261227a"></script>
 </body>
 </html>
