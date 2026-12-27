@@ -121,3 +121,11 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 .invacts .btn{padding:8px 10px;font-size:.8rem}
 .dclient .invacts{margin-inline-start:auto}
 .dphoto--missing{display:flex;align-items:center;justify-content:center;min-height:96px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.78rem;text-align:center;padding:8px;background:var(--bg-soft)}
+
+/* ---------- زرار المدرب في الشريط العلوي ---------- */
+.dcoach{position:relative;display:none;align-items:center;justify-content:center}
+.dcoach:not([hidden]){display:inline-flex}
+.dcoach__n{position:absolute;top:-5px;inset-inline-end:-5px;min-width:18px;height:18px;border-radius:999px;background:#d9534f;color:#fff;
+  font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;line-height:1}
+.dcoach__n[hidden]{display:none}
+@media(max-width:420px){.dcoach{order:2}.dtools{order:2}}

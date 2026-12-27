@@ -464,12 +464,20 @@
     }).catch(function () {});
   }
 
+  function setCoachBadge(n) {
+    var b = q('[data-hook="coachN"]');
+    if (!b) return;
+    b.textContent = n;
+    b.hidden = !n;
+  }
+
   function renderPendingList() {
     var host = q('[data-hook="pendingList"]');
     if (!host) return Promise.resolve();
     if (state.mode !== "live" || !state.coach) { host.innerHTML = ""; return Promise.resolve(); }
     return window.AYDataLive.listPending().then(function (rows) {
       host.innerHTML = "";
+      setCoachBadge(rows.length);
       if (!rows.length) { host.innerHTML = '<p class="muted small">' + S["coach.noPending"] + "</p>"; return; }
       rows.forEach(function (r) {
         var row = document.createElement("div");
@@ -500,6 +508,8 @@
     qa("[data-live-session]").forEach(function (el) { el.hidden = !live || !signedIn; });
     var coachTab = q('[data-tab="coach"]');
     if (coachTab) coachTab.hidden = live && !state.coach;
+    var coachBtn = q('[data-hook="coachBtn"]');
+    if (coachBtn) coachBtn.hidden = !(live && state.coach);
     var who = q('[data-hook="authWho"]');
     if (who) who.textContent = (state.session && state.session.email ? state.session.email + " · " : "") + (state.coach ? S.authCoach : S.authClient);
   }
@@ -886,6 +896,8 @@
         renderInvites();
       }).catch(function () {}).then(function () { invCreate.disabled = false; });
     });
+    var cBtn = q('[data-hook="coachBtn"]');
+    if (cBtn) cBtn.addEventListener("click", function () { location.hash = "coach"; route(); });
     var pOut = q('[data-hook="pendingOut"]');
     if (pOut) pOut.addEventListener("click", function () {
       window.AYDataLive.signOut().then(function () { location.reload(); });
