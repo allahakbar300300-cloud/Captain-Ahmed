@@ -77,12 +77,24 @@ var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.set
     <div class="assess__done" data-assess-done hidden>
       <p class="small" data-assess-done-note></p>
       <div class="btnrow" style="gap:10px;flex-wrap:wrap">
-        <a class="btn" href="#" target="_blank" rel="noopener" data-assess-wa></a>
+        <button class="btn" type="button" data-assess-share-all hidden></button>
+        <a class="btn btn--ghost" href="#" target="_blank" rel="noopener" data-assess-wa></a>
         <button class="btn btn--ghost" type="button" data-assess-copy></button>
       </div>
       <details class="assess__prev" style="margin-top:14px">
         <summary data-assess-prev-sum></summary>
         <pre data-assess-prev-body></pre>
+      </details>
+      <details class="sheetbox" data-assess-sheetbox>
+        <summary data-assess-sheet-sum></summary>
+        <div class="sheet" data-assess-sheet></div>
+        <p class="note sheet__hint" data-assess-sheet-hint></p>
+        <div class="btnrow sheet__acts">
+          <button type="button" class="btn btn--ghost" data-assess-png></button>
+          <button type="button" class="btn btn--ghost" data-assess-print></button>
+        </div>
+        <p class="note" data-assess-sheet-note></p>
+        <p class="note" data-assess-print-hint></p>
       </details>
     </div>
     <p class="note" style="margin-top:22px" data-c="assess.note"></p>
@@ -154,5 +166,6 @@ var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.set
 <script src="assets/app.js"></script>
 <script src="assets/assessment.js"></script>
 <script src="assets/assessment.en.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
 </body>
 </html>

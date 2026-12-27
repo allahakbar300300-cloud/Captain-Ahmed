@@ -981,6 +981,162 @@
       return lines.join("\n");
     }
 
+    /* ---------- ورقة الإجابات: صورة PNG + طباعة/PDF ---------- */
+    var sheetHost = el("[data-assess-sheet]", box);
+    var sheetBoxEl = el("[data-assess-sheetbox]", box);
+    var pngBtn = el("[data-assess-png]", box);
+    var printBtn = el("[data-assess-print]", box);
+    var sheetNoteEl = el("[data-assess-sheet-note]", box);
+    var sheetSum = el("[data-assess-sheet-sum]", box);
+    var shareAllBtn = el("[data-assess-share-all]", box);
+    var sheetPngs = [];
+    var sheetReady = false;
+
+    function todayStr() {
+      try {
+        return new Date().toLocaleDateString(LANG === "en" ? "en-GB" : "ar-EG", { day: "numeric", month: "long", year: "numeric" });
+      } catch (e) { return new Date().toISOString().slice(0, 10); }
+    }
+    function mk(tag, cls, txt) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (txt != null) n.textContent = txt;
+      return n;
+    }
+    function labelOf(qid) {
+      var found = "";
+      D.steps.forEach(function (s) { s.qs.forEach(function (q) { if (q.id === qid) found = q.label; }); });
+      return found;
+    }
+
+    function buildSheet() {
+      if (!sheetHost) return;
+      sheetHost.innerHTML = "";
+      sheetPngs = [];
+      var pages = [];
+      function newPage() {
+        var page = mk("div", "sheet__page");
+        var inner = mk("div", "sheet__inner");
+        page.appendChild(inner);
+        sheetHost.appendChild(page);
+        pages.push(page);
+        return { page: page, inner: inner };
+      }
+      var cur = newPage();
+      function put(node) {
+        cur.inner.appendChild(node);
+        if (cur.page.scrollHeight > cur.page.clientHeight + 2) {
+          cur.inner.removeChild(node);
+          cur = newPage();
+          cur.inner.appendChild(node);
+        }
+      }
+
+      /* رأس الورقة */
+      var head = mk("div", "sheet__head");
+      var logo = document.createElement("img");
+      logo.src = "assets/logo.png";
+      logo.alt = "";
+      logo.className = "sheet__logo";
+      head.appendChild(logo);
+      var brand = mk("div", "sheet__brand");
+      brand.appendChild(mk("b", null, "AY Nutrition"));
+      brand.appendChild(mk("span", null, T("sheetHead")));
+      head.appendChild(brand);
+      var meta = mk("div", "sheet__meta");
+      meta.appendChild(mk("span", null, T("sheetDate") + ": " + todayStr()));
+      var nm = txt(answers["q1"]).trim();
+      if (nm) meta.appendChild(mk("span", null, T("sheetName") + ": " + nm));
+      head.appendChild(meta);
+      put(head);
+
+      /* الأسئلة والأجوبة */
+      D.steps.forEach(function (s, si) {
+        var any = s.qs.some(function (q) { return answerText(q) || photosOf(q.id).length; });
+        if (!any) return;
+        put(mk("div", "sheet__sec", (si + 1) + ") " + s.title));
+        s.qs.forEach(function (q) {
+          if (q.type === "photo") {
+            var pf = photosOf(q.id);
+            if (!pf.length) return;
+            var pr = mk("div", "sheet__row");
+            pr.appendChild(mk("div", "sheet__q", q.label));
+            pr.appendChild(mk("div", "sheet__a", pf.map(function (p) { return p.file.name; }).join("، ")));
+            put(pr);
+            return;
+          }
+          var v = answerText(q);
+          if (!v) return;
+          var row = mk("div", "sheet__row");
+          row.appendChild(mk("div", "sheet__q", q.label));
+          row.appendChild(mk("div", "sheet__a", v));
+          put(row);
+        });
+      });
+
+      /* الصور اللي اختارها */
+      put(mk("div", "sheet__sec", T("sheetPhotos")));
+      if (photos.length) {
+        var seen = [];
+        photos.forEach(function (p) {
+          if (seen.indexOf(p.qid) > -1) return;
+          seen.push(p.qid);
+          var row = mk("div", "sheet__row");
+          row.appendChild(mk("div", "sheet__q", labelOf(p.qid)));
+          row.appendChild(mk("div", "sheet__a", photosOf(p.qid).map(function (x) { return x.file.name; }).join("، ")));
+          put(row);
+        });
+      } else {
+        put(mk("div", "sheet__a sheet__a--wide", T("sheetNoPhotos")));
+      }
+
+      /* تذييل كل صفحة */
+      pages.forEach(function (p, i) {
+        var foot = mk("div", "sheet__foot");
+        foot.appendChild(mk("span", null, "AY Nutrition"));
+        foot.appendChild(mk("span", null, T("sheetPage") + " " + (i + 1) + " " + T("of") + " " + pages.length));
+        p.appendChild(foot);
+      });
+      if (sheetSum) sheetSum.textContent = T("sheetTitle") + " (" + pages.length + " " + T("sheetPages") + ")";
+      return pages.length;
+    }
+
+    function dataUrlToFile(url, name) {
+      var parts = String(url).split(",");
+      var mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/png";
+      var bin = atob(parts[1]);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new File([arr], name, { type: mime });
+    }
+
+    function makePngs() {
+      if (!window.htmlToImage || !sheetHost) return Promise.resolve([]);
+      var pgs = [].slice.call(sheetHost.querySelectorAll(".sheet__page"));
+      var out = [];
+      return pgs.reduce(function (chain, pg, i) {
+        return chain.then(function () {
+          return window.htmlToImage.toPng(pg, { pixelRatio: 2, backgroundColor: "#ffffff", cacheBust: true })
+            .then(function (url) {
+              out.push({ url: url, file: dataUrlToFile(url, "assessment-sheet-" + (i + 1) + ".png") });
+            })
+            .catch(function () {});
+        });
+      }, Promise.resolve()).then(function () { return out; });
+    }
+
+    function downloadAll() {
+      if (!sheetPngs.length) return;
+      sheetPngs.forEach(function (x, i) {
+        var a = document.createElement("a");
+        a.href = x.url;
+        a.download = "assessment-sheet-" + (i + 1) + ".png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+    }
+
     function submit() {
       var body = compose();
       /* الخطوة الجوجل (لو اتفعّلت فوق) بتتبعت قبل واتساب */
@@ -1006,6 +1162,31 @@
       if (copyBtn) copyBtn.textContent = T("copy");
       if (prevSum) prevSum.textContent = T("preview");
       if (prevBody) prevBody.textContent = body;
+      if (pngBtn) pngBtn.textContent = T("png");
+      if (printBtn) printBtn.textContent = T("print");
+      var hintEl = el("[data-assess-print-hint]", box);
+      if (hintEl) hintEl.textContent = T("printHint");
+      var shHint = el("[data-assess-sheet-hint]", box);
+      if (shHint) shHint.textContent = T("sheetHint");
+      /* ورقة الإجابات + صورها — لازم الصندوق يبان الأول علشان تتقاس صح */
+      if (doneBox) doneBox.hidden = false;
+      if (sheetBoxEl) sheetBoxEl.open = true;
+      buildSheet();
+      if (shareAllBtn) {
+        shareAllBtn.hidden = false;
+        shareAllBtn.disabled = true;
+        shareAllBtn.textContent = T("pngBusy");
+      }
+      if (sheetNoteEl) sheetNoteEl.textContent = "";
+      makePngs().then(function (list) {
+        sheetPngs = list;
+        sheetReady = list.length > 0;
+        if (shareAllBtn) {
+          shareAllBtn.disabled = false;
+          shareAllBtn.textContent = sheetReady ? T("shareAll") : T("shareAll");
+        }
+        if (sheetNoteEl) sheetNoteEl.textContent = sheetReady ? T("sheetNote") : T("pngFail");
+      });
       if (doneBox) {
         doneBox.hidden = false;
         setTimeout(function () { doneBox.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
@@ -1053,6 +1234,39 @@
             document.body.removeChild(ta); done();
           }
         } catch (e) { done(); }
+      });
+    }
+
+    if (shareAllBtn) {
+      shareAllBtn.addEventListener("click", function () {
+        var files = allFiles().concat(sheetPngs.map(function (x) { return x.file; }));
+        var ok = false;
+        if (files.length && navigator.canShare) {
+          try { ok = navigator.canShare({ files: files }); } catch (e) { ok = false; }
+        }
+        if (ok) {
+          try { navigator.share({ files: files, text: T("waHeader") }).then(function () {}, function () {}); return; } catch (e) {}
+        }
+        if (sheetNoteEl) sheetNoteEl.textContent = T("shareBlocked");
+      });
+    }
+    if (pngBtn) {
+      pngBtn.addEventListener("click", function () {
+        if (sheetPngs.length) { downloadAll(); return; }
+        pngBtn.disabled = true;
+        makePngs().then(function (list) {
+          sheetPngs = list;
+          pngBtn.disabled = false;
+          if (list.length) downloadAll();
+          else if (sheetNoteEl) sheetNoteEl.textContent = T("pngFail");
+        });
+      });
+    }
+    if (printBtn) {
+      printBtn.addEventListener("click", function () {
+        if (!sheetHost || !sheetHost.querySelector(".sheet__page")) buildSheet();
+        if (sheetBoxEl) sheetBoxEl.open = true;
+        window.print();
       });
     }
 
