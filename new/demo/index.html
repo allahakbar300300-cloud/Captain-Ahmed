@@ -131,6 +131,11 @@ var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.set
       <b data-t="coach.list"></b>
       <div class="dclients" data-hook="clients"></div>
     </div>
+    <div class="card">
+      <b data-t="coach.subs"></b>
+      <p class="muted small" data-t="coach.subsHint"></p>
+      <div class="dsubs" data-hook="subs"></div>
+    </div>
   </section>
 
   <section class="screen" data-screen="client">
@@ -145,6 +150,22 @@ var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.set
     </div>
     <div class="card dchartcard"><b data-t="home.chart"></b><div class="dchart" data-hook="cChart"></div></div>
     <div class="card"><b data-t="photos.h1"></b><div class="dgrid" data-hook="cPhotos"></div></div>
+  </section>
+
+  <section class="screen" data-screen="sub">
+    <button class="dback" type="button" data-go="coach">‹ <span data-t="client.back"></span></button>
+    <div class="card">
+      <b data-hook="subName"></b>
+      <div class="muted small" data-hook="subMeta"></div>
+    </div>
+    <div class="card">
+      <b data-t="sub.photos"></b>
+      <div class="dgrid" data-hook="subPhotos"></div>
+    </div>
+    <div class="card">
+      <b data-t="sub.answers"></b>
+      <div class="danswers" data-hook="subAnswers"></div>
+    </div>
   </section>
 
   <section class="screen" data-screen="how">
@@ -167,6 +188,7 @@ var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.set
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=20261227a"></script>
+<script src="../assets/assessment.js?v=20261227a"></script>
 <script src="data.js?v=20261227a"></script>
 <script src="data-supabase.js?v=20261227a"></script>
 <script src="demo.js?v=20261227a"></script>

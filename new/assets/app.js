@@ -631,13 +631,137 @@
     var photos = [];          /* {qid, file, url} — في المتصفح بس */
     var step = 0;
 
+    /* ---------- رفع الصور على الموقع (bucket خاص) ---------- */
+    var SB = null;
+    try {
+      if (window.supabase && window.AYConfig && window.AYConfig.mode === "live") {
+        SB = window.supabase.createClient(window.AYConfig.url, window.AYConfig.key);
+      }
+    } catch (e) { SB = null; }
+    var SUB_ID = (function () {
+      try { return crypto.randomUUID(); } catch (e) {}
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+        var r = Math.random() * 16 | 0;
+        return (c === "x" ? r : (r & 3 | 8)).toString(16);
+      });
+    })();
+    var UPLOAD_BUCKET = "assessment-photos";
+    var MAX_BYTES = (window.AYConfig && window.AYConfig.maxPhotoBytes) || 12582912;
+
+    function qEl(id) { return document.querySelector('[data-q="' + id + '"]'); }
+    function rnd() { return Math.random().toString(36).slice(2, 8); }
+
+    function photoAlert(text) {
+      var box2 = document.getElementById("photoAlert");
+      if (!box2) {
+        box2 = document.createElement("div");
+        box2.id = "photoAlert";
+        box2.className = "photoalert";
+        box2.setAttribute("role", "alert");
+        document.body.appendChild(box2);
+      }
+      box2.innerHTML = "";
+      var sp = document.createElement("span");
+      sp.textContent = text;
+      var bt = document.createElement("button");
+      bt.type = "button";
+      bt.textContent = T("goToPhotos");
+      bt.addEventListener("click", function () {
+        var target = document.querySelector(".photo");
+        if (target) target.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
+      box2.appendChild(sp);
+      box2.appendChild(bt);
+      box2.hidden = false;
+      clearTimeout(box2._t);
+      box2._t = setTimeout(function () { box2.hidden = true; }, 12000);
+    }
+
+    function uploadPhoto(q, p) {
+      var wrap = qEl(q.id);
+      if (!SB) { p.state = "error"; p.err = T("uploadNoBackend"); drawThumbs(q, wrap); return; }
+      if (p.file.size > MAX_BYTES) { p.state = "error"; p.err = T("uploadTooBig"); drawThumbs(q, wrap); return; }
+      p.state = "uploading";
+      p.err = "";
+      drawThumbs(q, wrap);
+      var ext = (p.file.name.split(".").pop() || "jpg").toLowerCase();
+      if (["jpg", "jpeg", "png", "webp", "heic"].indexOf(ext) < 0) ext = "jpg";
+      var slot = Math.max(0, photosOf(q.id).indexOf(p));
+      var path = SUB_ID + "/" + q.id + "-" + slot + "-" + rnd() + "." + ext;
+      p.path = path;
+      SB.storage.from(UPLOAD_BUCKET).upload(path, p.file, { contentType: p.file.type || "image/jpeg", upsert: false })
+        .then(function (r) {
+          if (r && r.error) throw r.error;
+          p.state = "done";
+        })
+        .catch(function (e) {
+          p.state = "error";
+          var m = (e && e.message) || "";
+          p.err = /failed to fetch|networkerror|load failed/i.test(m) ? T("uploadNet") : (m || T("uploadFailed"));
+        })
+        .then(function () { drawThumbs(q, qEl(q.id)); });
+    }
+
+    function uploadsSettled() {
+      var busy = photos.filter(function (p) { return p.state === "uploading"; }).length;
+      var bad = photos.filter(function (p) { return p.state === "error"; }).length;
+      if (busy) { photoAlert(T("uploadWait").replace("{n}", busy)); return false; }
+      if (bad) { photoAlert(T("uploadFix").replace("{n}", bad)); return false; }
+      return true;
+    }
+
+    function saveSubmission() {
+      if (!SB) return;
+      var payload = {
+        id: SUB_ID,
+        lang: LANG,
+        name: (txt(answers["q1"]) || "").trim() || null,
+        phone: (txt(answers["q3"]) || "").trim() || null,
+        answers: answers
+      };
+      SB.from("submissions").insert(payload).then(function (r) {
+        if (r && r.error) throw r.error;
+        var rows = photos.filter(function (p) { return p.state === "done" && p.path; }).map(function (p) {
+          var mine = photosOf(p.qid);
+          return {
+            submission_id: SUB_ID, question_id: p.qid, slot: Math.max(0, mine.indexOf(p)),
+            storage_path: p.path, content_type: p.file.type || "image/jpeg", byte_size: p.file.size
+          };
+        });
+        if (!rows.length) return null;
+        return SB.from("submission_photos").insert(rows);
+      }).then(function (r) {
+        if (r && r.error) throw r.error;
+        saveStatus(T("savedOnline"), false);
+      }).catch(function (e) {
+        saveStatus(T("saveFailed") + " " + ((e && e.message) || ""), true);
+      });
+    }
+
+    function saveStatus(text, bad) {
+      if (!doneBox) return;
+      var n = doneBox.querySelector("[data-save-status]");
+      if (!n) {
+        n = document.createElement("p");
+        n.className = "note";
+        n.setAttribute("data-save-status", "");
+        doneBox.appendChild(n);
+      }
+      n.textContent = text;
+      n.style.color = bad ? "#d9534f" : "";
+    }
+
     function addPhoto(qid, file) {
       if (!file) return false;
       var dup = photos.some(function (p) { return p.qid === qid && p.file.name === file.name && p.file.size === file.size && p.file.lastModified === file.lastModified; });
       if (dup) return false;
       var url = "";
       try { url = URL.createObjectURL(file); } catch (e) {}
-      photos.push({ qid: qid, file: file, url: url });
+      var entry = { qid: qid, file: file, url: url, state: "uploading", err: "", path: "" };
+      photos.push(entry);
+      var q = null;
+      D.steps.forEach(function (st) { st.qs.forEach(function (x) { if (x.id === qid) q = x; }); });
+      if (q) uploadPhoto(q, entry);
       return true;
     }
     function dropPhoto(qid, i) {
@@ -691,9 +815,52 @@
         tag.className = "slot__tag";
         tag.textContent = labels[i] || T("extraSlot");
         cell.appendChild(tag);
+        if (p && p.state === "uploading") {
+          cell.className += " slot--busy";
+          var st = document.createElement("span");
+          st.className = "slot__state";
+          st.textContent = "…";
+          cell.appendChild(st);
+        } else if (p && p.state === "error") {
+          cell.className += " slot--bad";
+          var st2 = document.createElement("span");
+          st2.className = "slot__state";
+          st2.textContent = "!";
+          cell.appendChild(st2);
+        } else if (p && p.state === "done") {
+          var st3 = document.createElement("span");
+          st3.className = "slot__state slot__state--ok";
+          st3.textContent = "✓";
+          cell.appendChild(st3);
+        }
         grid.appendChild(cell);
       }
-      if (cnt) cnt.textContent = mine.length + " " + T("of") + " " + total;
+      var done = mine.filter(function (x) { return x.state === "done"; }).length;
+      var busy = mine.filter(function (x) { return x.state === "uploading"; }).length;
+      var bad = mine.filter(function (x) { return x.state === "error"; });
+      if (cnt) {
+        cnt.textContent = mine.length + " " + T("of") + " " + total +
+          (busy ? " · " + T("uploading") : "") +
+          (bad.length ? " · " + T("uploadFailedShort") : "");
+      }
+      var stt = wrap.querySelector(".photo__status");
+      if (!stt) {
+        stt = document.createElement("p");
+        stt.className = "photo__status";
+        wrap.querySelector(".photo").appendChild(stt);
+      }
+      if (bad.length) {
+        stt.hidden = false;
+        stt.className = "photo__status is-bad";
+        stt.textContent = T("uploadFixOne") + " " + (bad[0].err || "");
+      } else if (busy) {
+        stt.hidden = false;
+        stt.className = "photo__status";
+        stt.textContent = T("uploadWaitOne");
+      } else {
+        stt.hidden = true;
+        stt.textContent = "";
+      }
       var conf = wrap.querySelector(".photo__confirm");
       if (conf) conf.hidden = mine.length === 0;
     }
@@ -1032,6 +1199,12 @@
         lines = lines.concat(photos);
         lines.push("");
       }
+      if (SB) {
+        var base = location.pathname.replace(/assessment\.html$/i, "");
+        lines.push(T("siteLinkLabel") + ":");
+        lines.push(location.origin + base + "demo/#sub/" + SUB_ID);
+        lines.push("");
+      }
       return lines.join("\n");
     }
 
@@ -1234,6 +1407,9 @@
     }
 
     function submit() {
+      /* مفيش إرسال والصور لسه بترفع أو واحدة فشلت */
+      if (!uploadsSettled()) return;
+      saveSubmission();
       var body = compose();
       /* الخطوة الجوجل (لو اتفعّلت فوق) بتتبعت قبل واتساب */
       postToGoogle();

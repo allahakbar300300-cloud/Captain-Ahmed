@@ -93,3 +93,22 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 [data-theme="dark"] .authmsg.is-err{color:#ffb4ab;background:#3b1512;border-color:#6d2620}
 [data-theme="dark"] .authmsg.is-ok{color:#b7e6c0;background:#122b17;border-color:#255a30}
 .dlogin .btn[disabled]{opacity:.65;cursor:default}
+
+/* ---------- التقييمات الواردة ---------- */
+.dsubs{display:grid;gap:8px}
+.danswers{display:grid;gap:10px;margin-top:8px}
+.danswer{display:grid;grid-template-columns:1fr;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dq{font-weight:700;font-size:.86rem;line-height:1.6}
+.da{font-size:.86rem;color:var(--muted);line-height:1.7;white-space:pre-wrap}
+.dphoto img{border-radius:10px}
+.photoalert{position:fixed;inset-inline:12px;bottom:14px;z-index:60;display:flex;gap:10px;align-items:center;justify-content:space-between;
+  padding:12px 14px;border-radius:14px;background:#8f1d16;color:#fff;font-size:.9rem;line-height:1.6;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.photoalert[hidden]{display:none}
+.photoalert button{border:0;border-radius:10px;padding:8px 12px;font-weight:800;background:#fff;color:#8f1d16;cursor:pointer;flex:none}
+.slot--busy{opacity:.75}
+.slot--bad{border-color:#d9534f !important}
+.slot__state{position:absolute;inset-inline-end:8px;bottom:28px;z-index:3;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.slot__state--ok{background:#285A32}
+.photo__status{margin:6px 0 0;font-size:.82rem;line-height:1.7;color:var(--muted)}
+.photo__status.is-bad{color:#d9534f;font-weight:700}
+.photo__status[hidden]{display:none}

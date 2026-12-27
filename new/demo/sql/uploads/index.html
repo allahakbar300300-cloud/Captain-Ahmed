@@ -153,7 +153,10 @@ drop policy if exists assess_obj_insert_public on storage.objects;
 create policy assess_obj_insert_public on storage.objects for insert to anon, authenticated
   with check (
     bucket_id = &#x27;assessment-photos&#x27;
-    and public.submission_exists(((storage.foldername(name))[1])::uuid)
+    -- الفولدر الأول لازم يكون رقم تقييم (uuid)، والملف جواه بس
+    and ((storage.foldername(name))[1]) ~ &#x27;^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$&#x27;
+    and array_length(storage.foldername(name), 1) = 1
+    and lower(name) ~ &#x27;\.(jpg|jpeg|png|webp|heic)$&#x27;
   );
 
 -- المدرب بس: يقرا الصور (بلينك موقّع).

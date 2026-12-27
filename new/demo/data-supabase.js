@@ -222,6 +222,39 @@ window.AYDataLive = (function () {
       }).catch(function (e) { throw fail(e); });
     },
 
+    listSubmissions: function () {
+      return sb.from("submissions").select("id,created_at,name,phone,lang,status")
+        .order("created_at", { ascending: false }).limit(100)
+        .then(function (r) { check(r); return r.data || []; })
+        .catch(function (e) { throw fail(e); });
+    },
+
+    getSubmission: function (id) {
+      return sb.from("submissions").select("*").eq("id", id).maybeSingle().then(function (r) {
+        check(r);
+        var row = r.data;
+        if (!row) return null;
+        return sb.from("submission_photos").select("*").eq("submission_id", id).order("slot", { ascending: true })
+          .then(function (pr) {
+            check(pr);
+            var rows = pr.data || [];
+            if (!rows.length) return { submission: row, photos: [] };
+            return sb.storage.from("assessment-photos").createSignedUrls(rows.map(function (x) { return x.storage_path; }), 3600)
+              .then(function (sg) {
+                var byPath = {};
+                ((sg && sg.data) || []).forEach(function (u) { if (u && u.path) byPath[u.path] = u.signedUrl; });
+                return {
+                  submission: row,
+                  photos: rows.map(function (x) {
+                    return { id: x.id, questionId: x.question_id, slot: x.slot, path: x.storage_path,
+                             url: byPath[x.storage_path] || "", contentType: x.content_type };
+                  })
+                };
+              });
+          });
+      }).catch(function (e) { throw fail(e); });
+    },
+
     listClients: function () {
       return sb.from("clients").select("id,name,age,height_cm,status,created_at")
         .neq("status", "archived").order("created_at", { ascending: false })

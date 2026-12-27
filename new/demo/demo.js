@@ -44,6 +44,13 @@
       "coach.total": "إجمالي العملاء",
       "coach.today": "تسجيلات النهارده",
       "coach.list": "العملاء",
+      "coach.subs": "التقييمات اللي وصلت من الموقع",
+      "coach.subsHint": "كل تقييم بيوصل بإجاباته وصوره. دوس على أي واحد تشوفه كامل.",
+      "sub.photos": "صور التقييم",
+      "sub.answers": "الإجابات",
+      "sub.empty": "لسه مفيش تقييمات واصلة من الموقع.",
+      "sub.noPhotos": "التقييم ده مفيش معاه صور.",
+      "sub.open": "افتح بالحجم الكامل",
       "coach.last": "آخر تسجيل",
       "client.back": "رجوع للعملاء",
       "how.h1": "إيه اللي محتاج يتحقق عشان ده يبقى حقيقي",
@@ -127,6 +134,13 @@
       "coach.total": "Clients registered",
       "coach.today": "Check-ins today",
       "coach.list": "Clients",
+      "coach.subs": "Assessments submitted on the site",
+      "coach.subsHint": "Each assessment arrives with its answers and photos. Tap one to open it.",
+      "sub.photos": "Assessment photos",
+      "sub.answers": "Answers",
+      "sub.empty": "No assessments have arrived from the site yet.",
+      "sub.noPhotos": "This assessment has no photos.",
+      "sub.open": "Open full size",
       "coach.last": "Last check-in",
       "client.back": "Back to clients",
       "how.h1": "What it takes to make this real",
@@ -211,7 +225,7 @@
     "كل شاشة: السيرفر بيتأكد مين اللي بيسأل في كل طلب، ويرفض أي حاجة برة سجلات الشخص نفسه."
   ];
 
-  var state = { client: null, checkins: [], photos: [], plan: null, clients: [], summary: { totalClients: 0, checkinsToday: 0 }, cur: null, water: 0, mode: "demo", session: null, coach: false };
+  var state = { client: null, checkins: [], photos: [], plan: null, clients: [], summary: { totalClients: 0, checkinsToday: 0 }, cur: null, water: 0, subs: [], sub: null, mode: "demo", session: null, coach: false };
   var selectedClientId = null;
 
   function q(s, r) { return (r || document).querySelector(s); }
@@ -459,6 +473,7 @@
       var list = q('[data-hook="clients"]');
       if (!list) return;
       list.innerHTML = "";
+      renderSubs();
       state.clients.forEach(function (c) {
         var b = document.createElement("button");
         b.type = "button";
@@ -470,6 +485,75 @@
         list.appendChild(b);
       });
     });
+  }
+
+  function qLabel(qid) {
+    var out = qid;
+    try {
+      var A = window.ASSESSMENT;
+      if (A && A.steps) A.steps.forEach(function (st) { st.qs.forEach(function (q) { if (q.id === qid) out = q.label; }); });
+    } catch (e) {}
+    return out;
+  }
+
+  function renderSubs() {
+    var host = q('[data-hook="subs"]');
+    if (!host) return Promise.resolve();
+    if (state.mode !== "live" || !state.coach) { host.innerHTML = '<p class="muted small">' + S["sub.empty"] + "</p>"; return Promise.resolve(); }
+    return window.AYData.listSubmissions().then(function (rows) {
+      state.subs = rows || [];
+      host.innerHTML = "";
+      if (!state.subs.length) { host.innerHTML = '<p class="muted small">' + S["sub.empty"] + "</p>"; return; }
+      state.subs.forEach(function (r) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "dclient";
+        b.innerHTML = '<span><span class="dn">' + (r.name || "—") + '</span><br><span class="dm">' + (r.phone || "") + "</span></span>" +
+          '<span class="dd">' + (r.created_at || "").slice(0, 10) + "</span>";
+        b.addEventListener("click", function () { location.hash = "sub/" + r.id; });
+        host.appendChild(b);
+      });
+    }).catch(function () { host.innerHTML = '<p class="muted small">' + S["sub.empty"] + "</p>"; });
+  }
+
+  function renderSub(id) {
+    var nameEl = q('[data-hook="subName"]'), metaEl = q('[data-hook="subMeta"]');
+    var ph = q('[data-hook="subPhotos"]'), an = q('[data-hook="subAnswers"]');
+    if (an) an.innerHTML = "";
+    if (ph) ph.innerHTML = "";
+    if (!id) return Promise.resolve();
+    return window.AYData.getSubmission(id).then(function (res) {
+      if (!res) { if (nameEl) nameEl.textContent = S["sub.empty"]; return; }
+      state.sub = res;
+      var sm = res.submission;
+      if (nameEl) nameEl.textContent = sm.name || "—";
+      if (metaEl) metaEl.textContent = (sm.created_at || "").slice(0, 16).replace("T", " ") + (sm.phone ? " · " + sm.phone : "");
+      if (ph) {
+        if (!res.photos.length) ph.innerHTML = '<p class="muted small">' + S["sub.noPhotos"] + "</p>";
+        res.photos.forEach(function (p) {
+          var a = document.createElement("a");
+          a.href = p.url || "#";
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.className = "dphoto";
+          a.innerHTML = '<img src="' + (p.url || "") + '" alt="">';
+          ph.appendChild(a);
+        });
+      }
+      if (an) {
+        var ans = sm.answers || {};
+        Object.keys(ans).forEach(function (k) {
+          var v = ans[k];
+          if (v == null || v === "" || (Array.isArray(v) && !v.length)) return;
+          var row = document.createElement("div");
+          row.className = "danswer";
+          var qq = document.createElement("div"); qq.className = "dq"; qq.textContent = qLabel(k);
+          var aa = document.createElement("div"); aa.className = "da"; aa.textContent = Array.isArray(v) ? v.join(" · ") : String(v);
+          row.appendChild(qq); row.appendChild(aa);
+          an.appendChild(row);
+        });
+      }
+    }).catch(function () { if (nameEl) nameEl.textContent = S["sub.empty"]; });
   }
 
   function renderClient() {
@@ -499,9 +583,11 @@
   }
 
   /* ---------- routing ---------- */
-  var SCREENS = ["signin", "home", "log", "photos", "plan", "coach", "client", "how"];
+  var SCREENS = ["signin", "home", "log", "photos", "plan", "coach", "client", "sub", "how"];
   function route() {
     var h = (location.hash || "#signin").replace("#", "");
+    var subId = null;
+    if (h.indexOf("sub/") === 0) { subId = h.slice(4); h = "sub"; }
     if (SCREENS.indexOf(h) < 0) h = "signin";
     if (state.mode === "live" && !state.session) h = "signin";
     if (h === "coach" && state.mode === "live" && !state.coach) h = "home";
@@ -512,6 +598,10 @@
     window.scrollTo(0, 0);
     if (h === "coach") renderCoach();
     if (h === "client") renderClient();
+    if (h === "sub") {
+      if (state.mode === "live" && !state.coach) { location.hash = "home"; return; }
+      renderSub(subId);
+    }
   }
 
   /* ---------- interactions ---------- */
