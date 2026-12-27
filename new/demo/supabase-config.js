@@ -10,8 +10,8 @@
    ========================================================= */
 window.AYConfig = {
   mode: "live",
-  url: "https://xevhtpoinnzvfbkfdfco.supabase.co",
-  key: "sb_publishable_Ahnv-aNwtjvSaL7ESraQIw_KC7M5T5k",
+  url: "https://qbwlmloerdyfwwolakfo.supabase.co",
+  key: "sb_publishable_KROmv2V19mEkxGgWhM-kdw__wGQV6Eb",
   bucket: "progress-photos",
   maxPhotoBytes: 10485760
 };
