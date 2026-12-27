@@ -126,3 +126,107 @@ union all
 select 'submission_exists()',
        coalesce((select 'ok' from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                   where n.nspname = 'public' and p.proname = 'submission_exists'), 'MISSING');
+
+-- =========================================================
+-- (6) الدعوات وموافقة المدرب
+-- لينك واحد لكل عميل، استخدام مرة واحدة، وبيوقف بعد أول تسجيل أو بعد 14 يوم.
+-- والعميل مايشوفش أي بيانات غير بعد موافقة المدرب.
+-- =========================================================
+
+create table if not exists public.invites (
+  token      uuid primary key default gen_random_uuid(),
+  label      text,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '14 days'),
+  used_at    timestamptz,
+  used_by    uuid references auth.users(id) on delete set null,
+  revoked    boolean not null default false
+);
+
+alter table public.invites enable row level security;
+
+drop policy if exists invites_coach on public.invites;
+create policy invites_coach on public.invites for all to authenticated
+  using (public.is_coach()) with check (public.is_coach());
+
+alter table public.clients add column if not exists approved boolean not null default false;
+alter table public.clients add column if not exists invite_token uuid references public.invites(token) on delete set null;
+alter table public.clients add column if not exists approved_at timestamptz;
+
+-- هل العميل الحالي معتمد؟
+create or replace function public.i_am_approved()
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select c.approved from public.clients c where c.id = auth.uid()), false);
+$$;
+grant execute on function public.i_am_approved() to authenticated;
+
+-- فحص لينك الدعوة قبل ما نعرض الفورم
+create or replace function public.invite_status(t uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(
+    (select jsonb_build_object('valid', (not i.revoked and i.used_at is null and i.expires_at > now()), 'label', i.label)
+       from public.invites i where i.token = t),
+    jsonb_build_object('valid', false, 'label', null));
+$$;
+grant execute on function public.invite_status(uuid) to anon, authenticated;
+
+-- استهلاك الدعوة عند التسجيل
+create or replace function public.claim_invite(t uuid, p_name text default null, p_phone text default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare inv public.invites; uid uuid := auth.uid();
+begin
+  if uid is null then return jsonb_build_object('ok', false, 'reason', 'no_session'); end if;
+  select * into inv from public.invites where token = t for update;
+  if not found then return jsonb_build_object('ok', false, 'reason', 'unknown'); end if;
+  if inv.revoked then return jsonb_build_object('ok', false, 'reason', 'revoked'); end if;
+  if inv.used_at is not null and inv.used_by is distinct from uid then
+    return jsonb_build_object('ok', false, 'reason', 'used');
+  end if;
+  if inv.expires_at < now() then return jsonb_build_object('ok', false, 'reason', 'expired'); end if;
+  update public.invites set used_at = coalesce(used_at, now()), used_by = uid where token = t;
+  update public.clients
+     set name = coalesce(nullif(trim(p_name), ''), name),
+         phone = coalesce(nullif(trim(p_phone), ''), phone),
+         invite_token = t
+   where id = uid;
+  return jsonb_build_object('ok', true);
+end $$;
+grant execute on function public.claim_invite(uuid, text, text) to authenticated;
+
+-- البيانات ما تتفتحش غير بعد الموافقة: نعيد كتابة سياسات العميل
+drop policy if exists checkins_read   on public.checkins;
+drop policy if exists checkins_insert on public.checkins;
+drop policy if exists checkins_update on public.checkins;
+drop policy if exists checkins_delete on public.checkins;
+create policy checkins_read on public.checkins for select to authenticated
+  using (public.is_coach() or (client_id = auth.uid() and public.i_am_approved()));
+create policy checkins_insert on public.checkins for insert to authenticated
+  with check (client_id = auth.uid() and public.i_am_approved());
+create policy checkins_update on public.checkins for update to authenticated
+  using (client_id = auth.uid() and public.i_am_approved())
+  with check (client_id = auth.uid() and public.i_am_approved());
+create policy checkins_delete on public.checkins for delete to authenticated
+  using (client_id = auth.uid() and public.i_am_approved());
+
+drop policy if exists photos_read   on public.progress_photos;
+drop policy if exists photos_insert on public.progress_photos;
+drop policy if exists photos_update on public.progress_photos;
+create policy photos_read on public.progress_photos for select to authenticated
+  using (public.is_coach() or (client_id = auth.uid() and public.i_am_approved()));
+create policy photos_insert on public.progress_photos for insert to authenticated
+  with check (client_id = auth.uid() and public.i_am_approved());
+create policy photos_update on public.progress_photos for update to authenticated
+  using (client_id = auth.uid() and public.i_am_approved())
+  with check (client_id = auth.uid() and public.i_am_approved());
+
+drop policy if exists plans_read on public.plans;
+create policy plans_read on public.plans for select to authenticated
+  using (public.is_coach() or (client_id = auth.uid() and public.i_am_approved()));
+
+-- تأكيد إضافي
+select 'invites' as item,
+       coalesce((select count(*)::text from public.invites), '0') as value
+union all
+select 'approved column',
+       coalesce((select 'ok' from information_schema.columns
+                  where table_schema='public' and table_name='clients' and column_name='approved'), 'MISSING');

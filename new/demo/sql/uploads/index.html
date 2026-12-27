@@ -44,8 +44,8 @@
     <b>AY Nutrition</b>
   </div>
 
-  <h1>سكربت استقبال التقييمات والصور</h1>
-  <p>السكربت ده بيعمل جدولين جديدين ومخزن صور خاص للتقييمات، وبيخلي الزائر يرفع صوره من غير حساب. بيتشغّل مرة واحدة، وتقدر تشغّله تاني من غير أي ضرر.</p>
+  <h1>سكربت استقبال التقييمات والصور والدعوات</h1>
+  <p>السكربت ده بيعمل جدولين للتقييمات ومخزن صور خاص، وجدول دعوات (لينك واحد لكل عميل، استخدام مرة واحدة)، وموافقة المدرب قبل ما أي عميل يشوف بياناته. بيتشغّل مرة واحدة، وتقدر تشغّله تاني من غير أي ضرر.</p>
 
   <div class="copybar">
     <button class="btn" id="copy" type="button">انسخ السكربت كله</button>
@@ -187,6 +187,110 @@ union all
 select &#x27;submission_exists()&#x27;,
        coalesce((select &#x27;ok&#x27; from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                   where n.nspname = &#x27;public&#x27; and p.proname = &#x27;submission_exists&#x27;), &#x27;MISSING&#x27;);
+
+-- =========================================================
+-- (6) الدعوات وموافقة المدرب
+-- لينك واحد لكل عميل، استخدام مرة واحدة، وبيوقف بعد أول تسجيل أو بعد 14 يوم.
+-- والعميل مايشوفش أي بيانات غير بعد موافقة المدرب.
+-- =========================================================
+
+create table if not exists public.invites (
+  token      uuid primary key default gen_random_uuid(),
+  label      text,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval &#x27;14 days&#x27;),
+  used_at    timestamptz,
+  used_by    uuid references auth.users(id) on delete set null,
+  revoked    boolean not null default false
+);
+
+alter table public.invites enable row level security;
+
+drop policy if exists invites_coach on public.invites;
+create policy invites_coach on public.invites for all to authenticated
+  using (public.is_coach()) with check (public.is_coach());
+
+alter table public.clients add column if not exists approved boolean not null default false;
+alter table public.clients add column if not exists invite_token uuid references public.invites(token) on delete set null;
+alter table public.clients add column if not exists approved_at timestamptz;
+
+-- هل العميل الحالي معتمد؟
+create or replace function public.i_am_approved()
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select c.approved from public.clients c where c.id = auth.uid()), false);
+$$;
+grant execute on function public.i_am_approved() to authenticated;
+
+-- فحص لينك الدعوة قبل ما نعرض الفورم
+create or replace function public.invite_status(t uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(
+    (select jsonb_build_object(&#x27;valid&#x27;, (not i.revoked and i.used_at is null and i.expires_at &gt; now()), &#x27;label&#x27;, i.label)
+       from public.invites i where i.token = t),
+    jsonb_build_object(&#x27;valid&#x27;, false, &#x27;label&#x27;, null));
+$$;
+grant execute on function public.invite_status(uuid) to anon, authenticated;
+
+-- استهلاك الدعوة عند التسجيل
+create or replace function public.claim_invite(t uuid, p_name text default null, p_phone text default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare inv public.invites; uid uuid := auth.uid();
+begin
+  if uid is null then return jsonb_build_object(&#x27;ok&#x27;, false, &#x27;reason&#x27;, &#x27;no_session&#x27;); end if;
+  select * into inv from public.invites where token = t for update;
+  if not found then return jsonb_build_object(&#x27;ok&#x27;, false, &#x27;reason&#x27;, &#x27;unknown&#x27;); end if;
+  if inv.revoked then return jsonb_build_object(&#x27;ok&#x27;, false, &#x27;reason&#x27;, &#x27;revoked&#x27;); end if;
+  if inv.used_at is not null and inv.used_by is distinct from uid then
+    return jsonb_build_object(&#x27;ok&#x27;, false, &#x27;reason&#x27;, &#x27;used&#x27;);
+  end if;
+  if inv.expires_at &lt; now() then return jsonb_build_object(&#x27;ok&#x27;, false, &#x27;reason&#x27;, &#x27;expired&#x27;); end if;
+  update public.invites set used_at = coalesce(used_at, now()), used_by = uid where token = t;
+  update public.clients
+     set name = coalesce(nullif(trim(p_name), &#x27;&#x27;), name),
+         phone = coalesce(nullif(trim(p_phone), &#x27;&#x27;), phone),
+         invite_token = t
+   where id = uid;
+  return jsonb_build_object(&#x27;ok&#x27;, true);
+end $$;
+grant execute on function public.claim_invite(uuid, text, text) to authenticated;
+
+-- البيانات ما تتفتحش غير بعد الموافقة: نعيد كتابة سياسات العميل
+drop policy if exists checkins_read   on public.checkins;
+drop policy if exists checkins_insert on public.checkins;
+drop policy if exists checkins_update on public.checkins;
+drop policy if exists checkins_delete on public.checkins;
+create policy checkins_read on public.checkins for select to authenticated
+  using (public.is_coach() or (client_id = auth.uid() and public.i_am_approved()));
+create policy checkins_insert on public.checkins for insert to authenticated
+  with check (client_id = auth.uid() and public.i_am_approved());
+create policy checkins_update on public.checkins for update to authenticated
+  using (client_id = auth.uid() and public.i_am_approved())
+  with check (client_id = auth.uid() and public.i_am_approved());
+create policy checkins_delete on public.checkins for delete to authenticated
+  using (client_id = auth.uid() and public.i_am_approved());
+
+drop policy if exists photos_read   on public.progress_photos;
+drop policy if exists photos_insert on public.progress_photos;
+drop policy if exists photos_update on public.progress_photos;
+create policy photos_read on public.progress_photos for select to authenticated
+  using (public.is_coach() or (client_id = auth.uid() and public.i_am_approved()));
+create policy photos_insert on public.progress_photos for insert to authenticated
+  with check (client_id = auth.uid() and public.i_am_approved());
+create policy photos_update on public.progress_photos for update to authenticated
+  using (client_id = auth.uid() and public.i_am_approved())
+  with check (client_id = auth.uid() and public.i_am_approved());
+
+drop policy if exists plans_read on public.plans;
+create policy plans_read on public.plans for select to authenticated
+  using (public.is_coach() or (client_id = auth.uid() and public.i_am_approved()));
+
+-- تأكيد إضافي
+select &#x27;invites&#x27; as item,
+       coalesce((select count(*)::text from public.invites), &#x27;0&#x27;) as value
+union all
+select &#x27;approved column&#x27;,
+       coalesce((select &#x27;ok&#x27; from information_schema.columns
+                  where table_schema=&#x27;public&#x27; and table_name=&#x27;clients&#x27; and column_name=&#x27;approved&#x27;), &#x27;MISSING&#x27;);
 </textarea>
 
   <p class="small muted">لو زرار النسخ مشتغلش عندك: اضغط جوه المربع، اختار الكل (Select all)، وبعدين نسخ (Copy).</p>
