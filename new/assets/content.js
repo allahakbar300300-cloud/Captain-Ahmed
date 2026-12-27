@@ -5,6 +5,13 @@
    ========================================================= */
 window.CONTENT = {
 
+  assess: {
+    kicker: "التقييم",
+    h1: "تقييم قبل البرنامج",
+    lead: "جاوب على الأسئلة دي قبل ما البرنامج يتكتب. في الآخر بتطلعلك رسالة واحدة فيها كل إجاباتك تبعتها على واتساب.",
+    note: "دي نفس أسئلة التقييم اللي بتتملى قبل أي برنامج، ومفيش سؤال زيادة ولا ناقص. املاها بدقة."
+  },
+
   site: {
     name: "AY Nutrition",
     person: "أحمد ياسر",
@@ -26,7 +33,8 @@ window.CONTENT = {
     { label: "البرامج", href: "programs.html" },
     { label: "التحولات", href: "transformation.html" },
     { label: "المعرفة", href: "knowledge.html" },
-    { label: "تواصل", href: "contact.html" }
+    { label: "تواصل", href: "contact.html" },
+    { label: "التقييم", href: "assessment.html" },
   ],
 
   ui: {
@@ -38,6 +46,7 @@ window.CONTENT = {
     msgLabel: "الرسالة اللي هتوصلك على واتساب",
     nfLead: "يمكن اللينك قديم أو فيه غلطة.",
     crumbsTools: "أدوات",
+    crumbsAssessment: "التقييم",
     crumbsFaq: "أسئلة",
     crumbsCourses: "كورسات",
     cta: "ابدأ رحلتك",

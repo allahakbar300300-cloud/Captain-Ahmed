@@ -5,6 +5,13 @@
    ========================================================= */
 window.CONTENT_EN = {
 
+  assess: {
+    kicker: "Assessment",
+    h1: "Assessment before the plan",
+    lead: "Answer these questions before a plan is written. At the end you get one message with all your answers to send on WhatsApp.",
+    note: "These are the same questions that get filled in before any plan, nothing added and nothing left out. Answer carefully."
+  },
+
   site: {
     name: "AY Nutrition",
     person: "Ahmed Yasser",
@@ -25,7 +32,8 @@ window.CONTENT_EN = {
     { label: "Programs", href: "programs.html" },
     { label: "Results", href: "transformation.html" },
     { label: "Knowledge", href: "knowledge.html" },
-    { label: "Contact", href: "contact.html" }
+    { label: "Contact", href: "contact.html" },
+    { label: "Assessment", href: "assessment.html" },
   ],
 
   ui: {
@@ -37,6 +45,7 @@ window.CONTENT_EN = {
     msgLabel: "The message you will get on WhatsApp",
     nfLead: "The link may be old or have a typo.",
     crumbsTools: "Tools",
+    crumbsAssessment: "Assessment",
     crumbsFaq: "FAQ",
     crumbsCourses: "Courses",
     cta: "Start your journey",

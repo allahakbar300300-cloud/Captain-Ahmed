@@ -619,6 +619,362 @@
     });
   }
 
+  /* ---------------- assessment ---------------- */
+  function initAssessment() {
+    var box = el("[data-assess]");
+    if (!box) return;
+    var D = (LANG === "en" ? window.ASSESSMENT_EN : window.ASSESSMENT) || window.ASSESSMENT || window.ASSESSMENT_EN;
+    if (!D || !D.steps) return;
+    var U = D.ui || {};
+    var T = function (k, d) { return U[k] != null ? U[k] : (d || ""); };
+    var answers = {};
+    var step = 0;
+    var form = el("[data-assess-form]", box);
+    var titleEl = el("[data-assess-title]", box);
+    var descEl = el("[data-assess-desc]", box);
+    var countEl = el("[data-assess-stepno]", box);
+    var barEl = el("[data-assess-bar]", box);
+    var prevBtn = el("[data-assess-prev]", box);
+    var nextBtn = el("[data-assess-next]", box);
+    var doneBox = el("[data-assess-done]", box);
+    var doneNote = el("[data-assess-done-note]", box);
+    var waBtn = el("[data-assess-wa]", box);
+    var copyBtn = el("[data-assess-copy]", box);
+    var prevSum = el("[data-assess-prev-sum]", box);
+    var prevBody = el("[data-assess-prev-body]", box);
+
+    /* =========================================================
+       GOOGLE FORM HOOK  ← المكان الوحيد اللي هيتوصل بيه فورم جوجل
+       ---------------------------------------------------------
+       فورم جوجل بتاع التقييم رافض الردود من غير تسجيل دخول، فمش متوصل دلوقتي.
+       لما يبقى متاح: خد لينك الفورم، وحط مكانه FORM_ENDPOINT بالشكل ده:
+         https://docs.google.com/forms/d/e/<FORM_ID>/formResponse
+       وبعدين حط لكل سؤال رقم الـ entry بتاعه في FORM_ENTRIES، مثال:
+         { q1: "entry.123456789", q7: "entry.987654321", ... }
+       (المفاتيح q1..q76 هي نفس ids الأسئلة في assets/assessment.js،
+        وأسئلة الاختيار المتعدد تتبعت أكتر من مرة بنفس الـ entry.)
+       بعد ما تحطهم، الدالة postToGoogle بتبعت الإجابات لوحدها مع زرار الإرسال.
+       سيبها فاضية = مفيش أي إرسال لجوجل، وواتساب بس هو اللي بيشتغل.
+       ========================================================= */
+    var FORM_ENDPOINT = "";
+    var FORM_ENTRIES = {};
+    function postToGoogle() {
+      if (!FORM_ENDPOINT) return;
+      try {
+        var fd = new FormData();
+        Object.keys(FORM_ENTRIES).forEach(function (id) {
+          var a = answers[id];
+          if (a == null || a === "" || a === false) return;
+          if (Array.isArray(a)) a.forEach(function (v) { if (txt(v).trim()) fd.append(FORM_ENTRIES[id], v); });
+          else fd.append(FORM_ENTRIES[id], a);
+        });
+        fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: fd }).catch(function () {});
+      } catch (e) {}
+    }
+
+    function clearErr(w) {
+      if (!w) return;
+      w.classList.remove("q--err");
+      var e = w.querySelector(".q__err");
+      if (e) e.parentNode.removeChild(e);
+    }
+
+    function answered(q) {
+      var a = answers[q.id];
+      if (q.type === "photo") return q.required ? a === true : true;
+      if (q.type === "measures") {
+        var n = (q.options || []).length;
+        return Array.isArray(a) && a.length === n && a.every(function (v) { return txt(v).trim(); });
+      }
+      if (q.type === "checkbox") return Array.isArray(a) && a.length > 0;
+      return txt(a).trim().length > 0;
+    }
+
+    function answerText(q) {
+      var a = answers[q.id];
+      if (q.type === "photo") return "";
+      if (q.type === "measures") {
+        if (!Array.isArray(a)) return "";
+        return a.map(function (v, i) { return (i + 1) + "- " + q.options[i] + ": " + txt(v); })
+                .filter(function (s) { return !/:\s*$/.test(s); }).join(" / ");
+      }
+      if (Array.isArray(a)) return a.join("، ");
+      return txt(a).trim();
+    }
+
+    function field(q) {
+      var wrap = document.createElement("div");
+      wrap.className = "q";
+      wrap.setAttribute("data-q", q.id);
+
+      var head = document.createElement("label");
+      head.className = "q__label";
+      head.textContent = q.label;
+      if (q.required) {
+        var star = document.createElement("span");
+        star.className = "q__req";
+        star.textContent = " *";
+        head.appendChild(star);
+      }
+      var group = (q.type === "radio" || q.type === "checkbox" || q.type === "measures" || q.type === "photo");
+      if (group) {
+        var p = document.createElement("p");
+        p.className = "q__label";
+        p.textContent = q.label;
+        if (q.required) {
+          var st = document.createElement("span");
+          st.className = "q__req";
+          st.textContent = " *";
+          p.appendChild(st);
+        }
+        wrap.appendChild(p);
+      } else {
+        var id = "a-" + q.id;
+        head.setAttribute("for", id);
+        wrap.appendChild(head);
+      }
+
+      if (q.help) {
+        var help = document.createElement("p");
+        help.className = "q__help";
+        help.textContent = q.help;
+        wrap.appendChild(help);
+      }
+
+      if (q.type === "text" || q.type === "textarea") {
+        var inp = document.createElement(q.type === "textarea" ? "textarea" : "input");
+        inp.id = "a-" + q.id;
+        if (q.type === "text") inp.type = "text";
+        if (q.inputmode) inp.setAttribute("inputmode", q.inputmode);
+        inp.value = txt(answers[q.id]);
+        inp.addEventListener("input", function () { answers[q.id] = inp.value; clearErr(wrap); });
+        wrap.appendChild(inp);
+      } else if (q.type === "radio" || q.type === "checkbox") {
+        var hint = document.createElement("p");
+        hint.className = "q__hint";
+        hint.textContent = q.type === "radio" ? T("chooseOne") : T("chooseMany");
+        wrap.appendChild(hint);
+        var opts = document.createElement("div");
+        opts.className = "opts";
+        (q.options || []).forEach(function (o, i) {
+          var l = document.createElement("label");
+          l.className = "opt";
+          var rb = document.createElement("input");
+          rb.type = q.type;
+          rb.name = q.id;
+          rb.value = o;
+          var cur = answers[q.id];
+          if (q.type === "radio") rb.checked = (cur === o);
+          else rb.checked = Array.isArray(cur) && cur.indexOf(o) > -1;
+          rb.addEventListener("change", function () {
+            if (q.type === "radio") answers[q.id] = o;
+            else {
+              var arr = Array.isArray(answers[q.id]) ? answers[q.id].slice() : [];
+              var k = arr.indexOf(o);
+              if (rb.checked && k < 0) arr.push(o);
+              if (!rb.checked && k > -1) arr.splice(k, 1);
+              answers[q.id] = arr;
+            }
+            clearErr(wrap);
+          });
+          var sp = document.createElement("span");
+          sp.textContent = o;
+          l.appendChild(rb);
+          l.appendChild(sp);
+          opts.appendChild(l);
+        });
+        wrap.appendChild(opts);
+      } else if (q.type === "measures") {
+        var grid = document.createElement("div");
+        grid.className = "fields";
+        (q.options || []).forEach(function (o, i) {
+          var f = document.createElement("div");
+          f.className = "field";
+          var lb = document.createElement("label");
+          lb.setAttribute("for", "a-" + q.id + "-" + i);
+          lb.textContent = (i + 1) + "- " + o;
+          var mi = document.createElement("input");
+          mi.type = "text";
+          mi.inputMode = "numeric";
+          mi.id = "a-" + q.id + "-" + i;
+          mi.value = Array.isArray(answers[q.id]) ? txt(answers[q.id][i]) : "";
+          mi.addEventListener("input", function () {
+            var arr = Array.isArray(answers[q.id]) ? answers[q.id].slice() : [];
+            arr[i] = mi.value;
+            answers[q.id] = arr;
+            clearErr(wrap);
+          });
+          f.appendChild(lb);
+          f.appendChild(mi);
+          grid.appendChild(f);
+        });
+        wrap.appendChild(grid);
+      } else if (q.type === "photo") {
+        var ph = document.createElement("div");
+        ph.className = "photo";
+        var b = document.createElement("b");
+        b.textContent = T("photoTitle");
+        ph.appendChild(b);
+        var ul = document.createElement("ul");
+        (q.photos || []).forEach(function (p) {
+          var li = document.createElement("li");
+          li.textContent = p;
+          ul.appendChild(li);
+        });
+        ph.appendChild(ul);
+        var note = document.createElement("p");
+        note.className = "q__hint";
+        note.textContent = T("photoNote");
+        ph.appendChild(note);
+        wrap.appendChild(ph);
+        if (q.required) {
+          var cl = document.createElement("label");
+          cl.className = "opt";
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = answers[q.id] === true;
+          cb.addEventListener("change", function () {
+            answers[q.id] = cb.checked;
+            clearErr(wrap);
+          });
+          var cs = document.createElement("span");
+          cs.textContent = LANG === "en" ? "OK, I will send these photos on WhatsApp" : "تمام، هبعت الصور دي على واتساب";
+          cl.appendChild(cb);
+          cl.appendChild(cs);
+          var cw = document.createElement("div");
+          cw.className = "opts";
+          cw.appendChild(cl);
+          wrap.appendChild(cw);
+        }
+      }
+      return wrap;
+    }
+
+    function renderStep() {
+      var s = D.steps[step];
+      if (!s) return;
+      titleEl.textContent = s.title;
+      descEl.textContent = s.desc || "";
+      descEl.hidden = !s.desc;
+      countEl.textContent = T("step") + " " + (step + 1) + " " + T("of") + " " + D.steps.length;
+      barEl.style.width = Math.round(((step + 1) / D.steps.length) * 100) + "%";
+      form.innerHTML = "";
+      s.qs.forEach(function (q) { form.appendChild(field(q)); });
+      prevBtn.textContent = T("prev");
+      prevBtn.hidden = step === 0;
+      nextBtn.textContent = step === D.steps.length - 1 ? T("submit") : T("next");
+      if (doneBox) doneBox.hidden = true;
+    }
+
+    function compose() {
+      var lines = [T("waHeader"), ""];
+      D.steps.forEach(function (s, si) {
+        var body = [];
+        s.qs.forEach(function (q) {
+          if (q.type === "photo") return;
+          if (!answered(q) && !answerText(q)) return;
+          var v = answerText(q);
+          if (!v) return;
+          body.push("• " + q.label + ": " + v);
+        });
+        if (!body.length) return;
+        lines.push((si + 1) + ") " + s.title);
+        lines = lines.concat(body);
+        lines.push("");
+      });
+      var photos = [];
+      D.steps.forEach(function (s) {
+        s.qs.forEach(function (q) {
+          if (q.type !== "photo" || !q.photos) return;
+          photos.push("• " + q.label + " — " + q.photos.join("، "));
+        });
+      });
+      if (photos.length) {
+        lines.push(T("photoTitle") + ":");
+        lines = lines.concat(photos);
+        lines.push("");
+      }
+      return lines.join("\n");
+    }
+
+    function submit() {
+      var body = compose();
+      /* الخطوة الجوجل (لو اتفعّلت فوق) بتتبعت قبل واتساب */
+      postToGoogle();
+      var href = waLink(body);
+      if (href) window.open(href, "_blank", "noopener");
+      if (waBtn) { waBtn.setAttribute("href", href || "#"); waBtn.textContent = T("open"); }
+      if (doneNote) doneNote.textContent = T("done");
+      if (copyBtn) copyBtn.textContent = T("copy");
+      if (prevSum) prevSum.textContent = T("preview");
+      if (prevBody) prevBody.textContent = body;
+      if (doneBox) {
+        doneBox.hidden = false;
+        setTimeout(function () { doneBox.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
+      }
+    }
+
+    function validate() {
+      var s = D.steps[step];
+      var bad = null;
+      s.qs.forEach(function (q) {
+        if (!q.required) return;
+        if (answered(q)) return;
+        var node = form.querySelector('[data-q="' + q.id + '"]');
+        if (node) {
+          node.classList.add("q--err");
+          if (!node.querySelector(".q__err")) {
+            var msg = document.createElement("p");
+            msg.className = "q__err";
+            msg.textContent = T("required");
+            node.appendChild(msg);
+          }
+          if (!bad) bad = node;
+        }
+      });
+      if (bad) {
+        bad.scrollIntoView({ behavior: "smooth", block: "center" });
+        var f = bad.querySelector("input,textarea");
+        if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+        return false;
+      }
+      return true;
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        var body = compose();
+        var done = function () { copyBtn.textContent = T("copied"); setTimeout(function () { copyBtn.textContent = T("copy"); }, 2200); };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(body).then(done, done);
+          else {
+            var ta = document.createElement("textarea");
+            ta.value = body; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(ta); done();
+          }
+        } catch (e) { done(); }
+      });
+    }
+
+    nextBtn.addEventListener("click", function () {
+      if (!validate()) return;
+      if (step === D.steps.length - 1) { submit(); return; }
+      step += 1;
+      renderStep();
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    prevBtn.addEventListener("click", function () {
+      if (step === 0) return;
+      step -= 1;
+      renderStep();
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    form.addEventListener("submit", function (e) { e.preventDefault(); });
+    renderStep();
+  }
+
   /* ---------------- boot ---------------- */
   function boot() {
     initTheme();
@@ -639,6 +995,7 @@
     initContact();
     initArticle();
     initWaPreview();
+    initAssessment();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
