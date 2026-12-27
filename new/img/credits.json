@@ -6,13 +6,6 @@
     "author": "",
     "page": "https://commons.wikimedia.org/"
   },
-  "chicken.jpg": {
-    "source": "Wikimedia Commons",
-    "title": "020230311 baked chicken breast.jpg",
-    "license": "CC BY-SA 4.0",
-    "author": "Silar",
-    "page": "https://commons.wikimedia.org/wiki/File:020230311_baked_chicken_breast.jpg"
-  },
   "training-session.jpg": {
     "source": "Wikimedia Commons",
     "title": "Person preparing to lift a barbell at a gym with water bottle nearby during a workout session.jpg",
@@ -68,5 +61,12 @@
     "license": "Own photo — provided by Ahmed Yasser",
     "author": "Ahmed Yasser",
     "page": "article-4.html"
+  },
+  "protein-scale.jpg": {
+    "source": "Own photo",
+    "title": "Sliced chicken breast on a kitchen scale",
+    "license": "Own photo — Ahmed Yasser",
+    "author": "Ahmed Yasser",
+    "page": "article-3.html"
   }
 }

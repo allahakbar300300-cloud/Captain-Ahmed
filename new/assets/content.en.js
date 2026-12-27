@@ -344,7 +344,7 @@ window.CONTENT_EN = {
         ]
       },
       {
-        id: "a3", photo: "img/chicken.jpg", cat: "Muscle building", mins: 4, date: "2026-12-15",
+        id: "a3", photo: "img/protein-scale.jpg", cat: "Muscle building", mins: 4, date: "2026-12-15",
         title: "Protein: how much and when?",
         excerpt: "The daily amount matters more than timing, but spreading it across meals helps.",
         body: [
@@ -515,7 +515,7 @@ window.CONTENT_EN = {
       { file: "img/food-bowl.jpg", what: "Vegetable bowl", license: "CC BY-SA 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/weight-stall.jpg", what: "Scale and tape measure (Ahmed's own photo)", license: "Own photo — Ahmed Yasser", link: "article-2.html" },
       { file: "img/calories-plan.jpg", what: "Balanced calorie plate (Ahmed's own photo)", license: "Own photo — Ahmed Yasser", link: "article-1.html" },
-      { file: "img/chicken.jpg", what: "Chicken breast with pasta and vegetables", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/protein-scale.jpg", what: "Sliced chicken breast on a kitchen scale (Ahmed's own photo)", license: "Own photo — Ahmed Yasser", link: "article-3.html" },
       { file: "img/training-session.jpg", what: "Barbell training", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/coaching.jpg", what: "One-to-one coaching", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/barbell-training.jpg", what: "Barbell training", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },

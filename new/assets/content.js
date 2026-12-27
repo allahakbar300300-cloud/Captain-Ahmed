@@ -346,7 +346,7 @@ window.CONTENT = {
         ]
       },
       {
-        id: "a3", photo: "img/chicken.jpg", cat: "بناء عضل", mins: 4, date: "2026-12-15",
+        id: "a3", photo: "img/protein-scale.jpg", cat: "بناء عضل", mins: 4, date: "2026-12-15",
         title: "البروتين: كام وأمتى؟",
         excerpt: "الكمية اليومية أهم من التوقيت، لكن التوزيع على الوجبات بيساعد.",
         body: [
@@ -517,7 +517,7 @@ window.CONTENT = {
       { file: "img/food-bowl.jpg", what: "طبق خضار", license: "CC BY-SA 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/weight-stall.jpg", what: "ميزان وشريط قياس (صورة أحمد)", license: "صورة خاصة — ملك أحمد ياسر", link: "article-2.html" },
       { file: "img/calories-plan.jpg", what: "طبق سعرات متوازن (صورة أحمد)", license: "صورة خاصة — ملك أحمد ياسر", link: "article-1.html" },
-      { file: "img/chicken.jpg", what: "صدور فراخ مع مكرونة وخضار", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/protein-scale.jpg", what: "فراخ متقطعة على ميزان مطبخ (صورة أحمد)", license: "صورة خاصة — ملك أحمد ياسر", link: "article-3.html" },
       { file: "img/training-session.jpg", what: "تمرين بحديد", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/coaching.jpg", what: "متابعة فردية", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/barbell-training.jpg", what: "تدريب بالبار", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
