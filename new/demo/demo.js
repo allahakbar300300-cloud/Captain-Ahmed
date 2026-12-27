@@ -80,6 +80,7 @@
       "sub.answers": "الإجابات",
       "sub.empty": "لسه مفيش تقييمات واصلة من الموقع.",
       "sub.noPhotos": "التقييم ده مفيش معاه صور.",
+      "sub.photoMissing": "الصورة مش موجودة",
       "sub.open": "افتح بالحجم الكامل",
       "coach.last": "آخر تسجيل",
       "client.back": "رجوع للعملاء",
@@ -200,6 +201,7 @@
       "sub.answers": "Answers",
       "sub.empty": "No assessments have arrived from the site yet.",
       "sub.noPhotos": "This assessment has no photos.",
+      "sub.photoMissing": "Photo missing",
       "sub.open": "Open full size",
       "coach.last": "Last check-in",
       "client.back": "Back to clients",
@@ -731,13 +733,24 @@
       if (ph) {
         if (!res.photos.length) ph.innerHTML = '<p class="muted small">' + S["sub.noPhotos"] + "</p>";
         res.photos.forEach(function (p) {
-          var a = document.createElement("a");
-          a.href = p.url || "#";
-          a.target = "_blank";
-          a.rel = "noopener";
-          a.className = "dphoto";
-          a.innerHTML = '<img src="' + (p.url || "") + '" alt="">';
-          ph.appendChild(a);
+          var cell = document.createElement(p.url ? "a" : "div");
+          cell.className = "dphoto";
+          if (p.url) { cell.href = p.url; cell.target = "_blank"; cell.rel = "noopener"; }
+          function missing() {
+            cell.className = "dphoto dphoto--missing";
+            cell.removeAttribute("href");
+            cell.innerHTML = "<span>" + S["sub.photoMissing"] + "</span>";
+          }
+          if (p.url) {
+            var im = document.createElement("img");
+            im.src = p.url;
+            im.alt = "";
+            im.addEventListener("error", missing);
+            cell.appendChild(im);
+          } else {
+            missing();
+          }
+          ph.appendChild(cell);
         });
       }
       if (an) {
