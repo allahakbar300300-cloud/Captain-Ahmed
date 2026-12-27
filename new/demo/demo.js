@@ -291,7 +291,8 @@
         return loadClient();
       }).then(function () {
         renderCoach();
-        location.hash = "home";
+        location.hash = (state.coach && !state.client) ? "coach" : "home";
+        route();
       });
     }).catch(function (e) {
       say((e && e.message) || S.authErr, true);
@@ -351,11 +352,13 @@
   function loadClient() {
     return window.AYData.getClient().then(function (c) {
       state.client = c;
+      /* حساب المدرب مالوش سجل عميل، فمفيش داعي نطلب تسجيلات وهو مش موجود */
+      if (!c) return null;
       return Promise.all([window.AYData.listCheckins(c.id), window.AYData.listPhotos(c.id), window.AYData.getPlan(c.id)]);
     }).then(function (res) {
-      state.checkins = res[0] || [];
-      state.photos = res[1] || [];
-      state.plan = res[2] || null;
+      state.checkins = (res && res[0]) || [];
+      state.photos = (res && res[1]) || [];
+      state.plan = (res && res[2]) || null;
       renderHome();
       renderPhotos();
       renderPlan();
@@ -468,7 +471,12 @@
       applyMode();
       renderHow();
       if (mode === "live" && !state.session) { renderHow(); route(); return; }
-      return loadClient().then(function () { renderCoach(); route(); });
+      return loadClient().then(function () {
+        renderCoach();
+        /* المدرب بيفتح على لوحة العملاء على طول */
+        if (state.mode === "live" && state.coach && !state.client) location.hash = "coach";
+        route();
+      });
     });
 
     qa("[data-go]").forEach(function (b) {
