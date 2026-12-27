@@ -105,7 +105,7 @@ window.ASSESSMENT_EN = {
       { id: "q40", label: "What is the heaviest weight you can lift with the bar in the flat barbell chest press exercise and reach muscle failure at 10 reps, meaning you cannot get any extra rep", type: "text", required: true },
       { id: "q41", label: "What is the heaviest weight you can lift including the total of the leg press plates in the exercise and reach muscle failure at 10 reps, meaning you cannot get any extra rep", type: "text", required: true },
       { id: "q42", label: "How many minutes can you run at a medium speed (after the warm-up) until you get tired? Example: walking for half an hour at a fast pace and then you get tired? Or at most 10 minutes and you get tired... so state the duration and the effort it takes", type: "text", required: true },
-      { id: "q43", label: "Have you trained before?", type: "checkbox", required: true, options: ["No", "No"] },
+      { id: "q43", label: "Have you trained before?", type: "checkbox", required: true, options: ["No", "Yes"] },
       { id: "q44", label: "For how many years have you been training?", type: "checkbox", required: true, options: [
         "Continuous and regular athlete", "Practiced sport on and off", "Practiced sport for a short period and was not continuous", "Something else"
       ] },

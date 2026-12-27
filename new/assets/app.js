@@ -736,7 +736,7 @@
         var n = (q.options || []).length;
         return Array.isArray(a) && a.length === n && a.every(function (v) { return txt(v).trim(); });
       }
-      if (q.type === "checkbox") return Array.isArray(a) && a.length > 0;
+      if (q.type === "checkbox" && q.single !== true) return Array.isArray(a) && a.length > 0;
       return txt(a).trim().length > 0;
     }
 
@@ -800,9 +800,12 @@
         inp.addEventListener("input", function () { answers[q.id] = inp.value; clearErr(wrap); });
         wrap.appendChild(inp);
       } else if (q.type === "radio" || q.type === "checkbox") {
+        /* سؤال اختيار واحد: إما type="radio"، أو أي سؤال عليه single: true في ملف البيانات.
+           لما تيجي قايمة الأسئلة اللي تفضل متعددة، بتتضاف كلمة single: true للسؤال وخلاص — البيانات زي ما هي. */
+        var single = q.type === "radio" || q.single === true;
         var hint = document.createElement("p");
         hint.className = "q__hint";
-        hint.textContent = q.type === "radio" ? T("chooseOne") : T("chooseMany");
+        hint.textContent = single ? T("chooseOne") : T("chooseMany");
         wrap.appendChild(hint);
         var opts = document.createElement("div");
         opts.className = "opts";
@@ -810,14 +813,14 @@
           var l = document.createElement("label");
           l.className = "opt";
           var rb = document.createElement("input");
-          rb.type = q.type;
+          rb.type = single ? "radio" : "checkbox";
           rb.name = q.id;
           rb.value = o;
           var cur = answers[q.id];
-          if (q.type === "radio") rb.checked = (cur === o);
+          if (single) rb.checked = (cur === o);
           else rb.checked = Array.isArray(cur) && cur.indexOf(o) > -1;
           rb.addEventListener("change", function () {
-            if (q.type === "radio") answers[q.id] = o;
+            if (single) answers[q.id] = o;
             else {
               var arr = Array.isArray(answers[q.id]) ? answers[q.id].slice() : [];
               var k = arr.indexOf(o);
