@@ -13,13 +13,6 @@
     "author": "Shixart1985",
     "page": "https://commons.wikimedia.org/wiki/File:Healthy_meal_prep_with_fresh_salad,_fruits,_and_planning_tools_displayed_on_a_table.jpg"
   },
-  "plate-balanced.jpg": {
-    "source": "Wikimedia Commons",
-    "title": "Dinner meal MyPlate 20210810-FNS-UNC-0016.jpg",
-    "license": "Public domain (USDA)",
-    "author": "U.S. Department of Agriculture",
-    "page": "https://commons.wikimedia.org/wiki/File:Dinner_meal_MyPlate_20210810-FNS-UNC-0016.jpg"
-  },
   "chicken.jpg": {
     "source": "Wikimedia Commons",
     "title": "020230311 baked chicken breast.jpg",
@@ -68,5 +61,12 @@
     "license": "CC BY-SA 2.0 + CC BY 2.0",
     "author": "Wikimedia Commons contributors",
     "page": "https://commons.wikimedia.org/"
+  },
+  "calories-plan.jpg": {
+    "source": "Ahmed Yasser (own photo)",
+    "title": "Balanced calorie plate",
+    "license": "Own photo — provided by Ahmed Yasser",
+    "author": "Ahmed Yasser",
+    "page": "article-1.html"
   }
 }

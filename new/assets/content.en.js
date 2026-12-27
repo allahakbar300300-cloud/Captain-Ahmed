@@ -322,7 +322,7 @@ window.CONTENT_EN = {
     cats: ["All", "Sports nutrition", "Healthy eating", "Muscle building", "Fat loss", "Training science", "Lifestyle"],
     articles: [
       {
-        id: "a1", photo: "img/plate-balanced.jpg", cat: "Sports nutrition", mins: 4, date: "2026-12-20",
+        id: "a1", photo: "img/calories-plan.jpg", cat: "Sports nutrition", mins: 4, date: "2026-12-20",
         title: "Calories: where do you actually start?",
         excerpt: "The first number any plan needs is your daily requirement. How to estimate it sensibly, and how to know it is right for you.",
         body: [
@@ -514,7 +514,7 @@ window.CONTENT_EN = {
     items: [
       { file: "img/food-bowl.jpg", what: "Vegetable bowl", license: "CC BY-SA 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/meal-prep.jpg", what: "Salad and fruit", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/plate-balanced.jpg", what: "Balanced plate", license: "Public domain — USDA — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/calories-plan.jpg", what: "Balanced calorie plate (Ahmed's own photo)", license: "Own photo — Ahmed Yasser", link: "article-1.html" },
       { file: "img/chicken.jpg", what: "Chicken breast with pasta and vegetables", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/training-session.jpg", what: "Barbell training", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/coaching.jpg", what: "One-to-one coaching", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },

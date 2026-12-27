@@ -324,7 +324,7 @@ window.CONTENT = {
     cats: ["الكل", "تغذية رياضية", "أكل صحي", "بناء عضل", "خسارة دهون", "علم التمرين", "أسلوب حياة"],
     articles: [
       {
-        id: "a1", photo: "img/plate-balanced.jpg", cat: "تغذية رياضية", mins: 4, date: "2026-12-20",
+        id: "a1", photo: "img/calories-plan.jpg", cat: "تغذية رياضية", mins: 4, date: "2026-12-20",
         title: "السعرات: من أين تبدأ فعلاً؟",
         excerpt: "أول رقم محتاجه في أي خطة هو احتياجك اليومي. إزاي تقدّره بطريقة معقولة، وإزاي تعرف إنه صح لجسمك.",
         body: [
@@ -516,7 +516,7 @@ window.CONTENT = {
     items: [
       { file: "img/food-bowl.jpg", what: "طبق خضار", license: "CC BY-SA 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/meal-prep.jpg", what: "سلطة وفاكهة", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/plate-balanced.jpg", what: "طبق متوازن", license: "Public domain — USDA — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/calories-plan.jpg", what: "طبق سعرات متوازن (صورة أحمد)", license: "صورة خاصة — ملك أحمد ياسر", link: "article-1.html" },
       { file: "img/chicken.jpg", what: "صدور فراخ مع مكرونة وخضار", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/training-session.jpg", what: "تمرين بحديد", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/coaching.jpg", what: "متابعة فردية", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
