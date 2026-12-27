@@ -149,7 +149,7 @@ window.ASSESSMENT_EN = {
       { id: "q55", label: "Is there a certain food that upsets your stomach and gives you irritable bowel? And if so, which food upsets your stomach, please record it here.", type: "text", required: true },
       { id: "q56", label: "How many meals a day do you like to eat?", type: "checkbox", single: true, required: true, options: ["2", "3", "4", "5", "6"] },
       { id: "q57", label: "Are there types of food you do not like? What are they, so I avoid them in the diet? If everything is fine then....that is better and will give a faster result", type: "text", required: true },
-      { id: "q58", label: "What is the food you love most and the meals you love? Whether it fits the diet or not (chicken-fish-pizza-burger-mahshi-bechamel-and-juice)", type: "text", required: true },
+      { id: "q58", label: "What is the food you love most and whose taste you enjoy? Whether it fits the diet or not (chicken-fish-pizza-burger-mahshi-bechamel-and-juice)", type: "text", required: true },
       { id: "q59", label: "Do you prefer variety in your diet or sticking to a fixed plan?", type: "text", required: true },
       { id: "q60", label: "Do you drink water at a normal rate or not?", type: "checkbox", single: true, required: true, options: ["1 litre or less", "2 litres or less", "3 litres or less", "4 litres or less", "More than 4 litres"] },
       { id: "q61", label: "When do you like your first meal?", type: "checkbox", single: true, required: true, options: ["As soon as I wake up", "Two hours after I wake up", "A quarter of an hour after I wake up", "More than that"] },
