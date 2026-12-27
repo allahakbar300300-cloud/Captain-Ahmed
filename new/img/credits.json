@@ -1,44 +1,72 @@
 {
- "hero-food": {
-  "file": "img/hero-food.jpg",
-  "title": "File:Healthy Vegetable Bowl.jpg",
-  "license": "CC BY-SA 2.0",
-  "artist": "FitTasteTic",
-  "page": "https://commons.wikimedia.org/wiki/File:Healthy_Vegetable_Bowl.jpg"
- },
- "chicken": {
-  "file": "img/chicken.jpg",
-  "title": "File:Chicken and Zucchini dinner.jpg",
-  "license": "CC BY-SA 4.0",
-  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Infrogmation\" title=\"User:Infrogmation\">Infrogmation of New Orleans</a>",
-  "page": "https://commons.wikimedia.org/wiki/File:Chicken_and_Zucchini_dinner.jpg"
- },
- "gym": {
-  "file": "img/gym.jpg",
-  "title": "File:Attractive man lifting dumbbell weight for exercise in fitness gym.jpg",
-  "license": "CC BY 2.0",
-  "artist": "Nenad Stojkovic",
-  "page": "https://commons.wikimedia.org/wiki/File:Attractive_man_lifting_dumbbell_weight_for_exercise_in_fitness_gym.jpg"
- },
- "dumbbells.jpg": {
-  "source": "Wikimedia Commons",
-  "title": "File:Colorful pile of dumbbells at the gym.jpg",
-  "license": "CC BY-SA 4.0",
-  "author": "Ser Amantio di Nicolao",
-  "page": "https://commons.wikimedia.org/wiki/File%3AColorful_pile_of_dumbbells_at_the_gym.jpg"
- },
- "dumbbells2.jpg": {
-  "source": "Wikimedia Commons",
-  "title": "File:Colorful dumbbells of various sizes.jpg",
-  "license": "CC BY-SA 4.0",
-  "author": "Ser Amantio di Nicolao",
-  "page": "https://commons.wikimedia.org/wiki/File%3AColorful_dumbbells_of_various_sizes.jpg"
- },
- "plates.jpg": {
-  "source": "Wikimedia Commons",
-  "title": "File:Weight plates in gym 20180112.jpg",
-  "license": "CC BY-SA 4.0",
-  "author": "Santeri Viinamäki",
-  "page": "https://commons.wikimedia.org/wiki/File%3AWeight_plates_in_gym_20180112.jpg"
- }
+  "food-bowl.jpg": {
+    "source": "Wikimedia Commons",
+    "title": "Healthy Vegetable Bowl",
+    "license": "CC BY-SA 2.0",
+    "author": "",
+    "page": "https://commons.wikimedia.org/"
+  },
+  "meal-prep.jpg": {
+    "source": "Wikimedia Commons",
+    "title": "Healthy meal prep with fresh salad, fruits, and planning tools displayed on a table.jpg",
+    "license": "CC BY 2.0",
+    "author": "Shixart1985",
+    "page": "https://commons.wikimedia.org/wiki/File:Healthy_meal_prep_with_fresh_salad,_fruits,_and_planning_tools_displayed_on_a_table.jpg"
+  },
+  "plate-balanced.jpg": {
+    "source": "Wikimedia Commons",
+    "title": "Dinner meal MyPlate 20210810-FNS-UNC-0016.jpg",
+    "license": "Public domain (USDA)",
+    "author": "U.S. Department of Agriculture",
+    "page": "https://commons.wikimedia.org/wiki/File:Dinner_meal_MyPlate_20210810-FNS-UNC-0016.jpg"
+  },
+  "chicken.jpg": {
+    "source": "Wikimedia Commons",
+    "title": "020230311 baked chicken breast.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Silar",
+    "page": "https://commons.wikimedia.org/wiki/File:020230311_baked_chicken_breast.jpg"
+  },
+  "training-session.jpg": {
+    "source": "Wikimedia Commons",
+    "title": "Person preparing to lift a barbell at a gym with water bottle nearby during a workout session.jpg",
+    "license": "CC BY 2.0",
+    "author": "Shixart1985",
+    "page": "https://commons.wikimedia.org/wiki/File:Person_preparing_to_lift_a_barbell_at_a_gym_with_water_bottle_nearby_during_a_workout_session.jpg"
+  },
+  "coaching.jpg": {
+    "source": "Wikimedia Commons",
+    "title": "Back position teaching.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Acarbe92",
+    "page": "https://commons.wikimedia.org/wiki/File:Back_position_teaching.jpg"
+  },
+  "barbell-training.jpg": {
+    "source": "Wikimedia Commons",
+    "title": "Young attractive man athlete doing exercise with the barbell in the gym.jpg",
+    "license": "CC BY 2.0",
+    "author": "Nenad Stojkovic",
+    "page": "https://commons.wikimedia.org/wiki/File:Young_attractive_man_athlete_doing_exercise_with_the_barbell_in_the_gym.jpg"
+  },
+  "gym-weights.jpg": {
+    "source": "Wikimedia Commons",
+    "title": "Attractive man lifting dumbbell",
+    "license": "CC BY 2.0",
+    "author": "",
+    "page": "https://commons.wikimedia.org/"
+  },
+  "veg-plate.jpg": {
+    "source": "Wikimedia Commons",
+    "title": "Veg meal plate",
+    "license": "CC BY-SA 4.0",
+    "author": "Yakshitha",
+    "page": "https://commons.wikimedia.org/"
+  },
+  "duo-food-training.jpg": {
+    "source": "Composite (magick +append)",
+    "title": "Healthy Vegetable Bowl + training session",
+    "license": "CC BY-SA 2.0 + CC BY 2.0",
+    "author": "Wikimedia Commons contributors",
+    "page": "https://commons.wikimedia.org/"
+  }
 }

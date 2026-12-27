@@ -29,6 +29,16 @@ window.CONTENT_EN = {
   ],
 
   ui: {
+    egp: "EGP",
+    skip: "Skip to content",
+    prev: "Previous",
+    next: "Next",
+    qmark: "?",
+    msgLabel: "The message you will get on WhatsApp",
+    nfLead: "The link may be old or have a typo.",
+    crumbsTools: "Tools",
+    crumbsFaq: "FAQ",
+    crumbsCourses: "Courses",
     cta: "Start your journey",
     book: "Book a consultation",
     menu: "Menu",
@@ -150,28 +160,28 @@ window.CONTENT_EN = {
     },
     items: [
       {
-        id: "p1", photo: "img/food-bowl.jpg", photoAlt: "A healthy bowl", page: "programs.html#p1", name: "Essential Nutrition Package", tag: "Starting point",
+        id: "p1", photo: "img/veg-plate.jpg", photoAlt: "A full meal", page: "programs.html#p1", name: "Essential Nutrition Package", tag: "Starting point",
         price: "1,500", per: "month", currency: "EGP", hot: false,
         features: ["Individual nutrition assessment", "Personal food plan", "Food swap list", "Habit guidance", "Regular follow-up"],
         note: "Best if you want to start with nutrition only.",
         cta: "Order this program"
       },
       {
-        id: "p2", photo: "img/plates.jpg", photoAlt: "Weight plates in the gym", page: "programs.html#p2", name: "Full Transformation Program", tag: "Most requested",
+        id: "p2", photo: "img/duo-food-training.jpg", photoAlt: "Healthy food and training", page: "programs.html#p2", name: "Full Transformation Program", tag: "Most requested",
         price: "2,800", per: "3 months", currency: "EGP", hot: true,
         features: ["Full nutrition coaching", "Training program", "Weight and measurement tracking", "Progress reviews", "Plan adjustments"],
         note: "Nutrition and training together, with closer follow-up.",
         cta: "Order this program"
       },
       {
-        id: "p3", photo: "img/oatmeal.jpg", photoAlt: "A healthy breakfast", page: "programs.html#p3", name: "Private 1:1 Coaching", tag: "Limited spots",
+        id: "p3", photo: "img/coaching.jpg", photoAlt: "One-to-one coaching in the gym", page: "programs.html#p3", name: "Private Coaching", tag: "Limited spots",
         price: "4,500", per: "3 months", currency: "EGP", hot: false,
         features: ["Nutrition and training together", "Closer, more detailed follow-up", "Private consultation sessions", "Regular progress reviews", "Priority replies"],
         note: "For anyone who wants close personal coaching.",
         cta: "Order this program"
       },
       {
-        id: "p4", photo: "img/dumbbells2.jpg", photoAlt: "Dumbbells in the gym", page: "programs.html#p4", name: "Performance and Training Program", tag: "Training only",
+        id: "p4", photo: "img/barbell-training.jpg", photoAlt: "Real barbell training", page: "programs.html#p4", name: "Performance and Training Program", tag: "Training only",
         price: "", per: "", currency: "EGP", hot: false,
         priceNote: "Price after consultation",
         features: ["Fitness assessment", "Personal training plan", "Exercise selection", "Load progression", "Performance follow-up"],
@@ -285,6 +295,7 @@ window.CONTENT_EN = {
       explain: "The estimate is based on your weight and activity level. Hot weather and long training sessions raise the need."
     },
     quiz: {
+      pick: "Pick an answer",
       title: "Quick quiz: which program fits you?",
       lead: "Five short questions suggest where to start.",
       explain: "This is only a suggestion. The real decision comes after an assessment.",
@@ -298,7 +309,7 @@ window.CONTENT_EN = {
       results: {
         p1: "Closest match: Essential Nutrition Package — a food plan and regular follow-up.",
         p2: "Closest match: Full Transformation Program — nutrition and training together.",
-        p3: "Closest match: Private 1:1 Coaching — closer and more detailed follow-up.",
+        p3: "Closest match: Private Coaching — closer and more detailed follow-up.",
         p4: "Closest match: Performance and Training Program — training only."
       }
     }
@@ -312,7 +323,7 @@ window.CONTENT_EN = {
     cats: ["All", "Sports nutrition", "Healthy eating", "Muscle building", "Fat loss", "Training science", "Lifestyle"],
     articles: [
       {
-        id: "a1", photo: "img/oatmeal.jpg", cat: "Sports nutrition", mins: 4, date: "2026-12-20",
+        id: "a1", photo: "img/plate-balanced.jpg", cat: "Sports nutrition", mins: 4, date: "2026-12-20",
         title: "Calories: where do you actually start?",
         excerpt: "The first number any plan needs is your daily requirement. How to estimate it sensibly, and how to know it is right for you.",
         body: [
@@ -323,7 +334,7 @@ window.CONTENT_EN = {
         ]
       },
       {
-        id: "a2", photo: "img/food-bowl.jpg", cat: "Fat loss", mins: 3, date: "2026-12-18",
+        id: "a2", photo: "img/meal-prep.jpg", cat: "Fat loss", mins: 3, date: "2026-12-18",
         title: "Why the scale stalls when you are on plan",
         excerpt: "A week of flat weight is not failure. There are normal reasons, and there are things to measure besides the scale.",
         body: [
@@ -334,7 +345,7 @@ window.CONTENT_EN = {
         ]
       },
       {
-        id: "a3", photo: "img/plates.jpg", cat: "Muscle building", mins: 4, date: "2026-12-15",
+        id: "a3", photo: "img/chicken.jpg", cat: "Muscle building", mins: 4, date: "2026-12-15",
         title: "Protein: how much and when?",
         excerpt: "The daily amount matters more than timing, but spreading it across meals helps.",
         body: [
@@ -345,7 +356,7 @@ window.CONTENT_EN = {
         ]
       },
       {
-        id: "a4", photo: "img/dumbbells2.jpg", cat: "Training science", mins: 3, date: "2026-12-12",
+        id: "a4", photo: "img/gym-weights.jpg", cat: "Training science", mins: 3, date: "2026-12-12",
         title: "Progression: the simplest thing that changes training",
         excerpt: "If the workout stays the same for months, progress stops. How to progress without overcomplicating it.",
         body: [
@@ -364,7 +375,7 @@ window.CONTENT_EN = {
     lead: "If your question is not here, send it on WhatsApp.",
     items: [
       { q: "How does online coaching work?", a: "It starts with a short assessment, then you get your plan, and we follow up on WhatsApp. We review results regularly and adjust the plan around them." },
-      { q: "How do I choose the right program?", a: "If your goal is nutrition only, start with the Essential package. If you want nutrition and training together, the Full Transformation. If you want closer coaching, the Private 1:1. There is also a quick quiz on the tools page." },
+      { q: "How do I choose the right program?", a: "If your goal is nutrition only, start with the Essential package. If you want nutrition and training together, the Full Transformation. If you want closer coaching, Private Coaching. There is also a quick quiz on the tools page." },
       { q: "Can a plan work on a tight budget?", a: "Yes. The plan is built around food available at home and nearby, with no supplements unless there is a clear reason." },
       { q: "Is the plan built around my food?", a: "Yes. We build on food you like and can get, and we add swaps so you can choose." },
       { q: "How often is the plan adjusted?", a: "It depends on the program: from every two weeks to weekly, and sometimes daily in the private coaching." },
@@ -381,6 +392,7 @@ window.CONTENT_EN = {
   },
 
   contact: {
+    programOptions: ["Essential Nutrition Package","Full Transformation Program","Private Coaching","Performance and Training Program"],
     kicker: "Contact",
     h2: "Let's talk",
     lead: "Write your details and your question, and the message opens in WhatsApp straight away.",
@@ -497,15 +509,20 @@ window.CONTENT_EN = {
   },
 
   credits: {
+    kicker: "Credits",
     title: "Image credits",
     lead: "External images used on the site and their licences.",
     items: [
       { file: "img/food-bowl.jpg", what: "Vegetable bowl", license: "CC BY-SA 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/oatmeal.jpg", what: "Oats with berries", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/dumbbells.jpg", what: "Dumbbells on a rack", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/dumbbells2.jpg", what: "Colourful dumbbells", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/plates.jpg", what: "Weight plates in a gym", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/gym-weights.jpg", what: "Training with dumbbells", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" }
+      { file: "img/meal-prep.jpg", what: "Salad and fruit", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/plate-balanced.jpg", what: "Balanced plate", license: "Public domain — USDA — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/chicken.jpg", what: "Chicken breast with pasta and vegetables", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/training-session.jpg", what: "Barbell training", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/coaching.jpg", what: "One-to-one coaching", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/barbell-training.jpg", what: "Barbell training", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/gym-weights.jpg", what: "Training with dumbbells", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/veg-plate.jpg", what: "A full meal", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/duo-food-training.jpg", what: "Composite: food bowl + training", license: "CC BY-SA 2.0 + CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
     ],
     portrait: "Photos of Ahmed Yasser on the site are his own.",
     logo: "The AY Nutrition logo belongs to Ahmed Yasser."

@@ -30,6 +30,16 @@ window.CONTENT = {
   ],
 
   ui: {
+    egp: "جنيه",
+    skip: "تخطَّ إلى المحتوى",
+    prev: "السابق",
+    next: "التالي",
+    qmark: "؟",
+    msgLabel: "الرسالة اللي هتوصلك على واتساب",
+    nfLead: "يمكن اللينك قديم أو فيه غلطة.",
+    crumbsTools: "أدوات",
+    crumbsFaq: "أسئلة",
+    crumbsCourses: "كورسات",
     cta: "ابدأ رحلتك",
     book: "احجز استشارة",
     menu: "القائمة",
@@ -152,28 +162,28 @@ window.CONTENT = {
     },
     items: [
       {
-        id: "p1", photo: "img/food-bowl.jpg", photoAlt: "طبق أكل صحي", page: "programs.html#p1", name: "باقة التغذية الأساسية", tag: "البداية",
+        id: "p1", photo: "img/veg-plate.jpg", photoAlt: "وجبة متكاملة", page: "programs.html#p1", name: "باقة التغذية الأساسية", tag: "البداية",
         price: "1,500", per: "شهر", currency: "جنيه", hot: false,
         features: ["تقييم تغذية فردي", "خطة أكل شخصية", "قائمة بدائل للأكل", "إرشاد للعادات الغذائية", "متابعة دورية"],
         note: "مناسبة لو عايز تبدأ بتغذية بس.",
         cta: "اطلب البرنامج"
       },
       {
-        id: "p2", photo: "img/plates.jpg", photoAlt: "أثقال في الجيم", page: "programs.html#p2", name: "برنامج التحول الكامل", tag: "الأكثر طلبًا",
+        id: "p2", photo: "img/duo-food-training.jpg", photoAlt: "أكل صحي وتدريب", page: "programs.html#p2", name: "برنامج التحول الكامل", tag: "الأكثر طلبًا",
         price: "2,800", per: "3 شهور", currency: "جنيه", hot: true,
         features: ["متابعة تغذية كاملة", "برنامج تدريب", "متابعة الوزن والقياسات", "مراجعة التقدم", "تعديل الخطة"],
         note: "تغذية وتدريب مع بعض، بمتابعة أقرب.",
         cta: "اطلب البرنامج"
       },
       {
-        id: "p3", photo: "img/oatmeal.jpg", photoAlt: "فطار صحي", page: "programs.html#p3", name: "المتابعة الخاصة 1:1", tag: "أماكن محدودة",
+        id: "p3", photo: "img/coaching.jpg", photoAlt: "متابعة فردية داخل الجيم", page: "programs.html#p3", name: "المتابعة الخاصة", tag: "أماكن محدودة",
         price: "4,500", per: "3 شهور", currency: "جنيه", hot: false,
         features: ["تغذية وتدريب مع بعض", "متابعة أقرب وأكثر تفصيلًا", "جلسات استشارة فردية", "مراجعة تقدم منتظمة", "أولوية في الرد"],
         note: "لمن يريد متابعة شخصية عن قرب.",
         cta: "اطلب البرنامج"
       },
       {
-        id: "p4", photo: "img/dumbbells2.jpg", photoAlt: "دمبلز في الجيم", page: "programs.html#p4", name: "برنامج الأداء والتدريب", tag: "تدريب فقط",
+        id: "p4", photo: "img/barbell-training.jpg", photoAlt: "تدريب فعلي بالبار", page: "programs.html#p4", name: "برنامج الأداء والتدريب", tag: "تدريب فقط",
         price: "", per: "", currency: "جنيه", hot: false,
         priceNote: "السعر بعد الاستشارة",
         features: ["تقييم لياقة", "برنامج تمارين شخصي", "اختيار التمارين", "تدرّج في الحمل", "متابعة الأداء"],
@@ -287,6 +297,7 @@ window.CONTENT = {
       explain: "التقدير مبني على الوزن ومستوى النشاط. الجو الحار والتمرين الطويل بيزوّدوا الاحتياج."
     },
     quiz: {
+      pick: "اختار إجابة",
       title: "اختبار سريع: أي برنامج يناسبك؟",
       lead: "خمس أسئلة قصيرة تقترح اتجاه تبدأ بيه.",
       explain: "ده اقتراح مبدئي بس. القرار النهائي بعد تقييم حقيقي.",
@@ -300,7 +311,7 @@ window.CONTENT = {
       results: {
         p1: "الأقرب لك: باقة التغذية الأساسية — تبدأ بخطة أكل ومتابعة دورية.",
         p2: "الأقرب لك: برنامج التحول الكامل — تغذية وتدريب مع بعض.",
-        p3: "الأقرب لك: المتابعة الخاصة 1:1 — متابعة أقرب وأكثر تفصيلًا.",
+        p3: "الأقرب لك: المتابعة الخاصة — متابعة أقرب وأكثر تفصيلًا.",
         p4: "الأقرب لك: برنامج الأداء والتدريب — تدريب فقط."
       }
     }
@@ -314,7 +325,7 @@ window.CONTENT = {
     cats: ["الكل", "تغذية رياضية", "أكل صحي", "بناء عضل", "خسارة دهون", "علم التمرين", "أسلوب حياة"],
     articles: [
       {
-        id: "a1", photo: "img/oatmeal.jpg", cat: "تغذية رياضية", mins: 4, date: "2026-12-20",
+        id: "a1", photo: "img/plate-balanced.jpg", cat: "تغذية رياضية", mins: 4, date: "2026-12-20",
         title: "السعرات: من أين تبدأ فعلاً؟",
         excerpt: "أول رقم محتاجه في أي خطة هو احتياجك اليومي. إزاي تقدّره بطريقة معقولة، وإزاي تعرف إنه صح لجسمك.",
         body: [
@@ -325,7 +336,7 @@ window.CONTENT = {
         ]
       },
       {
-        id: "a2", photo: "img/food-bowl.jpg", cat: "خسارة دهون", mins: 3, date: "2026-12-18",
+        id: "a2", photo: "img/meal-prep.jpg", cat: "خسارة دهون", mins: 3, date: "2026-12-18",
         title: "ليه الوزن بيثبت مع إنك ملتزم؟",
         excerpt: "ثبات الوزن أسبوع مش فشل. فيه أسباب طبيعية، وفيه حاجات تقيسها غير الميزان.",
         body: [
@@ -336,7 +347,7 @@ window.CONTENT = {
         ]
       },
       {
-        id: "a3", photo: "img/plates.jpg", cat: "بناء عضل", mins: 4, date: "2026-12-15",
+        id: "a3", photo: "img/chicken.jpg", cat: "بناء عضل", mins: 4, date: "2026-12-15",
         title: "البروتين: كام وأمتى؟",
         excerpt: "الكمية اليومية أهم من التوقيت، لكن التوزيع على الوجبات بيساعد.",
         body: [
@@ -347,7 +358,7 @@ window.CONTENT = {
         ]
       },
       {
-        id: "a4", photo: "img/dumbbells2.jpg", cat: "علم التمرين", mins: 3, date: "2026-12-12",
+        id: "a4", photo: "img/gym-weights.jpg", cat: "علم التمرين", mins: 3, date: "2026-12-12",
         title: "التدرّج: أسهل حاجة بتفرق في التمرين",
         excerpt: "لو التمرين نفسه بنفس الأوزان لشهور، الجسم بيوقف يتطور. إزاي تعمل تدرّج من غير تعقيد.",
         body: [
@@ -383,6 +394,7 @@ window.CONTENT = {
   },
 
   contact: {
+    programOptions: ["باقة التغذية الأساسية","برنامج التحول الكامل","المتابعة الخاصة","برنامج الأداء والتدريب"],
     kicker: "تواصل",
     h2: "نتكلم",
     lead: "اكتب بياناتك وسؤالك، والرسالة هتتبني وتفتح على واتساب على طول.",
@@ -499,15 +511,20 @@ window.CONTENT = {
   },
 
   credits: {
+    kicker: "مصادر",
     title: "مصادر الصور",
     lead: "الصور الخارجية المستخدمة على الموقع وترخيصها.",
     items: [
       { file: "img/food-bowl.jpg", what: "طبق خضار", license: "CC BY-SA 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/oatmeal.jpg", what: "شوفان بالتوت", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/dumbbells.jpg", what: "دمبلز", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/dumbbells2.jpg", what: "دمبلز ملوّنة", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/plates.jpg", what: "أثقال في الجيم", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/gym-weights.jpg", what: "تدريب بالأثقال", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" }
+      { file: "img/meal-prep.jpg", what: "سلطة وفاكهة", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/plate-balanced.jpg", what: "طبق متوازن", license: "Public domain — USDA — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/chicken.jpg", what: "صدور فراخ مع مكرونة وخضار", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/training-session.jpg", what: "تمرين بحديد", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/coaching.jpg", what: "متابعة فردية", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/barbell-training.jpg", what: "تدريب بالبار", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/gym-weights.jpg", what: "تدريب بالأثقال", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/veg-plate.jpg", what: "وجبة متكاملة", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/duo-food-training.jpg", what: "صورة مركبة: طبق أكل + تدريب", license: "CC BY-SA 2.0 + CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
     ],
     portrait: "صور أحمد ياسر على الموقع صور شخصية خاصة به.",
     logo: "شعار AY Nutrition ملك أحمد ياسر."

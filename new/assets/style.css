@@ -593,3 +593,11 @@ body,.hdr,.card,.prog,.art,.ftr,.strip,.stat,.quote,.newsfield,.phero,.tool,.faq
 /* ---------- language toggle ---------- */
 .hdr__lang{font-size:.78rem;font-weight:800;letter-spacing:.04em;min-width:38px;padding:0 8px;width:auto}
 .hdr__lang{font-size:.9rem;line-height:1;letter-spacing:0;display:inline-grid;place-items:center;height:40px;min-width:42px;padding:0 10px;border-radius:12px}
+
+/* ---------- direction: arrows point forward in each language ---------- */
+[dir="ltr"] .btn svg.arrow{transform:scaleX(-1)}
+[dir="ltr"] .btn:hover svg.arrow{transform:scaleX(-1) translateX(4px)}
+[dir="ltr"] .card__link svg,[dir="ltr"] .art__more svg{transform:scaleX(-1)}
+[dir="ltr"] .crumb svg{transform:scaleX(-1)}
+
+.art__img img{object-position:50% 28%}

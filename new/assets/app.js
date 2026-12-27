@@ -26,7 +26,7 @@
     var num = txt(get("site.whatsapp")).replace(/[^0-9]/g, "");
     return num && body ? "https://wa.me/" + num + "?text=" + encodeURIComponent(body) : "";
   }
-  function money(v) { return v ? txt(v) + " " + txt(get("programs.items.0.currency") || "جنيه") : ""; }
+  function money(v) { return v ? txt(v) + " " + txt(get("programs.items.0.currency") || get("ui.egp") || "") : ""; }
 
   /* ---------------- icons (lucide-style) ---------------- */
   var P = {
@@ -85,7 +85,7 @@
     L = L || {};
     var out = [txt(L.head)];
     [lineOf(L.name, item.name),
-     lineOf(L.price, item.price ? item.price + " " + txt(item.currency || "جنيه") : (item.priceNote || "")),
+     lineOf(L.price, item.price ? item.price + " " + txt(item.currency || get("ui.egp") || "") : (item.priceNote || "")),
      lineOf(L.dur, item.per || item.dur),
      isCourse ? lineOf(L.level, item.level) : ""
     ].forEach(function (l) { if (l) out.push(l); });
@@ -134,7 +134,7 @@
       });
     });
 
-    els("[data-c],[data-href],[data-ico],[data-img],[data-ph],[data-show],[data-c-ph],[data-c-alt],[data-date],[data-wa-plan],[data-wa-course],[data-wa-msg]", scope).forEach(function (node) {
+    els("[data-c],[data-c-aria],[data-href],[data-ico],[data-img],[data-ph],[data-show],[data-c-ph],[data-c-alt],[data-date],[data-wa-plan],[data-wa-course],[data-wa-msg]", scope).forEach(function (node) {
       if (node.__done) return;
       node.__done = 1;
       var c = node.getAttribute("data-c");
@@ -143,7 +143,10 @@
         if (v === undefined && root) v = get(c);           /* نصوص عامة زي ui.more */
         if (Array.isArray(v)) v = v.join(" · ");
         node.textContent = txt(v);
+        if (node.tagName === "OPTION") node.value = node.textContent;
       }
+      var ar = node.getAttribute("data-c-aria");
+      if (ar) node.setAttribute("aria-label", txt(get(ar, root)) || "");
       var h = node.getAttribute("data-href");
       if (h) {
         var hv = get(h, root);
@@ -495,18 +498,20 @@
         }).join("") + "</div></div>";
     }).join("");
     box.innerHTML = '<div class="quiz__body">' + html + '</div>' +
-      '<div class="btnrow" style="margin-top:14px"><button class="btn btn--sm" type="button" data-quiz-next>التالي</button>' +
-      '<button class="btn btn--sm btn--ghost" type="button" data-quiz-reset>مسح</button></div>' +
+      '<div class="btnrow" style="margin-top:14px"><button class="btn btn--sm" type="button" data-quiz-next></button>' +
+      '<button class="btn btn--sm btn--ghost" type="button" data-quiz-reset></button></div>' +
       '<div class="tool__out" id="quiz-out"></div>';
     var idx = 0;
     var show = function (i) {
       els("[data-q]", box).forEach(function (b, k) { b.hidden = k !== i; });
     };
     var next = el("[data-quiz-next]", box), reset = el("[data-quiz-reset]", box);
+    next.textContent = txt(get("ui.next")) || "التالي";
+    reset.textContent = txt(get("tools.labels.reset")) || "مسح";
     next.addEventListener("click", function () {
       var picked = el('input[name="q' + idx + '"]:checked', box);
-      if (!picked) { next.textContent = "اختار إجابة"; return; }
-      next.textContent = "التالي";
+      if (!picked) { next.textContent = txt(get("tools.quiz.pick")) || "اختار إجابة"; return; }
+      next.textContent = txt(get("ui.next")) || "التالي";
       answers[idx] = parseInt(picked.value, 10);
       if (idx < qs.length - 1) { idx++; show(idx); return; }
       var goal = answers[0], train = answers[1], follow = answers[3];
@@ -514,11 +519,11 @@
       if (goal === 2) key = "p4";
       else if (follow === 1) key = "p3";
       else if (goal === 1 || train >= 2) key = "p2";
-      out("quiz-out", get("tools.quiz.results." + key), "ده اقتراح مبدئي. التفاصيل بعد تقييم حقيقي.");
+      out("quiz-out", get("tools.quiz.results." + key), txt(get("tools.quiz.explain")) || "");
       next.hidden = true;
     });
     reset.addEventListener("click", function () {
-      answers = {}; idx = 0; show(0); next.hidden = false; next.textContent = "التالي";
+      answers = {}; idx = 0; show(0); next.hidden = false; next.textContent = txt(get("ui.next")) || "التالي";
       el("#quiz-out").classList.remove("is-on");
     });
   }
