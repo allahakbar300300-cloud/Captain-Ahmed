@@ -66,14 +66,17 @@
 -- Safe to run more than once.
 -- =========================================================
 
--- (1) المدرب: غيّر الإيميل ده لإيميل حساب المدرب بس.
---     لو مش عارفه دلوقتي، سيبه زي ما هو — مفيش ضرر، وبعدين شغّل سطر واحد بعد ما تعرفه.
+-- (1) المدرب: الإيميل ده هو إيميل حساب المدرب. لو اتغير، غيّره هنا وشغّل السكربت تاني.
 create table if not exists public.coaches (
   email      text primary key,
   created_at timestamptz not null default now()
 );
-insert into public.coaches (email) values (&#x27;coach-email@example.com&#x27;)
+
+insert into public.coaches (email) values (&#x27;allahakbar300300@gmail.com&#x27;)
   on conflict (email) do nothing;
+
+-- تنظيف: لو كان فيه إيميل مؤقت من نسخة قديمة من السكربت، بيتشال.
+delete from public.coaches where email = &#x27;coach-email@example.com&#x27;;
 
 alter table public.coaches enable row level security;
 -- مفيش أي policy هنا بالعمد: الجدول ده بيتقري من الدالة اللي تحت بس،
@@ -158,8 +161,12 @@ security definer
 set search_path = public
 as $$
 begin
+  -- حساب المدرب مش عميل، فمش بنعمل له سجل في جدول العملاء.
   insert into public.clients (id, email, name)
-  values (new.id, coalesce(new.email, &#x27;&#x27;), split_part(coalesce(new.email, &#x27;عميل&#x27;), &#x27;@&#x27;, 1))
+  select new.id, coalesce(new.email, &#x27;&#x27;), split_part(coalesce(new.email, &#x27;عميل&#x27;), &#x27;@&#x27;, 1)
+  where not exists (
+    select 1 from public.coaches c where lower(c.email) = lower(coalesce(new.email, &#x27;&#x27;))
+  )
   on conflict (id) do nothing;
   return new;
 end;
@@ -169,6 +176,10 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- لو حساب المدرب كان اتسجل قبل كده كعميل، بيتشال من جدول العملاء.
+delete from public.clients c
+where exists (select 1 from public.coaches k where lower(k.email) = lower(c.email));
 
 -- (4) الصلاحيات: العميل بيشوف سجله هو بس، والمدرب بيشوف الكل
 alter table public.clients         enable row level security;
