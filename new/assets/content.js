@@ -357,7 +357,7 @@ window.CONTENT = {
         ]
       },
       {
-        id: "a4", photo: "img/gym-weights.jpg", cat: "علم التمرين", mins: 3, date: "2026-12-12",
+        id: "a4", photo: "img/progressive-overload.jpg", cat: "علم التمرين", mins: 3, date: "2026-12-12",
         title: "التدرّج: أسهل حاجة بتفرق في التمرين",
         excerpt: "لو التمرين نفسه بنفس الأوزان لشهور، الجسم بيوقف يتطور. إزاي تعمل تدرّج من غير تعقيد.",
         body: [
@@ -521,7 +521,7 @@ window.CONTENT = {
       { file: "img/training-session.jpg", what: "تمرين بحديد", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/coaching.jpg", what: "متابعة فردية", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/barbell-training.jpg", what: "تدريب بالبار", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/gym-weights.jpg", what: "تدريب بالأثقال", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/progressive-overload.jpg", what: "تدريب بالبار في الجيم (صورة أحمد)", license: "صورة خاصة — ملك أحمد ياسر", link: "article-4.html" },
       { file: "img/veg-plate.jpg", what: "وجبة متكاملة", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/duo-food-training.jpg", what: "صورة مركبة: طبق أكل + تدريب", license: "CC BY-SA 2.0 + CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
     ],

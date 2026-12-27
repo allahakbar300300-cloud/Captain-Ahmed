@@ -34,13 +34,6 @@
     "author": "Nenad Stojkovic",
     "page": "https://commons.wikimedia.org/wiki/File:Young_attractive_man_athlete_doing_exercise_with_the_barbell_in_the_gym.jpg"
   },
-  "gym-weights.jpg": {
-    "source": "Wikimedia Commons",
-    "title": "Attractive man lifting dumbbell",
-    "license": "CC BY 2.0",
-    "author": "",
-    "page": "https://commons.wikimedia.org/"
-  },
   "veg-plate.jpg": {
     "source": "Wikimedia Commons",
     "title": "Veg meal plate",
@@ -68,5 +61,12 @@
     "license": "Own photo — provided by Ahmed Yasser",
     "author": "Ahmed Yasser",
     "page": "article-2.html"
+  },
+  "progressive-overload.jpg": {
+    "source": "Ahmed Yasser (own photo)",
+    "title": "Barbell training in the gym",
+    "license": "Own photo — provided by Ahmed Yasser",
+    "author": "Ahmed Yasser",
+    "page": "article-4.html"
   }
 }

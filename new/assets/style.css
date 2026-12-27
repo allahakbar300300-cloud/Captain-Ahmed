@@ -585,6 +585,7 @@ body,.hdr,.card,.prog,.art,.ftr,.strip,.stat,.quote,.newsfield,.phero,.tool,.faq
 
 .art__img img{width:100%;height:100%;object-fit:cover;display:block}
 .art__img--art{position:relative}
+.art__img--art:has(img[src]){display:block;background:none}
 .art__img--art svg{display:none}
 .art__img--art:not(:has(img[src])) svg{display:block}
 .art__img{aspect-ratio:16/10;background:var(--green-soft);display:grid;place-items:center}

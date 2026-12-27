@@ -355,7 +355,7 @@ window.CONTENT_EN = {
         ]
       },
       {
-        id: "a4", photo: "img/gym-weights.jpg", cat: "Training science", mins: 3, date: "2026-12-12",
+        id: "a4", photo: "img/progressive-overload.jpg", cat: "Training science", mins: 3, date: "2026-12-12",
         title: "Progression: the simplest thing that changes training",
         excerpt: "If the workout stays the same for months, progress stops. How to progress without overcomplicating it.",
         body: [
@@ -519,7 +519,7 @@ window.CONTENT_EN = {
       { file: "img/training-session.jpg", what: "Barbell training", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/coaching.jpg", what: "One-to-one coaching", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/barbell-training.jpg", what: "Barbell training", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/gym-weights.jpg", what: "Training with dumbbells", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/progressive-overload.jpg", what: "Barbell training in the gym (Ahmed's own photo)", license: "Own photo — Ahmed Yasser", link: "article-4.html" },
       { file: "img/veg-plate.jpg", what: "A full meal", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/duo-food-training.jpg", what: "Composite: food bowl + training", license: "CC BY-SA 2.0 + CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
     ],
