@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AY Nutrition — نموذج تجريبي</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/logo.png" type="image/png">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="demo.css">
+<script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
+var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
+</head>
+<body class="dbody">
+<header class="dtop">
+  <a class="dbrand" href="#home"><img src="../assets/logo.png" alt="" width="34" height="34"><span>AY Nutrition</span></a>
+  <span class="dbadge" data-t="badge"></span>
+  <div class="dtools">
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="theme">
+      <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>
+    </button>
+    <button class="icon-btn dlang" type="button" data-lang-toggle aria-label="Language">EN</button>
+  </div>
+</header>
+
+<main class="dmain" id="main">
+
+  <section class="screen" data-screen="signin">
+    <div class="dlogin card">
+      <h1 data-t="signin.h1"></h1>
+      <p class="muted small" data-t="signin.lead"></p>
+      <label class="dlabel" data-t="signin.email"></label>
+      <input class="dinput" type="email" value="sample@example.com" data-t-attr="signin.email" autocomplete="off">
+      <label class="dlabel" data-t="signin.pass"></label>
+      <input class="dinput" type="password" value="sample123" data-t-attr="signin.pass" autocomplete="off">
+      <button class="btn btn--block" type="button" data-go="home" data-t="signin.btn"></button>
+      <p class="note" data-t="signin.note"></p>
+      <button class="btn btn--ghost btn--block" type="button" data-go="coach" data-t="signin.coach"></button>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="home">
+    <div class="dhello card">
+      <img class="davatar" src="../img/ahmed-hero.jpg" alt="" width="64" height="64">
+      <div>
+        <b data-t="home.hello"></b>
+        <div class="muted small" data-t="home.sub"></div>
+      </div>
+    </div>
+    <div class="dstats">
+      <div class="card dstat"><span data-t="home.weight"></span><b data-hook="curWeight" dir="ltr">—</b><em data-hook="weightDelta" dir="ltr">—</em></div>
+      <div class="card dstat"><span data-t="home.water"></span><b data-hook="water">—</b><em data-t="home.waterUnit"></em></div>
+      <div class="card dstat"><span data-t="home.sleep"></span><b data-hook="sleep">—</b><em data-t="home.sleepUnit"></em></div>
+    </div>
+    <div class="card dchartcard">
+      <div class="drow"><b data-t="home.chart"></b><span class="muted small" data-t="home.chartHint"></span></div>
+      <div class="dchart" data-hook="chart"></div>
+    </div>
+    <button class="btn btn--block" type="button" data-go="log" data-t="home.cta"></button>
+  </section>
+
+  <section class="screen" data-screen="log">
+    <h1 class="dtitle" data-t="log.h1"></h1>
+    <p class="muted small" data-t="log.lead"></p>
+    <div class="card">
+      <label class="dlabel" data-t="log.weight"></label>
+      <input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="inWeight" placeholder="82.0">
+      <label class="dlabel" data-t="log.water"></label>
+      <div class="dstepper"><button type="button" class="dstep" data-water="-1">−</button><b data-hook="inWater">0</b><button type="button" class="dstep" data-water="1">+</button><span class="muted small" data-t="log.cups"></span></div>
+      <label class="dlabel" data-t="log.sleep"></label>
+      <input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="inSleep" placeholder="7">
+      <label class="dlabel" data-t="log.photo"></label>
+      <input class="dfile" type="file" accept="image/*" data-hook="inPhoto">
+      <div class="dpreview" data-hook="preview"></div>
+      <button class="btn btn--block" type="button" data-hook="saveLog" data-t="log.save"></button>
+      <p class="note" data-hook="saved" hidden data-t="log.saved"></p>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="photos">
+    <h1 class="dtitle" data-t="photos.h1"></h1>
+    <p class="muted small" data-t="photos.lead"></p>
+    <div class="dgrid" data-hook="photos"></div>
+  </section>
+
+  <section class="screen" data-screen="plan">
+    <h1 class="dtitle" data-t="plan.h1"></h1>
+    <div class="card">
+      <span class="kicker" data-t="plan.kicker"></span>
+      <h2 data-hook="planName"></h2>
+      <p class="muted small" data-t="plan.note"></p>
+      <ul class="dlist" data-hook="planList"></ul>
+    </div>
+    <div class="card">
+      <b data-t="plan.meals"></b>
+      <ul class="dlist" data-hook="planMeals"></ul>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="coach">
+    <h1 class="dtitle" data-t="coach.h1"></h1>
+    <div class="dstats">
+      <div class="card dstat"><span data-t="coach.total"></span><b data-hook="coachTotal">—</b></div>
+      <div class="card dstat"><span data-t="coach.today"></span><b data-hook="coachToday">—</b></div>
+    </div>
+    <div class="card">
+      <b data-t="coach.list"></b>
+      <div class="dclients" data-hook="clients"></div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="client">
+    <button class="dback" type="button" data-go="coach">‹ <span data-t="client.back"></span></button>
+    <div class="dhello card">
+      <img class="davatar" data-hook="cAvatar" alt="" width="64" height="64">
+      <div><b data-hook="cName"></b><div class="muted small" data-hook="cMeta"></div></div>
+    </div>
+    <div class="dstats">
+      <div class="card dstat"><span data-t="home.weight"></span><b data-hook="cWeight" dir="ltr">—</b><em data-hook="cDelta" dir="ltr">—</em></div>
+      <div class="card dstat"><span data-t="coach.last"></span><b data-hook="cLast">—</b></div>
+    </div>
+    <div class="card dchartcard"><b data-t="home.chart"></b><div class="dchart" data-hook="cChart"></div></div>
+    <div class="card"><b data-t="photos.h1"></b><div class="dgrid" data-hook="cPhotos"></div></div>
+  </section>
+
+  <section class="screen" data-screen="how">
+    <h1 class="dtitle" data-t="how.h1"></h1>
+    <p class="muted small" data-t="how.lead"></p>
+    <div class="card"><ul class="dlist dlist--num" data-hook="howList"></ul></div>
+    <p class="note" data-t="how.note"></p>
+  </section>
+
+</main>
+
+<nav class="dtab" data-hook="tabs">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span data-t="tab.home"></span></a>
+  <a href="#log" data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-t="tab.log"></span></a>
+  <a href="#photos" data-tab="photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg><span data-t="tab.photos"></span></a>
+  <a href="#plan" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg><span data-t="tab.plan"></span></a>
+  <a href="#coach" data-tab="coach"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21a6 6 0 0 1 12 0"/><path d="M17 11a3 3 0 1 0 0-6"/><path d="M21 21a5 5 0 0 0-4-4.9"/></svg><span data-t="tab.coach"></span></a>
+</nav>
+
+<script src="demo.js"></script>
+</body>
+</html>
