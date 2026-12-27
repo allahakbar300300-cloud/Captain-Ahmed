@@ -705,3 +705,21 @@ body,.hdr,.card,.prog,.art,.ftr,.strip,.stat,.quote,.newsfield,.phero,.tool,.faq
 .sheet__hint{display:none}
 @media(max-width:900px){.sheet__hint{display:block;margin:6px 0 0}}
 @media print{.sheet__hint{display:none !important}}
+
+/* ---------- أسئلة الصور: مربعات واضحة + جاليري + كاميرا ---------- */
+.photo__title{display:block;font-weight:800;font-size:.95rem;margin:0 0 10px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px;margin:0 0 12px}
+.slot{position:relative;aspect-ratio:3/4;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border:2px dashed var(--line);background:var(--bg-soft);color:var(--muted);font-size:.75rem;overflow:hidden}
+.slot--empty .slot__cam{font-size:1.2rem;opacity:.55;line-height:1}
+.slot--full{border:2px solid var(--green);background:#000}
+.slot--full img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot__tag{position:relative;z-index:2;font-weight:700;text-align:center;padding:0 4px}
+.slot--full .slot__tag{position:absolute;inset-inline:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:.7rem;padding:3px 4px}
+.slot__rm{position:absolute;top:6px;inset-inline-end:6px;z-index:3;width:26px;height:26px;border-radius:50%;border:0;
+  background:rgba(0,0,0,.65);color:#fff;font-size:17px;line-height:1;cursor:pointer}
+.photo__acts{display:grid;gap:8px;margin:0 0 10px}
+.photo__btn{position:relative;overflow:hidden;text-align:center}
+.photo__btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.pcount{margin:0 0 6px;font-weight:800;font-size:.85rem;color:var(--green)}
+.photo__confirm[hidden]{display:none}

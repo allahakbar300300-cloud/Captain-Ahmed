@@ -650,32 +650,54 @@
       return photos.map(function (p) { return p.file; });
     }
     function drawThumbs(q, wrap) {
-      var box = wrap.querySelector(".thumbs");
+      var grid = wrap.querySelector(".slots");
       var cnt = wrap.querySelector(".pcount");
-      if (!box) return;
-      box.innerHTML = "";
+      if (!grid) return;
       var mine = photosOf(q.id);
-      mine.forEach(function (p, i) {
-        var f = document.createElement("div");
-        f.className = "thumb";
-        var img = document.createElement("img");
-        img.alt = p.file.name;
-        img.src = p.url;
-        f.appendChild(img);
-        var rm = document.createElement("button");
-        rm.type = "button";
-        rm.setAttribute("aria-label", T("remove") + " " + p.file.name);
-        rm.textContent = "×";
-        rm.addEventListener("click", function () {
-          if (p.url) try { URL.revokeObjectURL(p.url); } catch (e) {}
-          photos = photos.filter(function (x) { return x !== p; });
-          drawThumbs(q, wrap);
-        });
-        f.appendChild(rm);
-        box.appendChild(f);
-      });
-      if (cnt) cnt.textContent = mine.length ? mine.length + " " + T("picked") : "";
+      var labels = (q.photos || []).slice();
+      var total = Math.max(labels.length, mine.length, 1);
+      grid.innerHTML = "";
+      for (var i = 0; i < total; i++) {
+        var cell = document.createElement("div");
+        var p = mine[i];
+        if (p) {
+          cell.className = "slot slot--full";
+          var img = document.createElement("img");
+          img.alt = p.file.name;
+          img.src = p.url;
+          cell.appendChild(img);
+          var rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "slot__rm";
+          rm.setAttribute("aria-label", T("remove") + " " + p.file.name);
+          rm.textContent = "×";
+          rm.addEventListener("click", function (ph2) {
+            return function () {
+              if (ph2.url) try { URL.revokeObjectURL(ph2.url); } catch (e) {}
+              photos = photos.filter(function (x) { return x !== ph2; });
+              drawThumbs(q, wrap);
+            };
+          }(p));
+          cell.appendChild(rm);
+        } else {
+          cell.className = "slot slot--empty";
+          var cam = document.createElement("span");
+          cam.className = "slot__cam";
+          cam.setAttribute("aria-hidden", "true");
+          cam.textContent = "📷";
+          cell.appendChild(cam);
+        }
+        var tag = document.createElement("span");
+        tag.className = "slot__tag";
+        tag.textContent = labels[i] || T("extraSlot");
+        cell.appendChild(tag);
+        grid.appendChild(cell);
+      }
+      if (cnt) cnt.textContent = mine.length + " " + T("of") + " " + total;
+      var conf = wrap.querySelector(".photo__confirm");
+      if (conf) conf.hidden = mine.length === 0;
     }
+
     var form = el("[data-assess-form]", box);
     var titleEl = el("[data-assess-title]", box);
     var descEl = el("[data-assess-desc]", box);
@@ -705,6 +727,7 @@
        ========================================================= */
     var FORM_ENDPOINT = "";
     var FORM_ENTRIES = {};
+
     function postToGoogle() {
       if (!FORM_ENDPOINT) return;
       try {
@@ -887,44 +910,50 @@
         });
         wrap.appendChild(grid);
       } else if (q.type === "photo") {
+        var slotsLabels = (q.photos || []).slice();
         var ph = document.createElement("div");
         ph.className = "photo";
         var b = document.createElement("b");
-        b.textContent = T("photoTitle");
+        b.className = "photo__title";
+        b.textContent = slotsLabels.length > 1
+          ? T("pickTitleMany").replace("{n}", slotsLabels.length)
+          : T("pickTitleOne");
         ph.appendChild(b);
-        var ul = document.createElement("ul");
-        (q.photos || []).forEach(function (p) {
-          var li = document.createElement("li");
-          li.textContent = p;
-          ul.appendChild(li);
-        });
-        ph.appendChild(ul);
 
-        /* اختيار الصور من الجهاز — بتفضل في المتصفح بس، مفيش رفع لأي مكان */
-        var pick = document.createElement("label");
-        pick.className = "pick";
-        var fi = document.createElement("input");
-        fi.type = "file";
-        fi.accept = "image/*";
-        fi.multiple = true;
-        fi.addEventListener("change", function () {
-          var n = 0;
-          for (var i = 0; i < fi.files.length; i++) {
-            if (addPhoto(q.id, fi.files[i])) n++;
-          }
-          fi.value = "";
-          if (n) clearErr(wrap);
-          drawThumbs(q, wrap);
-        });
-        var ps = document.createElement("span");
-        ps.textContent = T("pick");
-        pick.appendChild(fi);
-        pick.appendChild(ps);
-        ph.appendChild(pick);
+        var grid = document.createElement("div");
+        grid.className = "slots";
+        ph.appendChild(grid);
 
-        var th = document.createElement("div");
-        th.className = "thumbs";
-        ph.appendChild(th);
+        /* زرارين: الجاليري، والكاميرا مباشرة. الاتنين بيختاروا من جهاز العميل — مفيش رفع لأي مكان */
+        var acts = document.createElement("div");
+        acts.className = "photo__acts";
+
+        function makePicker(capture, text, cls) {
+          var lb = document.createElement("label");
+          lb.className = "btn " + cls + " photo__btn";
+          var inp = document.createElement("input");
+          inp.type = "file";
+          inp.accept = "image/*";
+          if (capture) { inp.setAttribute("capture", capture); } else { inp.multiple = true; }
+          inp.addEventListener("change", function () {
+            var n = 0;
+            for (var i = 0; i < inp.files.length; i++) {
+              if (addPhoto(q.id, inp.files[i])) n++;
+            }
+            inp.value = "";
+            if (n) clearErr(wrap);
+            drawThumbs(q, wrap);
+          });
+          var sp = document.createElement("span");
+          sp.textContent = text;
+          lb.appendChild(inp);
+          lb.appendChild(sp);
+          return lb;
+        }
+        acts.appendChild(makePicker("", T("pickGallery"), "btn--block"));
+        acts.appendChild(makePicker("environment", T("pickCamera"), "btn--ghost btn--block"));
+        ph.appendChild(acts);
+
         var cnt = document.createElement("p");
         cnt.className = "pcount";
         ph.appendChild(cnt);
@@ -935,6 +964,9 @@
         wrap.appendChild(ph);
 
         if (q.required) {
+          var cw = document.createElement("div");
+          cw.className = "opts photo__confirm";
+          cw.hidden = true;
           var cl = document.createElement("label");
           cl.className = "opt";
           var cb = document.createElement("input");
@@ -945,11 +977,9 @@
             clearErr(wrap);
           });
           var cs = document.createElement("span");
-          cs.textContent = LANG === "en" ? "OK, I will send these photos on WhatsApp" : "تمام، هبعت الصور دي على واتساب";
+          cs.textContent = T("confirmPhotos");
           cl.appendChild(cb);
           cl.appendChild(cs);
-          var cw = document.createElement("div");
-          cw.className = "opts";
           cw.appendChild(cl);
           wrap.appendChild(cw);
         }
