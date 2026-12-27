@@ -166,7 +166,7 @@ window.CONTENT_EN = {
         cta: "Order this program"
       },
       {
-        id: "p2", photo: "img/duo-food-training.jpg", photoAlt: "Healthy food and training", page: "programs.html#p2", name: "Full Transformation Program", tag: "Most requested",
+        id: "p2", photo: "img/full-transformation.jpg", photoAlt: "Meal-prep containers and dumbbell training", page: "programs.html#p2", name: "Full Transformation Program", tag: "Most requested",
         price: "2,800", per: "3 months", currency: "EGP", hot: true,
         features: ["Full nutrition coaching", "Training program", "Weight and measurement tracking", "Progress reviews", "Plan adjustments"],
         note: "Nutrition and training together, with closer follow-up.",
@@ -180,7 +180,7 @@ window.CONTENT_EN = {
         cta: "Order this program"
       },
       {
-        id: "p4", photo: "img/barbell-training.jpg", photoAlt: "Real barbell training", page: "programs.html#p4", name: "Performance and Training Program", tag: "Training only",
+        id: "p4", photo: "img/deadlift.jpg", photoAlt: "Deadlift with a loaded barbell", page: "programs.html#p4", name: "Performance and Training Program", tag: "Training only",
         price: "", per: "", currency: "EGP", hot: false,
         priceNote: "Price after consultation",
         features: ["Fitness assessment", "Personal training plan", "Exercise selection", "Load progression", "Performance follow-up"],
@@ -518,10 +518,10 @@ window.CONTENT_EN = {
       { file: "img/protein-scale.jpg", what: "Sliced chicken breast on a kitchen scale (Ahmed's own photo)", license: "Own photo — Ahmed Yasser", link: "article-3.html" },
       { file: "img/training-session.jpg", what: "Barbell training", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/coaching.jpg", what: "One-to-one coaching", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/barbell-training.jpg", what: "Barbell training", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/deadlift.jpg", what: "Deadlift with a loaded barbell in the gym (Ahmed's own photo)", license: "Own photo — Ahmed Yasser", link: "programs.html#p4" },
       { file: "img/progressive-overload.jpg", what: "Barbell training in the gym (Ahmed's own photo)", license: "Own photo — Ahmed Yasser", link: "article-4.html" },
       { file: "img/essential-plate.jpg", what: "Grilled chicken, rice and salad plate (Ahmed's own photo)", license: "Own photo — Ahmed Yasser", link: "programs.html#p1" },
-      { file: "img/duo-food-training.jpg", what: "Composite: food bowl + training", license: "CC BY-SA 2.0 + CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/full-transformation.jpg", what: "Meal-prep containers beside dumbbell training (Ahmed's own photo)", license: "Own photo — Ahmed Yasser", link: "programs.html#p2" },
     ],
     portrait: "Photos of Ahmed Yasser on the site are his own.",
     logo: "The AY Nutrition logo belongs to Ahmed Yasser."

@@ -20,20 +20,6 @@
     "author": "Acarbe92",
     "page": "https://commons.wikimedia.org/wiki/File:Back_position_teaching.jpg"
   },
-  "barbell-training.jpg": {
-    "source": "Wikimedia Commons",
-    "title": "Young attractive man athlete doing exercise with the barbell in the gym.jpg",
-    "license": "CC BY 2.0",
-    "author": "Nenad Stojkovic",
-    "page": "https://commons.wikimedia.org/wiki/File:Young_attractive_man_athlete_doing_exercise_with_the_barbell_in_the_gym.jpg"
-  },
-  "duo-food-training.jpg": {
-    "source": "Composite (magick +append)",
-    "title": "Healthy Vegetable Bowl + training session",
-    "license": "CC BY-SA 2.0 + CC BY 2.0",
-    "author": "Wikimedia Commons contributors",
-    "page": "https://commons.wikimedia.org/"
-  },
   "calories-plan.jpg": {
     "source": "Ahmed Yasser (own photo)",
     "title": "Balanced calorie plate",
@@ -68,5 +54,19 @@
     "license": "Own photo — Ahmed Yasser",
     "author": "Ahmed Yasser",
     "page": "programs.html#p1"
+  },
+  "full-transformation.jpg": {
+    "source": "Own photo",
+    "title": "Meal-prep containers beside dumbbell training",
+    "license": "Own photo — Ahmed Yasser",
+    "author": "Ahmed Yasser",
+    "page": "programs.html#p2"
+  },
+  "deadlift.jpg": {
+    "source": "Own photo",
+    "title": "Deadlift with a loaded barbell",
+    "license": "Own photo — Ahmed Yasser",
+    "author": "Ahmed Yasser",
+    "page": "programs.html#p4"
   }
 }

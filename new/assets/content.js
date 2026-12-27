@@ -168,7 +168,7 @@ window.CONTENT = {
         cta: "اطلب البرنامج"
       },
       {
-        id: "p2", photo: "img/duo-food-training.jpg", photoAlt: "أكل صحي وتدريب", page: "programs.html#p2", name: "برنامج التحول الكامل", tag: "الأكثر طلبًا",
+        id: "p2", photo: "img/full-transformation.jpg", photoAlt: "وجبات محضّرة وتدريب بالأثقال", page: "programs.html#p2", name: "برنامج التحول الكامل", tag: "الأكثر طلبًا",
         price: "2,800", per: "3 شهور", currency: "جنيه", hot: true,
         features: ["متابعة تغذية كاملة", "برنامج تدريب", "متابعة الوزن والقياسات", "مراجعة التقدم", "تعديل الخطة"],
         note: "تغذية وتدريب مع بعض، بمتابعة أقرب.",
@@ -182,7 +182,7 @@ window.CONTENT = {
         cta: "اطلب البرنامج"
       },
       {
-        id: "p4", photo: "img/barbell-training.jpg", photoAlt: "تدريب فعلي بالبار", page: "programs.html#p4", name: "برنامج الأداء والتدريب", tag: "تدريب فقط",
+        id: "p4", photo: "img/deadlift.jpg", photoAlt: "رفعة أرضية بالبار في الجيم", page: "programs.html#p4", name: "برنامج الأداء والتدريب", tag: "تدريب فقط",
         price: "", per: "", currency: "جنيه", hot: false,
         priceNote: "السعر بعد الاستشارة",
         features: ["تقييم لياقة", "برنامج تمارين شخصي", "اختيار التمارين", "تدرّج في الحمل", "متابعة الأداء"],
@@ -520,10 +520,10 @@ window.CONTENT = {
       { file: "img/protein-scale.jpg", what: "فراخ متقطعة على ميزان مطبخ (صورة أحمد)", license: "صورة خاصة — ملك أحمد ياسر", link: "article-3.html" },
       { file: "img/training-session.jpg", what: "تمرين بحديد", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/coaching.jpg", what: "متابعة فردية", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
-      { file: "img/barbell-training.jpg", what: "تدريب بالبار", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/deadlift.jpg", what: "رفعة أرضية بالبار في الجيم (صورة أحمد)", license: "صورة خاصة — ملك أحمد ياسر", link: "programs.html#p4" },
       { file: "img/progressive-overload.jpg", what: "تدريب بالبار في الجيم (صورة أحمد)", license: "صورة خاصة — ملك أحمد ياسر", link: "article-4.html" },
       { file: "img/essential-plate.jpg", what: "طبق فراخ مشوية وأرز وسلطة (صورة أحمد)", license: "صورة خاصة — ملك أحمد ياسر", link: "programs.html#p1" },
-      { file: "img/duo-food-training.jpg", what: "صورة مركبة: طبق أكل + تدريب", license: "CC BY-SA 2.0 + CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/full-transformation.jpg", what: "وجبات محضّرة جنب تدريب بالأثقال (صورة أحمد)", license: "صورة خاصة — ملك أحمد ياسر", link: "programs.html#p2" },
     ],
     portrait: "صور أحمد ياسر على الموقع صور شخصية خاصة به.",
     logo: "شعار AY Nutrition ملك أحمد ياسر."
