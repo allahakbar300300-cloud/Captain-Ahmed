@@ -628,7 +628,54 @@
     var U = D.ui || {};
     var T = function (k, d) { return U[k] != null ? U[k] : (d || ""); };
     var answers = {};
+    var photos = [];          /* {qid, file, url} — في المتصفح بس */
     var step = 0;
+
+    function addPhoto(qid, file) {
+      if (!file) return false;
+      var dup = photos.some(function (p) { return p.qid === qid && p.file.name === file.name && p.file.size === file.size && p.file.lastModified === file.lastModified; });
+      if (dup) return false;
+      var url = "";
+      try { url = URL.createObjectURL(file); } catch (e) {}
+      photos.push({ qid: qid, file: file, url: url });
+      return true;
+    }
+    function dropPhoto(qid, i) {
+      photos = photos.filter(function (p, k) { return !(p.qid === qid && k === i); });
+    }
+    function photosOf(qid) {
+      return photos.filter(function (p) { return p.qid === qid; });
+    }
+    function allFiles() {
+      return photos.map(function (p) { return p.file; });
+    }
+    function drawThumbs(q, wrap) {
+      var box = wrap.querySelector(".thumbs");
+      var cnt = wrap.querySelector(".pcount");
+      if (!box) return;
+      box.innerHTML = "";
+      var mine = photosOf(q.id);
+      mine.forEach(function (p, i) {
+        var f = document.createElement("div");
+        f.className = "thumb";
+        var img = document.createElement("img");
+        img.alt = p.file.name;
+        img.src = p.url;
+        f.appendChild(img);
+        var rm = document.createElement("button");
+        rm.type = "button";
+        rm.setAttribute("aria-label", T("remove") + " " + p.file.name);
+        rm.textContent = "×";
+        rm.addEventListener("click", function () {
+          if (p.url) try { URL.revokeObjectURL(p.url); } catch (e) {}
+          photos = photos.filter(function (x) { return x !== p; });
+          drawThumbs(q, wrap);
+        });
+        f.appendChild(rm);
+        box.appendChild(f);
+      });
+      if (cnt) cnt.textContent = mine.length ? mine.length + " " + T("picked") : "";
+    }
     var form = el("[data-assess-form]", box);
     var titleEl = el("[data-assess-title]", box);
     var descEl = el("[data-assess-desc]", box);
@@ -681,7 +728,10 @@
 
     function answered(q) {
       var a = answers[q.id];
-      if (q.type === "photo") return q.required ? a === true : true;
+      if (q.type === "photo") {
+        if (photosOf(q.id).length) return true;
+        return q.required ? a === true : true;
+      }
       if (q.type === "measures") {
         var n = (q.options || []).length;
         return Array.isArray(a) && a.length === n && a.every(function (v) { return txt(v).trim(); });
@@ -822,11 +872,41 @@
           ul.appendChild(li);
         });
         ph.appendChild(ul);
+
+        /* اختيار الصور من الجهاز — بتفضل في المتصفح بس، مفيش رفع لأي مكان */
+        var pick = document.createElement("label");
+        pick.className = "pick";
+        var fi = document.createElement("input");
+        fi.type = "file";
+        fi.accept = "image/*";
+        fi.multiple = true;
+        fi.addEventListener("change", function () {
+          var n = 0;
+          for (var i = 0; i < fi.files.length; i++) {
+            if (addPhoto(q.id, fi.files[i])) n++;
+          }
+          fi.value = "";
+          if (n) clearErr(wrap);
+          drawThumbs(q, wrap);
+        });
+        var ps = document.createElement("span");
+        ps.textContent = T("pick");
+        pick.appendChild(fi);
+        pick.appendChild(ps);
+        ph.appendChild(pick);
+
+        var th = document.createElement("div");
+        th.className = "thumbs";
+        ph.appendChild(th);
+        var cnt = document.createElement("p");
+        cnt.className = "pcount";
+        ph.appendChild(cnt);
         var note = document.createElement("p");
         note.className = "q__hint";
         note.textContent = T("photoNote");
         ph.appendChild(note);
         wrap.appendChild(ph);
+
         if (q.required) {
           var cl = document.createElement("label");
           cl.className = "opt";
@@ -846,6 +926,7 @@
           cw.appendChild(cl);
           wrap.appendChild(cw);
         }
+        drawThumbs(q, wrap);
       }
       return wrap;
     }
@@ -902,9 +983,23 @@
       /* الخطوة الجوجل (لو اتفعّلت فوق) بتتبعت قبل واتساب */
       postToGoogle();
       var href = waLink(body);
-      if (href) window.open(href, "_blank", "noopener");
+      var files = allFiles();
+      var canShareFiles = false;
+      if (files.length && navigator.canShare) {
+        try { canShareFiles = navigator.canShare({ files: files }); } catch (e) { canShareFiles = false; }
+      }
+      if (canShareFiles) {
+        /* الصور بتروح بشيت المشاركة (المستخدم يختار واتساب)، والنص لسه متاح من زرار واتساب تحت */
+        try {
+          /* النص مع المشاركة قصير عن قصد: واتساب بيسقط الكابشن الطويل.
+             الإجابات الكاملة بتروح من زرار «افتح واتساب» اللي تحت. */
+          navigator.share({ files: files, text: T("waHeader") }).then(function () {}, function () {});
+        } catch (e) {}
+      } else if (href) {
+        window.open(href, "_blank", "noopener");
+      }
       if (waBtn) { waBtn.setAttribute("href", href || "#"); waBtn.textContent = T("open"); }
-      if (doneNote) doneNote.textContent = T("done");
+      if (doneNote) doneNote.textContent = canShareFiles ? T("shareOk") : (files.length ? T("shareNo") : T("done"));
       if (copyBtn) copyBtn.textContent = T("copy");
       if (prevSum) prevSum.textContent = T("preview");
       if (prevBody) prevBody.textContent = body;
@@ -972,6 +1067,8 @@
       box.scrollIntoView({ behavior: "smooth", block: "start" });
     });
     form.addEventListener("submit", function (e) { e.preventDefault(); });
+    var priv = el("[data-assess-privacy]", box);
+    if (priv) priv.textContent = T("privacy");
     renderStep();
   }
 
