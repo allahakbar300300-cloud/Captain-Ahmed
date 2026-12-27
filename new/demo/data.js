@@ -16,7 +16,7 @@
      ProgressPhoto{ id, clientId, checkinId, takenAt, storagePath, label, contentType, byteSize, uploadedAt }
      Plan         { id, clientId, name, weeks, items[], meals[], updatedAt }
    ========================================================= */
-window.AYData = (function () {
+window.AYDataDemo = (function () {
   "use strict";
   var MODE = "demo";
 
@@ -178,3 +178,6 @@ window.AYData = (function () {
     }
   };
 })();
+
+/* الافتراضي: بيانات وهمية. لو الباك إند شغال، demo.js بيحوّل window.AYData لـAYDataLive. */
+window.AYData = window.AYDataDemo;

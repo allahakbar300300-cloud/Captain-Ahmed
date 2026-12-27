@@ -1,8 +1,12 @@
 # AY Nutrition — client portal: data model + backend requirements
 
-This is the model the preview screens are built on. Nothing here is live: the site is
-static, there is no server, no accounts and no database. `demo/data.js` holds the same
-shape in memory so the screens can be built and reviewed.
+This is the model the preview screens are built on. `demo/data.js` holds the same shape in
+memory so the screens can be built and reviewed, and `demo/data-supabase.js` implements the
+same interface against a real Supabase project (see "The backend" below). The screens only
+ever talk to `window.AYData`, so they do not know which of the two is answering.
+
+The page still says it is a preview, in both languages, and still says so when it is
+connected to the database.
 
 ## Records
 
@@ -79,7 +83,30 @@ shape in memory so the screens can be built and reviewed.
 | Coach list | read all clients of this coach + aggregates (total, today's check-ins, last check-in, current weight) |
 | Client file | coach reads one client's Client, Checkin and ProgressPhoto rows |
 
+## The backend
+
+`demo/sql/ay-portal.sql` is the whole database: the four tables above plus a `coaches`
+allowlist, the row-level security policies, a trigger that creates a `clients` row when
+someone signs up, and the private `progress-photos` bucket with its policies.
+
+- **Who can read what** is decided in the database, not in the page: a signed-in client
+  matches only rows where `client_id = auth.uid()`; a signed-in user whose confirmed email
+  is in `coaches` matches every row. The page cannot ask for anyone else's data, because
+  the database answers from the session, not from anything the page sends.
+- **Photos** are uploaded to `progress-photos/<user-id>/<file>` and shown through signed
+  links that expire after an hour. The bucket is private; there is no public photo URL.
+- **Keys**: the browser only ever holds the publishable key. The secret/service key is not
+  in this repository and is not needed by any screen.
+- **Fallback**: if the tables are missing or the project cannot be reached, the page opens
+  on the in-memory sample data and says so, instead of breaking.
+
+### What still needs a human, not a key
+- The coach's email has to be added to the `coaches` table once (one line of SQL).
+- Writing a plan for a client: there is no screen for it yet, so plans are inserted from
+  the dashboard or the SQL editor.
+- Managing accounts (deleting a user, resetting a password for someone else, raising email
+  limits, backups) needs the project dashboard. The publishable key cannot do any of it.
+
 ## Not done, and not promised here
-- No vendor chosen, no service signed up, no credentials created.
 - No cost, quota or limit is stated anywhere.
-- No real client data exists in this repository; every name and number in the preview is sample data.
+- No real client data exists in this repository; every name and number in the sample data is an example.

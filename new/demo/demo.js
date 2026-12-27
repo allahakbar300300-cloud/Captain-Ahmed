@@ -54,7 +54,32 @@
       howTitle: "إيه اللي محتاج يتحقق",
       before: "قبل", week4: "أسبوع 4", after: "بعد", today: "النهارده",
       kg: "كجم", years: "سنة", cm: "سم",
-      savedOk: "اتسجل", notSaved: "مقدرتش أسجل، جرب تاني"
+      savedOk: "اتسجل", notSaved: "مقدرتش أسجل، جرب تاني",
+      badgeLive: "نسخة تجريبية · متصلة بقاعدة بيانات",
+      "auth.h1": "دخول العميل",
+      "auth.lead": "الحساب هنا حقيقي: إيميل وكلمة سر، والبيانات بتتخزن في قاعدة البيانات.",
+      "auth.email": "الإيميل",
+      "auth.pass": "كلمة السر",
+      "auth.signin": "دخول",
+      "auth.signup": "حساب جديد",
+      "auth.note": "الحساب ده لسه في نسخة تجريبية — مفيش فيه خطط ولا متابعة كاملة من المدرب لحد دلوقتي.",
+      "auth.demo": "افتح الشاشات بالبيانات الوهمية",
+      "auth.signedH1": "انت داخل",
+      "auth.continue": "كمّل للشاشات",
+      "auth.out": "خروج",
+      "auth.who": "مسجل دخول كـ",
+      authBusy: "لحظة…",
+      authMissing: "اكتب الإيميل وكلمة السر",
+      authShort: "كلمة السر لازم 6 حروف على الأقل",
+      authErr: "مش عارف أدخلك، جرب تاني",
+      authConfirm: "اتعمل حساب. افتح إيميلك وأكّد الحساب، وبعدها ادخل.",
+      authCoach: "انت داخل كمدرب — هتشوف كل العملاء.",
+      authClient: "انت داخل كعميل — هتشوف بياناتك انت بس.",
+      noticeSignin: "مفيش حساب مفتوح دلوقتي. سجّل دخول أو اعمل حساب جديد، أو افتح الشاشات بالبيانات الوهمية.",
+      noticeFallback: "قاعدة البيانات مش جاهزة لسه، فالصفحة فتحت بالبيانات الوهمية.",
+      noticeDemo: "بتتفرج على البيانات الوهمية. الأرقام والأسماء كلها أمثلة.",
+      howNoteLive: "الصفحة دي متصلة بقاعدة بيانات حقيقية: أي حساب بتعمله دلوقتي بيبقى حساب حقيقي وبياناته بتتخزن. اللي لسه ناقص إن المدرب يكتب الخطط، وإن فيه شاشة إدارة للعملاء.",
+      photoTooBig: "الصورة أكبر من 10 ميجا"
     },
     en: {
       badge: "Preview · sample data",
@@ -104,7 +129,32 @@
       howTitle: "What it takes",
       before: "Before", week4: "Week 4", after: "After", today: "today",
       kg: "kg", years: "years", cm: "cm",
-      savedOk: "Saved", notSaved: "Could not save, try again"
+      savedOk: "Saved", notSaved: "Could not save, try again",
+      badgeLive: "Preview · connected to a database",
+      "auth.h1": "Client sign in",
+      "auth.lead": "This account is real: an email and a password, and the data is stored in the database.",
+      "auth.email": "Email",
+      "auth.pass": "Password",
+      "auth.signin": "Sign in",
+      "auth.signup": "Create an account",
+      "auth.note": "This account is still a preview — there are no plans in it and no full coach follow-up yet.",
+      "auth.demo": "Open the screens with sample data",
+      "auth.signedH1": "You are signed in",
+      "auth.continue": "Go to the screens",
+      "auth.out": "Sign out",
+      "auth.who": "Signed in as",
+      authBusy: "One moment…",
+      authMissing: "Enter your email and password",
+      authShort: "The password needs at least 6 characters",
+      authErr: "Could not sign you in, try again",
+      authConfirm: "Account created. Open your email and confirm it, then sign in.",
+      authCoach: "You are signed in as the coach — you see every client.",
+      authClient: "You are signed in as a client — you see your own data only.",
+      noticeSignin: "No account is open. Sign in or create one, or open the screens with sample data.",
+      noticeFallback: "The database is not ready yet, so the page opened with sample data.",
+      noticeDemo: "You are looking at sample data. Every name and number is an example.",
+      howNoteLive: "This page is connected to a real database: any account you create now is real and its data is stored. What is still missing is the coach writing plans, and an admin screen for managing clients.",
+      photoTooBig: "The photo is larger than 10 MB"
     }
   };
   var S = T[LANG];
@@ -145,7 +195,7 @@
     "كل شاشة: السيرفر بيتأكد مين اللي بيسأل في كل طلب، ويرفض أي حاجة برة سجلات الشخص نفسه."
   ];
 
-  var state = { client: null, checkins: [], photos: [], plan: null, clients: [], summary: { totalClients: 0, checkinsToday: 0 }, cur: null, water: 0 };
+  var state = { client: null, checkins: [], photos: [], plan: null, clients: [], summary: { totalClients: 0, checkinsToday: 0 }, cur: null, water: 0, mode: "demo", session: null, coach: false };
   var selectedClientId = null;
 
   function q(s, r) { return (r || document).querySelector(s); }
@@ -185,6 +235,81 @@
         location.reload();
       });
     });
+  }
+
+  /* ---------- وضع التشغيل: بيانات وهمية / قاعدة بيانات ---------- */
+  function setMode(which) {
+    state.mode = which;
+    document.body.setAttribute("data-mode", which);
+    var badge = document.querySelector('[data-t="badge"]');
+    if (badge) badge.textContent = which === "live" ? S.badgeLive : S.badge;
+  }
+
+  function showNotice(msg) {
+    var n = q('[data-hook="modeNotice"]');
+    if (!n) return;
+    if (!msg) { n.hidden = true; n.textContent = ""; return; }
+    n.hidden = false;
+    n.textContent = msg;
+  }
+
+  function useDemo(msg) {
+    window.AYData = window.AYDataDemo;
+    setMode("demo");
+    showNotice(msg || "");
+  }
+
+  function applyMode() {
+    var live = state.mode === "live";
+    var signedIn = !!(state.session && state.session.user);
+    qa("[data-demo-only]").forEach(function (el) { el.hidden = live; });
+    qa("[data-live-only]").forEach(function (el) { el.hidden = !live || signedIn; });
+    qa("[data-live-session]").forEach(function (el) { el.hidden = !live || !signedIn; });
+    var coachTab = q('[data-tab="coach"]');
+    if (coachTab) coachTab.hidden = live && !state.coach;
+    var who = q('[data-hook="authWho"]');
+    if (who) who.textContent = (state.session && state.session.email ? state.session.email + " · " : "") + (state.coach ? S.authCoach : S.authClient);
+  }
+
+  /* ---------- الدخول الحقيقي ---------- */
+  function authDo(kind) {
+    var em = q('[data-hook="authEmail"]'), pw = q('[data-hook="authPass"]');
+    var email = (em && em.value || "").trim(), pass = (pw && pw.value) || "";
+    var msg = q('[data-hook="authMsg"]');
+    function say(t, bad) { if (!msg) return; msg.hidden = false; msg.textContent = t; msg.classList.toggle("is-bad", !!bad); }
+    if (!email || !pass) return say(S.authMissing, true);
+    if (pass.length < 6) return say(S.authShort, true);
+    say(S.authBusy);
+    var p = kind === "up" ? window.AYDataLive.signUp(email, pass) : window.AYDataLive.signIn(email, pass);
+    p.then(function (r) {
+      if (r && r.needsConfirm) { say(S.authConfirm); return; }
+      state.session = { user: { id: r.clientId }, email: email };
+      return window.AYDataLive.refreshRole().then(function (isCoach) {
+        state.coach = !!isCoach;
+        applyMode();
+        if (msg) msg.hidden = true;
+        return loadClient();
+      }).then(function () {
+        renderCoach();
+        location.hash = "home";
+      });
+    }).catch(function (e) {
+      say((e && e.message) || S.authErr, true);
+    });
+  }
+
+  function boot() {
+    var canLive = window.AYDataLive && window.AYConfig && window.AYConfig.mode === "live" && window.AYDataLive.init();
+    if (!canLive) { setMode("demo"); return Promise.resolve("demo"); }
+    return window.AYDataLive.probe().then(function (res) {
+      if (!res.ok) { useDemo(S.noticeFallback); return "demo"; }
+      window.AYData = window.AYDataLive;
+      state.session = res.session || null;
+      state.coach = !!res.coach;
+      setMode("live");
+      showNotice(state.session ? "" : S.noticeSignin);
+      return "live";
+    }).catch(function () { useDemo(S.noticeFallback); return "demo"; });
   }
 
   function chart(host, arr) {
@@ -315,6 +440,8 @@
     if (ul) ul.innerHTML = HOW.map(function (x) { return "<li>" + x + "</li>"; }).join("");
     var ul2 = q('[data-hook="howScreens"]');
     if (ul2) ul2.innerHTML = HOW_SCREENS.map(function (x) { return "<li>" + x + "</li>"; }).join("");
+    var note = q('[data-screen="how"] .note');
+    if (note) note.textContent = state.mode === "live" ? S.howNoteLive : S["how.note"];
   }
 
   /* ---------- routing ---------- */
@@ -322,6 +449,8 @@
   function route() {
     var h = (location.hash || "#signin").replace("#", "");
     if (SCREENS.indexOf(h) < 0) h = "signin";
+    if (state.mode === "live" && !state.session) h = "signin";
+    if (h === "coach" && state.mode === "live" && !state.coach) h = "home";
     qa(".screen").forEach(function (s) { s.classList.toggle("is-on", s.getAttribute("data-screen") === h); });
     qa(".dtab a").forEach(function (a) { a.classList.toggle("is-on", a.getAttribute("data-tab") === h); });
     var tabs = q(".dtab");
@@ -335,7 +464,12 @@
   function init() {
     initChrome();
     renderHow();
-    loadClient().then(function () { renderCoach(); route(); });
+    boot().then(function (mode) {
+      applyMode();
+      renderHow();
+      if (mode === "live" && !state.session) { renderHow(); route(); return; }
+      return loadClient().then(function () { renderCoach(); route(); });
+    });
 
     qa("[data-go]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -345,6 +479,18 @@
       });
     });
     window.addEventListener("hashchange", route);
+
+    var bIn = q('[data-hook="authSignIn"]'), bUp = q('[data-hook="authSignUp"]');
+    var bDemo = q('[data-hook="authDemo"]'), bOut = q('[data-hook="authOut"]');
+    if (bIn) bIn.addEventListener("click", function () { authDo("in"); });
+    if (bUp) bUp.addEventListener("click", function () { authDo("up"); });
+    if (bDemo) bDemo.addEventListener("click", function () { useDemo(S.noticeDemo); renderHow(); location.hash = "home"; });
+    if (bOut) bOut.addEventListener("click", function () {
+      window.AYDataLive.signOut().then(function () {
+        state.session = null; state.coach = false;
+        applyMode(); location.hash = "signin"; route();
+      });
+    });
 
     qa("[data-water]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -385,7 +531,9 @@
           if (f) return window.AYData.addPhoto(null, f, "today");
         }).then(function () {
           return loadClient();
-        }).then(function () { done(true); }).catch(function () { done(false); });
+        }).then(function () { done(true); }).catch(function (e) {
+          if (note) { note.hidden = false; note.textContent = (e && /too big/i.test(e.message || "")) ? S.photoTooBig : S.notSaved; }
+        });
       });
     }
 

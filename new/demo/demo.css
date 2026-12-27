@@ -76,3 +76,11 @@
 }
 
 .dstat b[dir="ltr"],.dstat em[dir="ltr"]{unicode-bidi:isolate}
+
+/* ---------- وضع التشغيل: بيانات وهمية / قاعدة بيانات ---------- */
+.dnotice{margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--green-soft);color:var(--ink);font-size:.86rem;line-height:1.7}
+.dnotice[hidden]{display:none}
+.note.is-bad{color:#d9534f}
+.dlogin .note{margin-top:10px}
+body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}

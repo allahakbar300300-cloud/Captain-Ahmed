@@ -27,7 +27,8 @@ var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.set
 <main class="dmain" id="main">
 
   <section class="screen" data-screen="signin">
-    <div class="dlogin card">
+    <p class="dnotice" data-hook="modeNotice" hidden></p>
+    <div class="dlogin card" data-demo-only>
       <h1 data-t="signin.h1"></h1>
       <p class="muted small" data-t="signin.lead"></p>
       <label class="dlabel" data-t="signin.email"></label>
@@ -37,6 +38,27 @@ var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.set
       <button class="btn btn--block" type="button" data-go="home" data-signin data-t="signin.btn"></button>
       <p class="note" data-t="signin.note"></p>
       <button class="btn btn--ghost btn--block" type="button" data-go="coach" data-t="signin.coach"></button>
+    </div>
+
+    <div class="dlogin card" data-live-only hidden>
+      <h1 data-t="auth.h1"></h1>
+      <p class="muted small" data-t="auth.lead"></p>
+      <label class="dlabel" data-t="auth.email"></label>
+      <input class="dinput" type="email" inputmode="email" autocomplete="username" data-hook="authEmail">
+      <label class="dlabel" data-t="auth.pass"></label>
+      <input class="dinput" type="password" autocomplete="current-password" data-hook="authPass">
+      <button class="btn btn--block" type="button" data-hook="authSignIn" data-t="auth.signin"></button>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="authSignUp" data-t="auth.signup"></button>
+      <p class="note" data-hook="authMsg" hidden></p>
+      <p class="note" data-t="auth.note"></p>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="authDemo" data-t="auth.demo"></button>
+    </div>
+
+    <div class="dlogin card" data-live-session hidden>
+      <h1 data-t="auth.signedH1"></h1>
+      <p class="muted small" data-hook="authWho"></p>
+      <button class="btn btn--block" type="button" data-go="home" data-t="auth.continue"></button>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="authOut" data-t="auth.out"></button>
     </div>
   </section>
 
@@ -142,7 +164,10 @@ var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.set
   <a href="#coach" data-tab="coach"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21a6 6 0 0 1 12 0"/><path d="M17 11a3 3 0 1 0 0-6"/><path d="M21 21a5 5 0 0 0-4-4.9"/></svg><span data-t="tab.coach"></span></a>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="supabase-config.js"></script>
 <script src="data.js"></script>
+<script src="data-supabase.js"></script>
 <script src="demo.js"></script>
 </body>
 </html>

@@ -1,0 +1,246 @@
+/* =========================================================
+   AY Nutrition — طبقة البيانات الحقيقية (Supabase)
+   ---------------------------------------------------------
+   نفس واجهة window.AYDataDemo بالظبط، فالشاشات مش عارفة الفرق:
+   كل الدوال بترجع Promise بنفس الشكل.
+
+   اللي بيحصل هنا:
+   - الدخول والتسجيل: Supabase Auth (إيميل + كلمة سر).
+   - القراءة والكتابة: جداول clients / checkins / progress_photos / plans.
+   - الصور: بتترفع على bucket خاص اسمه progress-photos، وبتتعرض
+     بلينك موقّع بيخلص بعد ساعة. مفيش أي صورة بتبقى عامة.
+
+   الصلاحيات مش في الملف ده: قاعدة البيانات نفسها هي اللي بترفض أي
+   قراءة أو كتابة لغير صاحبها (Row Level Security). الصفحة بتطلب،
+   والسيرفر هو اللي بيقول لأ.
+   ========================================================= */
+window.AYDataLive = (function () {
+  "use strict";
+  var C = window.AYConfig || {};
+  var bucket = C.bucket || "progress-photos";
+  var maxBytes = C.maxPhotoBytes || 10485760;
+  var sb = null;
+  var userId = null;
+  var coach = false;
+  var SIGNED_SECONDS = 3600;
+
+  function todayISO() { return new Date().toISOString().slice(0, 10); }
+  function fail(e) {
+    var m = (e && e.message) || (e && e.error_description) || String(e || "backend error");
+    return new Error(m);
+  }
+  function check(res) {
+    if (res && res.error) throw res.error;
+    return res;
+  }
+
+  function mapClient(r) {
+    if (!r) return null;
+    return {
+      id: r.id, name: r.name, email: r.email, phone: r.phone,
+      age: r.age, heightCm: r.height_cm != null ? Number(r.height_cm) : null,
+      goal: r.goal, planId: null, coachId: null, status: r.status, createdAt: r.created_at
+    };
+  }
+  function mapCheckin(r) {
+    return {
+      id: r.id, clientId: r.client_id, date: r.date, weightKg: Number(r.weight_kg),
+      waterCups: r.water_cups || 0, sleepHours: Number(r.sleep_hours || 0),
+      note: r.note || "", createdAt: r.created_at
+    };
+  }
+  function mapPhoto(r, url) {
+    return {
+      id: r.id, clientId: r.client_id, checkinId: r.checkin_id, takenAt: r.taken_at,
+      storagePath: url || "", label: r.label, contentType: r.content_type,
+      byteSize: r.byte_size, uploadedAt: r.uploaded_at, path: r.storage_path
+    };
+  }
+  function mapPlan(r) {
+    return {
+      id: r.id, clientId: r.client_id, name: r.name, weeks: r.weeks,
+      items: r.items || [], meals: r.meals || [], updatedAt: r.updated_at
+    };
+  }
+
+  return {
+    MODE: "live",
+
+    /* يبدأ مكتبة Supabase. بيرجع false لو المكتبة مش موجودة أو مفيش إعدادات. */
+    init: function () {
+      if (!window.supabase || !window.supabase.createClient) return false;
+      if (!C.url || !C.key) return false;
+      sb = window.supabase.createClient(C.url, C.key, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      return true;
+    },
+
+    /* فحص سريع: في جلسة؟ والجداول موجودة؟ ولو فيه جلسة، صاحبها مدرب ولا عميل؟
+       لو الجداول لسه مش موجودة بيرجع { ok:false } عشان الصفحة ترجع للبيانات الوهمية. */
+    probe: function () {
+      /* الأول: الجداول موجودة أصلاً؟ لو الجداول لسه مش متعملة، PostgREST بيرجع
+         404 فالصفحة بترجع للبيانات الوهمية بدل ما تقع. (جدول موجود بس مش مقروء
+         للزائر بيرجع فاضي 200 — يعني الفحص ده بيفرّق بين الحالتين.) */
+      return sb.from("clients").select("id").limit(1).then(function (r) {
+        if (r.error) throw r.error;
+        return sb.auth.getSession();
+      }).then(function (res) {
+        var s = res && res.data && res.data.session;
+        userId = s && s.user ? s.user.id : null;
+        if (!s) return { ok: true, session: null, coach: false };
+        return sb.rpc("is_coach").then(function (c) {
+          coach = c && c.data === true;
+          return { ok: true, session: s, coach: coach };
+        }, function () { coach = false; return { ok: true, session: s, coach: false }; });
+      }).catch(function (e) {
+        return { ok: false, error: fail(e).message };
+      });
+    },
+
+    refreshRole: function () {
+      return sb.rpc("is_coach").then(function (c) {
+        coach = c && c.data === true;
+        return coach;
+      }, function () { coach = false; return false; });
+    },
+
+    /* ---------- الحساب ---------- */
+    signIn: function (email, password) {
+      return sb.auth.signInWithPassword({ email: email, password: password }).then(function (r) {
+        check(r);
+        userId = r.data.user.id;
+        return { clientId: userId, email: r.data.user.email };
+      }).catch(function (e) { throw fail(e); });
+    },
+    signUp: function (email, password) {
+      return sb.auth.signUp({ email: email, password: password }).then(function (r) {
+        check(r);
+        var s = r.data && r.data.session;
+        if (!s) return { needsConfirm: true, email: email };
+        userId = s.user.id;
+        return { clientId: userId, needsConfirm: false };
+      }).catch(function (e) { throw fail(e); });
+    },
+    signOut: function () {
+      return sb.auth.signOut().then(function () { userId = null; coach = false; return { ok: true }; })
+        .catch(function (e) { throw fail(e); });
+    },
+    isCoach: function () { return Promise.resolve(coach); },
+    currentClientId: function () { return Promise.resolve(userId); },
+
+    /* ---------- العميل ---------- */
+    getClient: function (clientId) {
+      var id = clientId || userId;
+      if (!id) return Promise.resolve(null);
+      return sb.from("clients").select("*").eq("id", id).maybeSingle().then(function (r) {
+        check(r);
+        return mapClient(r.data);
+      }).catch(function (e) { throw fail(e); });
+    },
+
+    listCheckins: function (clientId) {
+      var id = clientId || userId;
+      return sb.from("checkins").select("*").eq("client_id", id).order("date", { ascending: true })
+        .then(function (r) { check(r); return (r.data || []).map(mapCheckin); })
+        .catch(function (e) { throw fail(e); });
+    },
+
+    addCheckin: function (clientId, data) {
+      var id = clientId || userId;
+      if (!id) return Promise.reject(new Error("no session"));
+      var row = {
+        client_id: id,
+        date: (data && data.date) || todayISO(),
+        weight_kg: Number(data && data.weightKg),
+        water_cups: Number((data && data.waterCups) || 0),
+        sleep_hours: Number((data && data.sleepHours) || 0),
+        note: (data && data.note) || ""
+      };
+      /* سجل واحد لكل عميل في اليوم — upsert على (client_id, date) */
+      return sb.from("checkins").upsert(row, { onConflict: "client_id,date" }).select()
+        .then(function (r) { check(r); return mapCheckin((r.data || [])[0] || row); })
+        .catch(function (e) { throw fail(e); });
+    },
+
+    listPhotos: function (clientId) {
+      var id = clientId || userId;
+      return sb.from("progress_photos").select("*").eq("client_id", id).order("taken_at", { ascending: true })
+        .then(function (r) {
+          check(r);
+          var rows = r.data || [];
+          if (!rows.length) return [];
+          var paths = rows.map(function (x) { return x.storage_path; });
+          return sb.storage.from(bucket).createSignedUrls(paths, SIGNED_SECONDS).then(function (s) {
+            var byPath = {};
+            ((s && s.data) || []).forEach(function (u) { if (u && u.path) byPath[u.path] = u.signedUrl; });
+            return rows.map(function (x) { return mapPhoto(x, byPath[x.storage_path] || ""); });
+          });
+        }).catch(function (e) { throw fail(e); });
+    },
+
+    addPhoto: function (clientId, file, label) {
+      var id = clientId || userId;
+      if (!id) return Promise.reject(new Error("no session"));
+      if (!file) return Promise.reject(new Error("no file"));
+      if (file.size > maxBytes) return Promise.reject(new Error("too big"));
+      var ext = (file.name && file.name.split(".").pop()) || "jpg";
+      var path = id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+      var row = null;
+      return sb.storage.from(bucket).upload(path, file, { contentType: file.type || "image/jpeg", upsert: false })
+        .then(function (u) { check(u); return sb.from("progress_photos").insert({
+          client_id: id, taken_at: todayISO(), storage_path: path, label: label || "other",
+          content_type: file.type || "image/jpeg", byte_size: file.size
+        }).select(); })
+        .then(function (r) { check(r); row = (r.data || [])[0]; return sb.storage.from(bucket).createSignedUrl(path, SIGNED_SECONDS); })
+        .then(function (s) { return mapPhoto(row || { id: path, client_id: id, taken_at: todayISO(), storage_path: path, label: label || "other", content_type: file.type, byte_size: file.size }, (s && s.data && s.data.signedUrl) || ""); })
+        .catch(function (e) { throw fail(e); });
+    },
+
+    getPlan: function (clientId) {
+      var id = clientId || userId;
+      return sb.from("plans").select("*").eq("client_id", id).order("updated_at", { ascending: false }).limit(1)
+        .then(function (r) { check(r); var row = (r.data || [])[0]; return row ? mapPlan(row) : null; })
+        .catch(function (e) { throw fail(e); });
+    },
+
+    /* ---------- المدرب ---------- */
+    coachSummary: function () {
+      var t = todayISO();
+      return Promise.all([
+        sb.from("clients").select("id", { count: "exact", head: true }).neq("status", "archived"),
+        sb.from("checkins").select("id", { count: "exact", head: true }).eq("date", t)
+      ]).then(function (res) {
+        check(res[0]); check(res[1]);
+        return { totalClients: res[0].count || 0, checkinsToday: res[1].count || 0 };
+      }).catch(function (e) { throw fail(e); });
+    },
+
+    listClients: function () {
+      return sb.from("clients").select("id,name,age,height_cm,status,created_at")
+        .neq("status", "archived").order("created_at", { ascending: false })
+        .then(function (r) {
+          check(r);
+          var rows = r.data || [];
+          if (!rows.length) return [];
+          return sb.from("checkins").select("client_id,date,weight_kg").order("date", { ascending: true }).then(function (c) {
+            check(c);
+            var by = {};
+            (c.data || []).forEach(function (x) { (by[x.client_id] = by[x.client_id] || []).push(x); });
+            return rows.map(function (cl) {
+              var arr = by[cl.id] || [];
+              var w = arr.map(function (x) { return Number(x.weight_kg); });
+              return {
+                id: cl.id, name: cl.name, age: cl.age,
+                heightCm: cl.height_cm != null ? Number(cl.height_cm) : null,
+                currentWeightKg: w.length ? w[w.length - 1] : null,
+                startWeightKg: w.length ? w[0] : null,
+                lastCheckinDate: arr.length ? arr[arr.length - 1].date : null,
+                weights: w
+              };
+            });
+          });
+        }).catch(function (e) { throw fail(e); });
+    }
+  };
+})();
