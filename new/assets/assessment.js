@@ -126,7 +126,7 @@ window.ASSESSMENT = {
       { id: "q42", image: "img/form-treadmill.jpg", label: "تقدر تجري على سرعة متوسطة (بعد المد السريع) كام دقيقة لغاية اما تتعب؟ مثال : مشي لمدة نص ساعة على المد السريع و بعدين بتتعب ؟ ولا بالكتير 10 دقايق وتتعب ... فتقول المدة الزمنية والمجهود اللي بيعمله", type: "text", required: true },
       { id: "q43", label: "كنت بتمرن قبل كدة ؟", type: "checkbox", single: true, required: true, options: ["لا", "أه"] },
       { id: "q44", label: "بتقالك سنين بتمرن ؟", type: "checkbox", single: true, required: true, options: [
-        "رياضي مستمر و منتظم", "عربي ممارس رياضة", "مارست الرياضة فترة قصيرة ومكنتش مستمر", "شئ اخر"
+        "رياضي مستمر و منتظم", "عمري ما لعبت رياضة", "مارست الرياضة فترة قصيرة ومكنتش مستمر", "شئ اخر"
       ] },
       { id: "q45", label: "بتحب اية من الانظمة دي في تدريبك دي حاجة ليها علاقة بالراحتك النفسية او حبك لاسلوب معين من التمرين", type: "checkbox", single: true, required: true, options: [
         "Push-Pull-Legs", "Muscles", "Bro Split", "Arnold Splite", "Upper-Lower", "Full Body"

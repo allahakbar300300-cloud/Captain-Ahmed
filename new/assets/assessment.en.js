@@ -125,7 +125,7 @@ window.ASSESSMENT_EN = {
       { id: "q42", image: "img/form-treadmill.jpg", label: "How many minutes can you run at a medium speed (after the warm-up) until you get tired? Example: walking for half an hour at a fast pace and then you get tired? Or at most 10 minutes and you get tired... so state the duration and the effort it takes", type: "text", required: true },
       { id: "q43", label: "Have you trained before?", type: "checkbox", single: true, required: true, options: ["No", "Yes"] },
       { id: "q44", label: "For how many years have you been training?", type: "checkbox", single: true, required: true, options: [
-        "Continuous and regular athlete", "Practiced sport on and off", "Practiced sport for a short period and was not continuous", "Something else"
+        "Continuous and regular athlete", "I have never played sports", "Practiced sport for a short period and was not continuous", "Something else"
       ] },
       { id: "q45", label: "Which of these systems do you like in your training? This is related to your comfort or your love for a certain training style", type: "checkbox", single: true, required: true, options: [
         "Push-Pull-Legs", "Muscles", "Bro Split", "Arnold Splite", "Upper-Lower", "Full Body"
