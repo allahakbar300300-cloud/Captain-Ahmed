@@ -27,13 +27,6 @@
     "author": "Nenad Stojkovic",
     "page": "https://commons.wikimedia.org/wiki/File:Young_attractive_man_athlete_doing_exercise_with_the_barbell_in_the_gym.jpg"
   },
-  "veg-plate.jpg": {
-    "source": "Wikimedia Commons",
-    "title": "Veg meal plate",
-    "license": "CC BY-SA 4.0",
-    "author": "Yakshitha",
-    "page": "https://commons.wikimedia.org/"
-  },
   "duo-food-training.jpg": {
     "source": "Composite (magick +append)",
     "title": "Healthy Vegetable Bowl + training session",
@@ -68,5 +61,12 @@
     "license": "Own photo — Ahmed Yasser",
     "author": "Ahmed Yasser",
     "page": "article-3.html"
+  },
+  "essential-plate.jpg": {
+    "source": "Own photo",
+    "title": "Grilled chicken, rice and salad plate",
+    "license": "Own photo — Ahmed Yasser",
+    "author": "Ahmed Yasser",
+    "page": "programs.html#p1"
   }
 }

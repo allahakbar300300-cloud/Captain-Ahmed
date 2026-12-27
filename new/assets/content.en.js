@@ -159,7 +159,7 @@ window.CONTENT_EN = {
     },
     items: [
       {
-        id: "p1", photo: "img/veg-plate.jpg", photoAlt: "A full meal", page: "programs.html#p1", name: "Essential Nutrition Package", tag: "Starting point",
+        id: "p1", photo: "img/essential-plate.jpg", photoAlt: "Grilled chicken, rice and salad plate", page: "programs.html#p1", name: "Essential Nutrition Package", tag: "Starting point",
         price: "1,500", per: "month", currency: "EGP", hot: false,
         features: ["Individual nutrition assessment", "Personal food plan", "Food swap list", "Habit guidance", "Regular follow-up"],
         note: "Best if you want to start with nutrition only.",
@@ -520,7 +520,7 @@ window.CONTENT_EN = {
       { file: "img/coaching.jpg", what: "One-to-one coaching", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/barbell-training.jpg", what: "Barbell training", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/progressive-overload.jpg", what: "Barbell training in the gym (Ahmed's own photo)", license: "Own photo — Ahmed Yasser", link: "article-4.html" },
-      { file: "img/veg-plate.jpg", what: "A full meal", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/essential-plate.jpg", what: "Grilled chicken, rice and salad plate (Ahmed's own photo)", license: "Own photo — Ahmed Yasser", link: "programs.html#p1" },
       { file: "img/duo-food-training.jpg", what: "Composite: food bowl + training", license: "CC BY-SA 2.0 + CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
     ],
     portrait: "Photos of Ahmed Yasser on the site are his own.",

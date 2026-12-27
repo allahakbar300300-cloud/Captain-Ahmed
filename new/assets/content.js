@@ -161,7 +161,7 @@ window.CONTENT = {
     },
     items: [
       {
-        id: "p1", photo: "img/veg-plate.jpg", photoAlt: "وجبة متكاملة", page: "programs.html#p1", name: "باقة التغذية الأساسية", tag: "البداية",
+        id: "p1", photo: "img/essential-plate.jpg", photoAlt: "طبق فراخ مشوية وأرز وسلطة", page: "programs.html#p1", name: "باقة التغذية الأساسية", tag: "البداية",
         price: "1,500", per: "شهر", currency: "جنيه", hot: false,
         features: ["تقييم تغذية فردي", "خطة أكل شخصية", "قائمة بدائل للأكل", "إرشاد للعادات الغذائية", "متابعة دورية"],
         note: "مناسبة لو عايز تبدأ بتغذية بس.",
@@ -522,7 +522,7 @@ window.CONTENT = {
       { file: "img/coaching.jpg", what: "متابعة فردية", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/barbell-training.jpg", what: "تدريب بالبار", license: "CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
       { file: "img/progressive-overload.jpg", what: "تدريب بالبار في الجيم (صورة أحمد)", license: "صورة خاصة — ملك أحمد ياسر", link: "article-4.html" },
-      { file: "img/veg-plate.jpg", what: "وجبة متكاملة", license: "CC BY-SA 4.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
+      { file: "img/essential-plate.jpg", what: "طبق فراخ مشوية وأرز وسلطة (صورة أحمد)", license: "صورة خاصة — ملك أحمد ياسر", link: "programs.html#p1" },
       { file: "img/duo-food-training.jpg", what: "صورة مركبة: طبق أكل + تدريب", license: "CC BY-SA 2.0 + CC BY 2.0 — Wikimedia Commons", link: "https://commons.wikimedia.org/" },
     ],
     portrait: "صور أحمد ياسر على الموقع صور شخصية خاصة به.",
