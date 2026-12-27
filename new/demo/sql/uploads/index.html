@@ -45,7 +45,7 @@
   </div>
 
   <h1>سكربت استقبال التقييمات والصور والدعوات</h1>
-  <p>السكربت ده بيعمل جدولين للتقييمات ومخزن صور خاص، وجدول دعوات (لينك واحد لكل عميل، استخدام مرة واحدة)، وموافقة المدرب قبل ما أي عميل يشوف بياناته. بيتشغّل مرة واحدة، وتقدر تشغّله تاني من غير أي ضرر.</p>
+  <p>السكربت ده بيعمل جداول التقييمات ومخزن الصور، وجدول دعوات: لينك واحد لكل عميل مقفول على رقم موبايله، استخدام مرة واحدة، وبينتهي لو ماتستخدمش. وموافقة المدرب قبل ما أي عميل يشوف بياناته. بيتشغّل مرة واحدة، وتقدر تشغّله تاني من غير ضرر.</p>
 
   <div class="copybar">
     <button class="btn" id="copy" type="button">انسخ السكربت كله</button>
@@ -196,7 +196,8 @@ select &#x27;submission_exists()&#x27;,
 
 create table if not exists public.invites (
   token      uuid primary key default gen_random_uuid(),
-  label      text,
+  label      text,          -- اسم العميل زي ما المدرب كتبه
+  phone      text,          -- رقمه: اللينك مقفول على الرقم ده
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default (now() + interval &#x27;14 days&#x27;),
   used_at    timestamptz,
@@ -210,6 +211,7 @@ drop policy if exists invites_coach on public.invites;
 create policy invites_coach on public.invites for all to authenticated
   using (public.is_coach()) with check (public.is_coach());
 
+alter table public.invites add column if not exists phone text;
 alter table public.clients add column if not exists approved boolean not null default false;
 alter table public.clients add column if not exists invite_token uuid references public.invites(token) on delete set null;
 alter table public.clients add column if not exists approved_at timestamptz;
@@ -244,6 +246,13 @@ begin
     return jsonb_build_object(&#x27;ok&#x27;, false, &#x27;reason&#x27;, &#x27;used&#x27;);
   end if;
   if inv.expires_at &lt; now() then return jsonb_build_object(&#x27;ok&#x27;, false, &#x27;reason&#x27;, &#x27;expired&#x27;); end if;
+  -- اللينك مقفول على رقم العميل: لازم نفس الرقم اللي المدرب كتبه
+  if coalesce(trim(inv.phone), &#x27;&#x27;) &lt;&gt; &#x27;&#x27; then
+    if right(regexp_replace(coalesce(p_phone, &#x27;&#x27;), &#x27;\D&#x27;, &#x27;&#x27;, &#x27;g&#x27;), 9)
+       &lt;&gt; right(regexp_replace(inv.phone, &#x27;\D&#x27;, &#x27;&#x27;, &#x27;g&#x27;), 9) then
+      return jsonb_build_object(&#x27;ok&#x27;, false, &#x27;reason&#x27;, &#x27;phone_mismatch&#x27;);
+    end if;
+  end if;
   update public.invites set used_at = coalesce(used_at, now()), used_by = uid where token = t;
   update public.clients
      set name = coalesce(nullif(trim(p_name), &#x27;&#x27;), name),

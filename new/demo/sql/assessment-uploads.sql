@@ -135,7 +135,8 @@ select 'submission_exists()',
 
 create table if not exists public.invites (
   token      uuid primary key default gen_random_uuid(),
-  label      text,
+  label      text,          -- اسم العميل زي ما المدرب كتبه
+  phone      text,          -- رقمه: اللينك مقفول على الرقم ده
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default (now() + interval '14 days'),
   used_at    timestamptz,
@@ -149,6 +150,7 @@ drop policy if exists invites_coach on public.invites;
 create policy invites_coach on public.invites for all to authenticated
   using (public.is_coach()) with check (public.is_coach());
 
+alter table public.invites add column if not exists phone text;
 alter table public.clients add column if not exists approved boolean not null default false;
 alter table public.clients add column if not exists invite_token uuid references public.invites(token) on delete set null;
 alter table public.clients add column if not exists approved_at timestamptz;
@@ -183,6 +185,13 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'used');
   end if;
   if inv.expires_at < now() then return jsonb_build_object('ok', false, 'reason', 'expired'); end if;
+  -- اللينك مقفول على رقم العميل: لازم نفس الرقم اللي المدرب كتبه
+  if coalesce(trim(inv.phone), '') <> '' then
+    if right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 9)
+       <> right(regexp_replace(inv.phone, '\D', '', 'g'), 9) then
+      return jsonb_build_object('ok', false, 'reason', 'phone_mismatch');
+    end if;
+  end if;
   update public.invites set used_at = coalesce(used_at, now()), used_by = uid where token = t;
   update public.clients
      set name = coalesce(nullif(trim(p_name), ''), name),
