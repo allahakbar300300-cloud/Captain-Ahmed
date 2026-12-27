@@ -17,7 +17,7 @@
 <script src="assets/content.js"></script>
 <script src="assets/content.en.js"></script>
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
-var l=localStorage.getItem('ay-lang')||'ar';var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
+var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
 <body data-article="a4">
 <a class="sr-only" href="#main" data-c="ui.skip"></a>

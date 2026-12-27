@@ -2,7 +2,11 @@
 (function () {
   "use strict";
   var LANG = "ar";
-  try { LANG = localStorage.getItem("ay-lang") === "en" ? "en" : "ar"; } catch (e) {}
+  try {
+    var savedLang = localStorage.getItem("ay-lang");
+    if (savedLang === "en" || savedLang === "ar") LANG = savedLang;
+    else LANG = ((navigator.language || "ar") + "").toLowerCase().indexOf("ar") === 0 ? "ar" : "en";
+  } catch (e) {}
   var EN = LANG === "en";
 
   var T = {
@@ -57,6 +61,8 @@
       "invite.done": "تم التسجيل. حسابك مستني موافقة أحمد ياسر.",
       "pending.h1": "لسه مستني موافقة المدرب",
       "pending.lead": "حسابك اتسجل تمام. أحمد ياسر هيراجعه ويوافق عليه، وبعدها هتلاقي بياناتك وخطتك هنا.",
+      "coach.signin": "لوحة المدرب بتفتح بحساب المدرب بس. سجّل دخول الأول.",
+      "coach.signinBtn": "دخول بحساب المدرب",
       "coach.invites": "دعوات العملاء",
       "coach.invitesHint": "اكتب اسم العميل ورقمه، وابعتله اللينك. اللينك بيشتغل مرة واحدة وبس على الرقم ده.",
       "coach.invName": "اسم العميل",
@@ -178,6 +184,8 @@
       "invite.done": "Registered. Your account is waiting for Ahmed's approval.",
       "pending.h1": "Waiting for the coach to approve",
       "pending.lead": "Your account is created. Ahmed will review it and approve it, and then your data and plan appear here.",
+      "coach.signin": "The coach screen opens with the coach account only. Sign in first.",
+      "coach.signinBtn": "Sign in as the coach",
       "coach.invites": "Client invites",
       "coach.invitesHint": "Type the client's name and phone, then send him the link. It works once, and only for that number.",
       "coach.invName": "Client name",
@@ -566,7 +574,12 @@
     var canLive = window.AYDataLive && window.AYConfig && window.AYConfig.mode === "live" && window.AYDataLive.init();
     if (!canLive) { setMode("demo"); return Promise.resolve("demo"); }
     return window.AYDataLive.probe().then(function (res) {
-      if (!res.ok) { useDemo(S.noticeFallback); return "demo"; }
+      if (!res.ok) {
+        /* الباك إند مش جاهز: منعرضش بيانات وهمية لوحدنا — نسيب شاشة الدخول ونقول السبب */
+        setMode("live");
+        showNotice(S.noticeFallback);
+        return "live";
+      }
       window.AYData = window.AYDataLive;
       state.session = res.session || null;
       state.coach = !!res.coach;
@@ -575,7 +588,7 @@
       return checkInvite().then(function () {
         return state.session ? gateApproval() : true;
       }).then(function () { return "live"; });
-    }).catch(function () { useDemo(S.noticeFallback); return "demo"; });
+    }).catch(function () { setMode("live"); showNotice(S.noticeFallback); return "live"; });
   }
 
   function chart(host, arr) {
@@ -665,6 +678,17 @@
   }
 
   function renderCoach() {
+    /* لوحة المدرب لل مدرب بس: أي حد تاني يشوف سطر واحد يقول له سجّل دخول */
+    if (state.mode === "live" && !state.coach) {
+      var host0 = q('[data-screen="coach"]');
+      if (host0) {
+        host0.innerHTML = '<div class="card"><p class="muted" style="margin:0 0 12px">' + S["coach.signin"] + "</p>" +
+          '<button class="btn btn--block" type="button" id="coachSigninBtn">' + S["coach.signinBtn"] + "</button></div>";
+        var b0 = document.getElementById("coachSigninBtn");
+        if (b0) b0.addEventListener("click", function () { location.hash = "signin"; route(); });
+      }
+      return Promise.resolve();
+    }
     return Promise.all([window.AYData.coachSummary(), window.AYData.listClients()]).then(function (res) {
       state.summary = res[0];
       state.clients = res[1];
