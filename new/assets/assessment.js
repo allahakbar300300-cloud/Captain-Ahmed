@@ -34,6 +34,7 @@ window.ASSESSMENT = {
     uploadFailedShort: "فيه صورة فشلت",
     uploadFailed: "الرفع فشل",
     uploadNet: "الشبكة قطعت الرفع — جرب تاني.",
+    uploadDenied: "الموقع رفض استقبال الصورة — جرب تاني أو كلّم أحمد.",
     uploadTooBig: "الصورة أكبر من 12 ميجا — اختار صورة أصغر.",
     uploadNoBackend: "الرفع مش متاح دلوقتي",
     goToPhotos: "روح للصور",

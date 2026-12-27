@@ -33,6 +33,7 @@ window.ASSESSMENT_EN = {
     uploadFailedShort: "one photo failed",
     uploadFailed: "The upload failed",
     uploadNet: "The network dropped the upload — try again.",
+    uploadDenied: "The site refused the photo — try again, or contact Ahmed.",
     uploadTooBig: "The photo is larger than 12 MB — choose a smaller one.",
     uploadNoBackend: "Upload is not available right now",
     goToPhotos: "Go to the photos",

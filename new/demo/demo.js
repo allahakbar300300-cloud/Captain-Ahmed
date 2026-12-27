@@ -642,7 +642,9 @@
       window.AYDataLive.resend(em2).then(function () {
         showMsg(S.authResent.replace("{email}", em2), "ok");
       }).catch(function (e) {
-        showMsg((e && e.message) || S.authErr, "err");
+        var mm = (e && e.message) || "";
+        if (/rate limit|too many|only request this/i.test(mm)) showMsg(S.authRate, "err");
+        else showMsg(S.authErr, "err");
       }).then(function () { bRes.disabled = false; });
     });
     if (bOut) bOut.addEventListener("click", function () {

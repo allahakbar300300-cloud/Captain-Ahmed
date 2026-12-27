@@ -697,7 +697,11 @@
         .catch(function (e) {
           p.state = "error";
           var m = (e && e.message) || "";
-          p.err = /failed to fetch|networkerror|load failed/i.test(m) ? T("uploadNet") : (m || T("uploadFailed"));
+          /* أي نص خطأ من السيرفر بيتحوّل لرسالة عربية مفهومة — مفيش إنجليزي للعميل */
+          if (/failed to fetch|networkerror|load failed|timeout|aborted/i.test(m)) p.err = T("uploadNet");
+          else if (/exceeded the maximum|too large|payload/i.test(m)) p.err = T("uploadTooBig");
+          else if (/row-level security|policy|unauthorized|jwt/i.test(m)) p.err = T("uploadDenied");
+          else p.err = T("uploadFailed");
         })
         .then(function () { drawThumbs(q, qEl(q.id)); });
     }
@@ -734,7 +738,7 @@
         if (r && r.error) throw r.error;
         saveStatus(T("savedOnline"), false);
       }).catch(function (e) {
-        saveStatus(T("saveFailed") + " " + ((e && e.message) || ""), true);
+        saveStatus(T("saveFailed"), true);
       });
     }
 
@@ -839,6 +843,7 @@
       var busy = mine.filter(function (x) { return x.state === "uploading"; }).length;
       var bad = mine.filter(function (x) { return x.state === "error"; });
       if (cnt) {
+        cnt.className = "pcount" + (bad.length ? " is-bad" : "");
         cnt.textContent = mine.length + " " + T("of") + " " + total +
           (busy ? " · " + T("uploading") : "") +
           (bad.length ? " · " + T("uploadFailedShort") : "");
@@ -852,7 +857,7 @@
       if (bad.length) {
         stt.hidden = false;
         stt.className = "photo__status is-bad";
-        stt.textContent = T("uploadFixOne") + " " + (bad[0].err || "");
+        stt.textContent = T("uploadFixOne") + " " + (bad[0].err || T("uploadFailed"));
       } else if (busy) {
         stt.hidden = false;
         stt.className = "photo__status";
