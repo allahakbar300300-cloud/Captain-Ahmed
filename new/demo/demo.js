@@ -51,6 +51,29 @@
       "photos.first": "أول صورة",
       "photos.last": "آخر صورة",
       "photos.leadLive": "صورك عبر الأسابيع، بالأيام. تحت كل صورة تاريخها.",
+      "days.title": "الأيام اللي سجلتها",
+      "days.back": "رجوع",
+      "days.photos": "صور اليوم",
+      "days.addPhoto": "أضف صورة لليوم",
+      "days.empty": "لسه مفيش أيام مسجلة.",
+      "day.saved": "اتحفظ اليوم ده ✓",
+      "photos.delete": "امسح الصورة",
+      "photos.confirm": "متأكد؟ المسح مش بيرجع.",
+      "client.editTitle": "بيانات العميل",
+      "client.name": "الاسم",
+      "client.age": "السن",
+      "client.height": "الطول (سم)",
+      "client.phone": "الموبايل",
+      "client.save": "احفظ البيانات",
+      "client.saved": "اتحفظت ✓",
+      "client.dangerTitle": "حذف العميل",
+      "client.dangerLead": "ده بيمسح العميل وكل اللي ليه على الموقع: السجلات، الصور، والتقييم. مش بيرجع تاني.",
+      "client.deleteStart": "امسح العميل",
+      "client.typeName": "اكتب اسم العميل بالظبط عشان تتأكد",
+      "client.deleteGo": "امسح نهائيًا",
+      "client.deleted": "اتمسح:",
+      "client.deleteNo": "الاسم مش مطابق — لسه ممسحش حاجة.",
+      "client.deleteDone": "اتمسح العميل. لسه حساب الدخول بتاعه موجود في Supabase.",
       "photos.h1": "صور التقدم",
       "photos.lead": "صور توضيحية للنموذج، مش صور عميل حقيقي.",
       "plan.h1": "خطتك",
@@ -200,6 +223,29 @@
       "photos.first": "First photo",
       "photos.last": "Latest photo",
       "photos.leadLive": "Your photos over the weeks, by date. Each one is captioned with its day.",
+      "days.title": "Days you logged",
+      "days.back": "Back",
+      "days.photos": "Photos from this day",
+      "days.addPhoto": "Add a photo to this day",
+      "days.empty": "No days logged yet.",
+      "day.saved": "This day is saved ✓",
+      "photos.delete": "Delete photo",
+      "photos.confirm": "Sure? Deleting cannot be undone.",
+      "client.editTitle": "Client details",
+      "client.name": "Name",
+      "client.age": "Age",
+      "client.height": "Height (cm)",
+      "client.phone": "Phone",
+      "client.save": "Save details",
+      "client.saved": "Saved ✓",
+      "client.dangerTitle": "Delete client",
+      "client.dangerLead": "This removes the client and everything of theirs on the site: entries, photos and the assessment. It cannot be undone.",
+      "client.deleteStart": "Delete client",
+      "client.typeName": "Type the client\u2019s name exactly to confirm",
+      "client.deleteGo": "Delete permanently",
+      "client.deleted": "Deleted:",
+      "client.deleteNo": "The name does not match — nothing was deleted.",
+      "client.deleteDone": "Client deleted. Their sign-in account still exists in Supabase.",
       "photos.h1": "Progress photos",
       "photos.lead": "Illustrative photos for the prototype, not a real client.",
       "plan.h1": "Your plan",
@@ -715,10 +761,10 @@
       '<text x="' + pad + '" y="' + (pad + 8) + '" font-size="9" fill="currentColor" opacity=".6">' + fmt(min) + "</text></svg>";
   }
 
-  function photoGrid(host, list) {
+  function photoGrid(host, list, onDelete) {
     if (!host) return;
     host.innerHTML = "";
-    list.forEach(function (p) {
+    (list || []).forEach(function (p) {
       var fig = document.createElement("figure");
       fig.className = "dphoto";
       var img = document.createElement("img");
@@ -727,8 +773,35 @@
       var dt = p.takenAt ? String(p.takenAt).slice(0, 10) : "";
       cap.textContent = (dt ? dt + " · " : "") + labelOf(p.label);
       fig.appendChild(img); fig.appendChild(cap);
+      if (onDelete) {
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "dphoto__del";
+        del.setAttribute("aria-label", S["photos.delete"]);
+        del.title = S["photos.delete"];
+        del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
+        del.addEventListener("click", function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          if (!window.confirm(S["photos.confirm"])) return;
+          del.disabled = true;
+          onDelete(p);
+        });
+        fig.appendChild(del);
+      }
       host.appendChild(fig);
     });
+  }
+
+  /* مسح صورة ثم تحديث الشاشة اللي إحنا فيها */
+  function deletePhotoHandler(p) {
+    return window.AYData.deletePhoto(p).then(function () {
+      return loadClient();
+    }).then(function () {
+      var h = (location.hash || "").replace("#", "");
+      if (h.indexOf("day/") === 0) renderDay(h.slice(4));
+      else if (h === "photos") renderPhotos();
+      else if (h === "client") renderClient();
+    }).catch(function () {});
   }
 
   /* ---------- loading + rendering ---------- */
@@ -826,11 +899,32 @@
     setText(q('[data-hook="sleepTrendTitle"]'), S["trend.sleep"]);
     chart(q('[data-hook="waterChart"]'), recent.map(function (x) { return Number(x.waterCups) || 0; }));
     chart(q('[data-hook="sleepChart"]'), recent.map(function (x) { return Number(x.sleepHours) || 0; }));
+
+    /* قايمة الأيام: كل يوم مسجل بتاريخه، والدوس عليه بيفتح تفاصيله */
+    var dl = q('[data-hook="dayList"]');
+    var dcard = q('[data-hook="dayListCard"]');
+    if (dl) {
+      dl.innerHTML = "";
+      var days = state.checkins.slice().reverse();
+      if (dcard) dcard.hidden = !days.length;
+      if (!days.length) dl.innerHTML = '<p class="muted small">' + S["days.empty"] + "</p>";
+      days.forEach(function (x) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "dday";
+        b.setAttribute("data-day", x.date);
+        b.innerHTML = '<span class="dday__d">' + x.date + "</span>" +
+          '<span class="dday__m">' + fmt(x.weightKg) + " " + S.kg + " · " + (x.waterCups || 0) + " " + S["home.waterUnit"] +
+          " · " + fmt(x.sleepHours) + " " + S["home.sleepUnit"] + "</span>";
+        b.addEventListener("click", function () { location.hash = "day/" + x.date; route(); });
+        dl.appendChild(b);
+      });
+    }
     renderAssessCard();
   }
 
   function renderPhotos() {
-    photoGrid(q('[data-hook="photos"]'), state.photos);
+    photoGrid(q('[data-hook="photos"]'), state.photos, state.mode === "live" && !state.coach ? deletePhotoHandler : null);
     /* في الوضع الحقيقي الكلام عن صورك إنت، مش عن النموذج */
     var lead = q('[data-screen="photos"] .muted.small');
     if (lead && state.mode === "live") lead.textContent = S["photos.leadLive"];
@@ -1064,8 +1158,35 @@
       setText(q('[data-hook="cDelta"]'), (last != null && first != null) ? (last - first > 0 ? "+" : "") + fmt(last - first) + " " + S.kg : "—");
       setText(q('[data-hook="cLast"]'), relDate(cks.length ? cks[cks.length - 1].date : null));
       chart(q('[data-hook="cChart"]'), w);
-      photoGrid(q('[data-hook="cPhotos"]'), ph.slice(0, 2));
+      photoGrid(q('[data-hook="cPhotos"]'), ph, state.mode === "live" ? deletePhotoHandler : null);
+
+      /* بيانات العميل قابلة للتعديل من هنا */
+      setText(q('[data-hook="ceWho"]'), c.name || "");
+      var n1 = q('[data-hook="ceName"]'); if (n1) n1.value = c.name || "";
+      var a1 = q('[data-hook="ceAge"]'); if (a1) a1.value = c.age != null ? c.age : "";
+      var h1 = q('[data-hook="ceHeight"]'); if (h1) h1.value = c.heightCm != null ? c.heightCm : "";
+      var p1 = q('[data-hook="cePhone"]'); if (p1) p1.value = c.phone || "";
+      var m1 = q('[data-hook="ceMsg"]'); if (m1) m1.hidden = true;
+      var conf = q('[data-hook="ceDeleteConfirm"]'); if (conf) conf.hidden = true;
+      var cn = q('[data-hook="ceConfirmName"]'); if (cn) cn.value = "";
+      var go = q('[data-hook="ceDeleteGo"]'); if (go) go.disabled = true;
     });
+  }
+
+  /* شاشة يوم واحد: الوزن والماء والنوم والملاحظة وصور اليوم */
+  var dayDate = "";
+  function renderDay(date) {
+    dayDate = date || todayLocal();
+    var row = state.checkins.filter(function (x) { return x.date === dayDate; })[0];
+    setText(q('[data-hook="dayTitle"]'), dayDate);
+    var w = q('[data-hook="dayWeight"]'); if (w) w.value = row ? row.weightKg : "";
+    state.dayWater = row ? (row.waterCups || 0) : 0;
+    setText(q('[data-hook="dayWater"]'), state.dayWater);
+    var sl = q('[data-hook="daySleep"]'); if (sl) sl.value = row ? row.sleepHours : "";
+    var nt = q('[data-hook="dayNote"]'); if (nt) nt.value = row ? (row.note || "") : "";
+    var saved = q('[data-hook="daySaved"]'); if (saved) saved.hidden = true;
+    var mine = (state.photos || []).filter(function (x) { return String(x.takenAt || "").slice(0, 10) === dayDate; });
+    photoGrid(q('[data-hook="dayPhotos"]'), mine, state.mode === "live" ? deletePhotoHandler : null);
   }
 
   function renderHow() {
@@ -1078,7 +1199,126 @@
   }
 
   /* ---------- routing ---------- */
-  var SCREENS = ["signin", "home", "log", "photos", "plan", "coach", "client", "sub", "how"];
+  var SCREENS = ["signin", "home", "log", "photos", "plan", "coach", "client", "sub", "how", "day"];
+  /* أزرار اليوم + إدارة صور العميل + تعديل/حذف العميل من لوحة المدرب */
+  function bindDayAndAdmin() {
+    qa("[data-daywater]").forEach(function (b) {
+      if (b.getAttribute("data-bound") === "1") return;
+      b.setAttribute("data-bound", "1");
+      b.addEventListener("click", function () {
+        var d = parseInt(b.getAttribute("data-daywater"), 10) || 0;
+        state.dayWater = Math.max(0, (state.dayWater || 0) + d);
+        setText(q('[data-hook="dayWater"]'), state.dayWater);
+      });
+    });
+
+    var daySave = q('[data-hook="daySave"]');
+    if (daySave && daySave.getAttribute("data-bound") !== "1") {
+      daySave.setAttribute("data-bound", "1");
+      daySave.addEventListener("click", function () {
+        var w = parseFloat((q('[data-hook="dayWeight"]') || {}).value);
+        var sl = parseFloat((q('[data-hook="daySleep"]') || {}).value);
+        var nt = (q('[data-hook="dayNote"]') || {}).value || "";
+        daySave.disabled = true;
+        window.AYData.addCheckin(null, {
+          date: dayDate, weightKg: isNaN(w) ? 0 : w, waterCups: state.dayWater || 0,
+          sleepHours: isNaN(sl) ? 0 : sl, note: nt.trim()
+        }).then(function () { return loadClient(); }).then(function () {
+          renderDay(dayDate);
+          var msg = q('[data-hook="daySaved"]');
+          if (msg) { msg.hidden = false; msg.textContent = S["day.saved"]; }
+          daySave.disabled = false;
+        }).catch(function () { daySave.disabled = false; });
+      });
+    }
+
+    var dayPhoto = q('[data-hook="dayPhotoIn"]');
+    if (dayPhoto && dayPhoto.getAttribute("data-bound") !== "1") {
+      dayPhoto.setAttribute("data-bound", "1");
+      dayPhoto.addEventListener("change", function () {
+        var f = dayPhoto.files && dayPhoto.files[0];
+        if (!f) return;
+        window.AYData.addPhoto(null, f, "today").then(function () { return loadClient(); })
+          .then(function () { renderDay(dayDate); dayPhoto.value = ""; }).catch(function () {});
+      });
+    }
+
+    var photoAdd = q('[data-hook="photoAdd"]');
+    if (photoAdd && photoAdd.getAttribute("data-bound") !== "1") {
+      photoAdd.setAttribute("data-bound", "1");
+      photoAdd.addEventListener("change", function () {
+        var f = photoAdd.files && photoAdd.files[0];
+        if (!f) return;
+        window.AYData.addPhoto(null, f, "today").then(function () { return loadClient(); })
+          .then(function () { renderPhotos(); photoAdd.value = ""; }).catch(function () {});
+      });
+    }
+
+    /* تعديل بيانات العميل */
+    var ceSave = q('[data-hook="ceSave"]');
+    if (ceSave && ceSave.getAttribute("data-bound") !== "1") {
+      ceSave.setAttribute("data-bound", "1");
+      ceSave.addEventListener("click", function () {
+        var id = selectedClientId;
+        if (!id) return;
+        ceSave.disabled = true;
+        window.AYDataLive.updateClient(id, {
+          name: ((q('[data-hook="ceName"]') || {}).value || "").trim(),
+          age: ((q('[data-hook="ceAge"]') || {}).value || ""),
+          heightCm: ((q('[data-hook="ceHeight"]') || {}).value || ""),
+          phone: ((q('[data-hook="cePhone"]') || {}).value || "").trim()
+        }).then(function () {
+          ceSave.disabled = false;
+          var m = q('[data-hook="ceMsg"]');
+          if (m) { m.hidden = false; m.textContent = S["client.saved"]; }
+          renderClient(); renderCoach();
+        }, function () { ceSave.disabled = false; });
+      });
+    }
+
+    /* حذف العميل: خطوتين، والتانية لازم تكتب اسمه */
+    var start = q('[data-hook="ceDeleteStart"]');
+    if (start && start.getAttribute("data-bound") !== "1") {
+      start.setAttribute("data-bound", "1");
+      start.addEventListener("click", function () {
+        var conf = q('[data-hook="ceDeleteConfirm"]');
+        if (conf) conf.hidden = false;
+        var cn = q('[data-hook="ceConfirmName"]');
+        if (cn) { cn.value = ""; try { cn.focus(); } catch (e) {} }
+      });
+    }
+    var cnIn = q('[data-hook="ceConfirmName"]');
+    if (cnIn && cnIn.getAttribute("data-bound") !== "1") {
+      cnIn.setAttribute("data-bound", "1");
+      cnIn.addEventListener("input", function () {
+        var want = ((q('[data-hook="ceWho"]') || {}).textContent || "").trim();
+        var go = q('[data-hook="ceDeleteGo"]');
+        if (go) go.disabled = !(want && cnIn.value.trim() === want);
+      });
+    }
+    var goBtn = q('[data-hook="ceDeleteGo"]');
+    if (goBtn && goBtn.getAttribute("data-bound") !== "1") {
+      goBtn.setAttribute("data-bound", "1");
+      goBtn.addEventListener("click", function () {
+        var id = selectedClientId;
+        if (!id) return;
+        goBtn.disabled = true;
+        window.AYDataLive.deleteClient(id).then(function (res) {
+          var m = q('[data-hook="ceMsg"]');
+          if (m) {
+            m.hidden = false;
+            m.textContent = S["client.deleted"] + " " + (res.photos || 0) + " " + S["photos.h1"] + " · " +
+              (res.checkins || 0) + " " + S["log.h1"] + " · " + S["client.deleteDone"];
+          }
+          selectedClientId = null;
+          location.hash = "coach";
+          route();
+          renderCoach();
+        }, function () { goBtn.disabled = false; });
+      });
+    }
+  }
+
   function bindEditToday() {
     var g = q('[data-hook="editToday"]');
     if (!g || g.getAttribute("data-bound") === "1") return;
@@ -1089,7 +1329,9 @@
   function route() {
     var h = (location.hash || "#signin").replace("#", "");
     var subId = null;
+    var dayArg = "";
     if (h.indexOf("sub/") === 0) { subId = h.slice(4); h = "sub"; }
+    if (h.indexOf("day/") === 0) { dayArg = h.slice(4); h = "day"; }
     if (SCREENS.indexOf(h) < 0) h = "signin";
     if (state.mode === "live" && !state.session) h = "signin";
     if (state.mode === "live" && state.session && !state.approved) h = "pending";
@@ -1105,6 +1347,7 @@
       if (state.mode === "live" && !state.coach) { location.hash = "home"; return; }
       renderSub(subId);
     }
+    if (h === "day") renderDay(dayArg);
   }
 
   /* ---------- interactions ---------- */
@@ -1112,6 +1355,7 @@
     initChrome();
     initPasswordToggles();
     bindEditToday();
+    bindDayAndAdmin();
     renderHow();
     boot().then(function (mode) {
       applyMode();

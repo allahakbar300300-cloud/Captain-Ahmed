@@ -109,6 +109,23 @@ window.AYDataDemo = (function () {
     /* العميل */
     /* في البيانات الوهمية مفيش تقييمات مربوطة بحساب */
     mySubmission: function () { return Promise.resolve(null); },
+    updateClient: function (id, patch) {
+      var c = db.clients.filter(function (x) { return x.id === id; })[0];
+      if (c) { if (patch.name != null) c.name = patch.name; if (patch.age != null) c.age = Number(patch.age);
+               if (patch.heightCm != null) c.heightCm = Number(patch.heightCm); if (patch.phone != null) c.phone = patch.phone; }
+      return ok(c || null);
+    },
+    deletePhoto: function (p) {
+      db.photos = db.photos.filter(function (x) { return x.id !== (p && p.id); });
+      return ok(true);
+    },
+    deleteClient: function (id) {
+      db.clients = db.clients.filter(function (x) { return x.id !== id; });
+      db.checkins = db.checkins.filter(function (x) { return x.clientId !== id; });
+      db.photos = db.photos.filter(function (x) { return x.clientId !== id; });
+      db.plans = db.plans.filter(function (x) { return x.clientId !== id; });
+      return ok({ photos: 1, checkins: 1, submissions: 0, client: 1 });
+    },
     getClient: function (clientId) {
       var c = db.clients.filter(function (x) { return x.id === (clientId || session.clientId); })[0] || null;
       return ok(c);

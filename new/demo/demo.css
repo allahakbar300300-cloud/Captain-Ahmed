@@ -173,3 +173,27 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 .dcompare b{display:block;margin-bottom:10px}
 .dcompare[hidden]{display:none}
 .dcompare .dgrid{grid-template-columns:1fr 1fr}
+
+/* ---------- قايمة الأيام ---------- */
+.ddays{display:grid;gap:8px;margin-top:10px}
+.dday{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;
+  border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
+.dday:hover,.dday:focus-visible{border-color:var(--green);outline:none}
+.dday__d{font-weight:800;font-size:.9rem}
+.dday__m{font-size:.8rem;color:var(--muted)}
+
+/* ---------- مسح صورة ---------- */
+.dphoto{position:relative}
+.dphoto__del{position:absolute;top:6px;inset-inline-end:6px;width:32px;height:32px;border-radius:10px;border:0;
+  background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.dphoto__del svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dphoto__del:hover,.dphoto__del:focus-visible{background:#d9534f;outline:none}
+
+/* ---------- منطقة الخطر ---------- */
+.ddanger{border-color:rgba(217,83,79,.5)}
+.ddanger b{display:block;margin-bottom:6px}
+.ddanger__conf{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ddanger__conf[hidden]{display:none}
+.ddanger__go{background:#d9534f;border-color:#d9534f;color:#fff}
+.ddanger__go[disabled]{opacity:.5;cursor:not-allowed}
+.dwho{display:block;font-size:.82rem;color:var(--muted);margin-top:2px}

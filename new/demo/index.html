@@ -128,6 +128,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
       <div class="drow"><b data-hook="sleepTrendTitle"></b></div>
       <div class="dchart" data-hook="sleepChart"></div>
     </div>
+    <div class="card" data-hook="dayListCard" hidden>
+      <b data-t="days.title"></b>
+      <div class="ddays" data-hook="dayList"></div>
+    </div>
     <button class="btn btn--block" type="button" data-go="log" data-t="home.cta"></button>
   </section>
 
@@ -159,6 +163,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
       <div class="dgrid" data-hook="photosCompareGrid"></div>
     </div>
     <div class="dgrid" data-hook="photos"></div>
+    <div class="card">
+      <label class="dlabel" data-t="days.addPhoto"></label>
+      <input class="dfile" type="file" accept="image/*" data-hook="photoAdd">
+    </div>
   </section>
 
   <section class="screen" data-screen="plan">
@@ -228,6 +236,30 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
     </div>
     <div class="card dchartcard"><b data-t="home.chart"></b><div class="dchart" data-hook="cChart"></div></div>
     <div class="card"><b data-t="photos.h1"></b><div class="dgrid" data-hook="cPhotos"></div></div>
+    <div class="card">
+      <b data-t="client.editTitle"></b>
+      <span class="dwho" data-hook="ceWho"></span>
+      <label class="dlabel" data-t="client.name"></label>
+      <input class="dinput" type="text" data-hook="ceName">
+      <label class="dlabel" data-t="client.age"></label>
+      <input class="dinput" type="number" inputmode="numeric" data-hook="ceAge">
+      <label class="dlabel" data-t="client.height"></label>
+      <input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="ceHeight">
+      <label class="dlabel" data-t="client.phone"></label>
+      <input class="dinput" type="tel" inputmode="tel" data-hook="cePhone">
+      <button class="btn btn--block" type="button" data-hook="ceSave" data-t="client.save"></button>
+      <p class="note" data-hook="ceMsg" hidden></p>
+    </div>
+    <div class="card ddanger">
+      <b data-t="client.dangerTitle"></b>
+      <p class="muted small" data-t="client.dangerLead"></p>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="ceDeleteStart" data-t="client.deleteStart"></button>
+      <div class="ddanger__conf" data-hook="ceDeleteConfirm" hidden>
+        <label class="dlabel" data-t="client.typeName"></label>
+        <input class="dinput" type="text" data-hook="ceConfirmName" autocomplete="off">
+        <button class="btn ddanger__go" type="button" data-hook="ceDeleteGo" disabled data-t="client.deleteGo"></button>
+      </div>
+    </div>
   </section>
 
   <section class="screen" data-screen="sub">
@@ -243,6 +275,29 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
     <div class="card">
       <b data-t="sub.answers"></b>
       <div class="danswers" data-hook="subAnswers"></div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="day">
+    <button class="dback" type="button" data-go="home">‹ <span data-t="days.back"></span></button>
+    <h1 class="dtitle" data-hook="dayTitle"></h1>
+    <div class="card">
+      <label class="dlabel" data-t="log.weight"></label>
+      <input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="dayWeight">
+      <label class="dlabel" data-t="log.water"></label>
+      <div class="dstepper"><button type="button" class="dstep" data-daywater="-1">−</button><b data-hook="dayWater">0</b><button type="button" class="dstep" data-daywater="1">+</button><span class="muted small" data-t="log.cups"></span></div>
+      <label class="dlabel" data-t="log.sleep"></label>
+      <input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="daySleep">
+      <label class="dlabel" data-t="log.note"></label>
+      <textarea class="dinput" rows="2" data-hook="dayNote"></textarea>
+      <button class="btn btn--block" type="button" data-hook="daySave" data-t="log.editBtn"></button>
+      <p class="note" data-hook="daySaved" hidden></p>
+    </div>
+    <div class="card">
+      <b data-t="days.photos"></b>
+      <div class="dgrid" data-hook="dayPhotos"></div>
+      <label class="dlabel" data-t="days.addPhoto"></label>
+      <input class="dfile" type="file" accept="image/*" data-hook="dayPhotoIn">
     </div>
   </section>
 

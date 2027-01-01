@@ -198,6 +198,58 @@ window.AYDataLive = (function () {
         }).catch(function (e) { throw fail(e); });
     },
 
+    /* تعديل بيانات عميل (المدرب) */
+    updateClient: function (id, patch) {
+      var row = {};
+      if (patch.name != null) row.name = patch.name;
+      if (patch.phone != null) row.phone = patch.phone;
+      if (patch.age != null) row.age = patch.age === "" ? null : Number(patch.age);
+      if (patch.heightCm != null) row.height_cm = patch.heightCm === "" ? null : Number(patch.heightCm);
+      if (patch.goal != null) row.goal = patch.goal;
+      return sb.from("clients").update(row).eq("id", id).select().then(function (r) {
+        check(r);
+        return mapClient((r.data || [])[0]);
+      }).catch(function (e) { throw fail(e); });
+    },
+
+    /* مسح صورة: من المخزن الأول وبعدين الصف */
+    deletePhoto: function (photo) {
+      if (!photo) return Promise.reject(new Error("no photo"));
+      var path = photo.path || photo.storagePath || "";
+      var first = path ? sb.storage.from(bucket).remove([path]).catch(function () { return null; }) : Promise.resolve(null);
+      return first.then(function () {
+        return sb.from("progress_photos").delete().eq("id", photo.id);
+      }).then(function (r) { check(r); return true; })
+        .catch(function (e) { throw fail(e); });
+    },
+
+    /* حذف عميل بكل اللي يخصه. بيرجع عدد اللي اتمسح من كل نوع. */
+    deleteClient: function (id) {
+      var out = { photos: 0, checkins: 0, submissions: 0, client: 0 };
+      return sb.from("progress_photos").select("storage_path").eq("client_id", id).then(function (r) {
+        var paths = ((r && r.data) || []).map(function (x) { return x.storage_path; });
+        out.photos = paths.length;
+        return paths.length ? sb.storage.from(bucket).remove(paths).catch(function () { return null; }) : null;
+      }).then(function () {
+        return sb.from("progress_photos").delete().eq("client_id", id);
+      }).then(function () {
+        return sb.from("checkins").delete().eq("client_id", id).select();
+      }).then(function (r) {
+        out.checkins = ((r && r.data) || []).length;
+        return sb.from("plans").delete().eq("client_id", id).catch(function () { return null; });
+      }).then(function () {
+        /* التقييمات: العمود ممكن يكون لسه متضافش، فبنكمل لو الخطوة دي فشلت */
+        return sb.from("submissions").delete().eq("client_id", id).select()
+          .then(function (r) { out.submissions = ((r && r.data) || []).length; })
+          .catch(function () { return null; });
+      }).then(function () {
+        return sb.from("clients").delete().eq("id", id).select();
+      }).then(function (r) {
+        out.client = ((r && r.data) || []).length;
+        return out;
+      }).catch(function (e) { throw fail(e); });
+    },
+
     addPhoto: function (clientId, file, label) {
       var id = clientId || userId;
       if (!id) return Promise.reject(new Error("no session"));

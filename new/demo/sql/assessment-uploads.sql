@@ -257,3 +257,10 @@ create policy submissions_read_own on public.submissions for select to authentic
 select 'client_id column' as item,
        coalesce((select 'ok' from information_schema.columns
                   where table_schema='public' and table_name='submissions' and column_name='client_id'), 'MISSING') as value;
+
+-- =========================================================
+-- (8) المدرب يقدر يمسح تقييم (بيستخدم لما يمسح عميل بالكامل)
+-- =========================================================
+drop policy if exists submissions_delete_coach on public.submissions;
+create policy submissions_delete_coach on public.submissions for delete to authenticated
+  using (public.is_coach());

@@ -44,7 +44,7 @@
   </div>
 
   <h1>تحديث قاعدة البيانات</h1>
-  <p>الأوامر دي بتعمل حاجتين: بتربط التقييم بحساب العميل عشان كل عميل يبقى ملف واحد، وبتخلي العميل له سجل واحد بس في اليوم (وبتشيل السجلات المتكررة اللي اتسجلت بالغلط). شغّلها مرة واحدة، ولو شغلتها تاني مش بيحصل حاجة وحشة.</p>
+  <p>الأوامر دي بتعمل تلات حاجات: بتربط التقييم بحساب العميل، وبتخلي العميل له سجل واحد في اليوم (وبتشيل السجلات المتكررة اللي اتسجلت بالغلط)، وبتخلي المدرب يقدر يمسح عميل بكل اللي يخصه. شغّلها مرة واحدة، ولو شغلتها تاني مش بيحصل حاجة وحشة.</p>
 
   <div class="copybar">
     <button class="btn" id="copy" type="button">انسخ الأوامر</button>
@@ -54,7 +54,7 @@
   <ol class="sqlsteps small muted">
     <li>اضغط الزرار اللي فوق.</li>
     <li>افتح Supabase، واختار SQL Editor، وبعدين New query، والصق (Paste) واضغط Run.</li>
-    <li>تحت لازم تشوف سطرين: <b>client_id column = ok</b> و <b>checkins one-per-day index = ok</b>.</li>
+    <li>تحت لازم تشوف: <b>client_id column = ok</b>، و <b>checkins one-per-day index = ok</b>، وسطر <b>coach delete policies</b> فيه أسماء السياسات.</li>
     <li>ارجع للموقع واعمل Refresh — مفيش حاجة تانية تتعمل.</li>
   </ol>
 
@@ -77,6 +77,13 @@ select 'client_id column' as item,
                   where table_schema='public' and table_name='submissions' and column_name='client_id'), 'MISSING') as value;
 
 -- =========================================================
+-- (8) المدرب يقدر يمسح تقييم (بيستخدم لما يمسح عميل بالكامل)
+-- =========================================================
+drop policy if exists submissions_delete_coach on public.submissions;
+create policy submissions_delete_coach on public.submissions for delete to authenticated
+  using (public.is_coach());
+
+-- =========================================================
 -- سجل واحد لكل عميل في اليوم
 -- لو العميل دوس "سجل" أكتر من مرة في نفس اليوم، الصفوف المتكررة بتتشال
 -- وبيتبقى صف واحد، وبعد كده قاعدة البيانات نفسها بتمنع التكرار.
@@ -91,7 +98,22 @@ create unique index if not exists checkins_client_day on public.checkins (client
 
 select 'checkins one-per-day index' as item,
        coalesce((select 'ok' from pg_indexes
-                  where schemaname='public' and tablename='checkins' and indexname='checkins_client_day'), 'MISSING') as value;</textarea>
+                  where schemaname='public' and tablename='checkins' and indexname='checkins_client_day'), 'MISSING') as value;
+
+-- =========================================================
+-- المدرب يقدر يمسح عميل بكل اللي يخصه
+-- =========================================================
+drop policy if exists clients_delete on public.clients;
+create policy clients_delete on public.clients for delete to authenticated
+  using (public.is_coach());
+
+drop policy if exists checkins_delete on public.checkins;
+create policy checkins_delete on public.checkins for delete to authenticated
+  using (client_id = auth.uid() or public.is_coach());
+
+select 'coach delete policies' as item,
+       coalesce((select string_agg(policyname, ', ' order by policyname) from pg_policies
+                  where schemaname='public' and cmd='DELETE' and tablename in ('clients','checkins')), 'MISSING') as value;</textarea>
 </div>
 <script>
 (function () {

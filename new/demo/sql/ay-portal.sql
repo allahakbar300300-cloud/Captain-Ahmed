@@ -241,3 +241,18 @@ create unique index if not exists checkins_client_day on public.checkins (client
 select 'checkins one-per-day index' as item,
        coalesce((select 'ok' from pg_indexes
                   where schemaname='public' and tablename='checkins' and indexname='checkins_client_day'), 'MISSING') as value;
+
+-- =========================================================
+-- المدرب يقدر يمسح عميل بكل اللي يخصه
+-- =========================================================
+drop policy if exists clients_delete on public.clients;
+create policy clients_delete on public.clients for delete to authenticated
+  using (public.is_coach());
+
+drop policy if exists checkins_delete on public.checkins;
+create policy checkins_delete on public.checkins for delete to authenticated
+  using (client_id = auth.uid() or public.is_coach());
+
+select 'coach delete policies' as item,
+       coalesce((select string_agg(policyname, ', ' order by policyname) from pg_policies
+                  where schemaname='public' and cmd='DELETE' and tablename in ('clients','checkins')), 'MISSING') as value;
