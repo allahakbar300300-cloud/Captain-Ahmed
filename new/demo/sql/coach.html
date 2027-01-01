@@ -32,8 +32,8 @@
     background: #fff; color: #1c1c1c; resize: vertical;
   }
   [data-theme="dark"] textarea#sql { background: #111; color: #e8e8e8; border-color: #333; }
-  .steps { margin: 0 0 16px; padding: 0 18px 0 0; line-height: 2; }
-  .steps li { margin: 0 0 2px; }
+  .sqlsteps { display: block; margin: 0 0 16px; padding: 0 22px 0 0; line-height: 2; }
+  .sqlsteps li { display: list-item; margin: 0 0 6px; }
 </style>
 </head>
 <body>
@@ -51,7 +51,7 @@
   </div>
   <p id="copymsg" role="status"></p>
 
-  <ol class="steps small muted">
+  <ol class="sqlsteps small muted">
     <li>اضغط الزرار اللي فوق.</li>
     <li>افتح Supabase، واختار SQL Editor، وبعدين New query، والصق (Paste) واضغط Run.</li>
     <li>تحت هيطلعلك سطرين: <b>coach_row = 1</b> و <b>email_confirmed = true</b>. كده حسابك مدرب.</li>
