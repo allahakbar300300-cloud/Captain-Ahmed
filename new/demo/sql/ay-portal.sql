@@ -14,6 +14,14 @@ create table if not exists public.coaches (
 insert into public.coaches (email) values ('allahakbar300300@gmail.com')
   on conflict (email) do nothing;
 
+-- تأكيد حساب المدرب: لو حساب المدرب اتسجل قبل ما نقفل "Confirm email"،
+-- الإيميل بيفضل غير مؤكد و is_coach() بترجع false فالصفحة بتعامله كعميل.
+-- السطر ده بيأكد الإيميل بتاعه، ومن غير أي ضرر لو كان متأكد أصلاً.
+update auth.users
+   set email_confirmed_at = coalesce(email_confirmed_at, now())
+ where email_confirmed_at is null
+   and lower(email) in (select lower(email) from public.coaches);
+
 -- تنظيف: لو كان فيه إيميل مؤقت من نسخة قديمة من السكربت، بيتشال.
 delete from public.coaches where email = 'coach-email@example.com';
 

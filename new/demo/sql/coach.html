@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AY Nutrition — تفعيل حساب المدرب</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../assets/logo.png" type="image/png">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  body { background: var(--bg); color: var(--ink); }
+  .sqlwrap { max-width: 820px; margin: 0 auto; padding: 18px 16px 40px; }
+  .sqlhead { display: flex; align-items: center; gap: 10px; margin: 6px 0 18px; }
+  .sqlhead img { width: 38px; height: 38px; object-fit: contain; }
+  .sqlhead b { font-size: 1.05rem; }
+  .sqlwrap h1 { font-size: 1.35rem; margin: 0 0 8px; line-height: 1.5; }
+  .sqlwrap p { line-height: 1.9; margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .small { font-size: .86rem; }
+  .copybar { position: sticky; top: 0; z-index: 5; padding: 10px 0; background: var(--bg); }
+  .copybar .btn { width: 100%; }
+  #copy { font-size: 1.05rem; padding: 16px 18px; }
+  #copymsg { margin: 8px 0 0; min-height: 1.4em; font-size: .9rem; }
+  #copymsg.ok { color: var(--green); }
+  #copymsg.bad { color: #d9534f; }
+  textarea#sql {
+    width: 100%; height: 44vh; min-height: 240px; box-sizing: border-box; display: block;
+    direction: ltr; text-align: left; unicode-bidi: plaintext;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.65; white-space: pre; overflow: auto;
+    padding: 14px; border: 1px solid var(--line); border-radius: 12px;
+    background: #fff; color: #1c1c1c; resize: vertical;
+  }
+  [data-theme="dark"] textarea#sql { background: #111; color: #e8e8e8; border-color: #333; }
+  .steps { margin: 0 0 16px; padding: 0 18px 0 0; line-height: 2; }
+  .steps li { margin: 0 0 2px; }
+</style>
+</head>
+<body>
+<div class="sqlwrap">
+  <div class="sqlhead">
+    <img src="../../assets/logo.png" alt="">
+    <b>AY Nutrition</b>
+  </div>
+
+  <h1>تفعيل حساب المدرب</h1>
+  <p>الأوامر دي بتخلي حسابك إنت المدرب بتاع الموقع، وبتمسح أي سجل عميل اتعمل بالغلط لإيميلك. لو شغلتها أكتر من مرة مش بيحصل حاجة وحشة.</p>
+
+  <div class="copybar">
+    <button class="btn" id="copy" type="button">انسخ الأوامر</button>
+  </div>
+  <p id="copymsg" role="status"></p>
+
+  <ol class="steps small muted">
+    <li>اضغط الزرار اللي فوق.</li>
+    <li>افتح Supabase، واختار SQL Editor، وبعدين New query، والصق (Paste) واضغط Run.</li>
+    <li>تحت هيطلعلك سطرين: <b>coach_row = 1</b> و <b>email_confirmed = true</b>. كده حسابك مدرب.</li>
+    <li>ارجع للموقع وسجل دخول تاني بنفس الإيميل والباسورد — هتفتح على لوحة المدرب.</li>
+  </ol>
+
+  <textarea id="sql" readonly spellcheck="false" aria-label="SQL">-- AY Nutrition — تفعيل حساب المدرب
+-- Supabase -> SQL Editor -> New query -> الصق -> Run
+
+-- (1) الإيميل ده هو إيميل المدرب
+insert into public.coaches (email) values ('allahakbar300300@gmail.com')
+  on conflict (email) do nothing;
+
+-- (2) تأكيد الإيميل: الدالة is_coach() بتشترط إن الإيميل متأكد.
+-- لو الحساب اتسجل قبل ما نقفل Confirm email، الإيميل بيفضل غير مؤكد.
+update auth.users
+   set email_confirmed_at = coalesce(email_confirmed_at, now())
+ where lower(email) = 'allahakbar300300@gmail.com';
+
+-- (3) المدرب مش عميل: نشيل أي سجل عميل اتعمل له بالغلط
+delete from public.clients
+ where lower(email) = 'allahakbar300300@gmail.com';
+
+-- (4) التأكيد: لازم coach_row = 1 و email_confirmed = true
+select (select count(*) from public.coaches
+         where lower(email) = 'allahakbar300300@gmail.com') as coach_row,
+       (select email_confirmed_at is not null from auth.users
+         where lower(email) = 'allahakbar300300@gmail.com') as email_confirmed;
+</textarea>
+</div>
+<script>
+(function () {
+  var box = document.getElementById("sql");
+  var btn = document.getElementById("copy");
+  var msg = document.getElementById("copymsg");
+  function say(t, ok) { msg.textContent = t; msg.className = ok ? "ok" : "bad"; }
+
+  function legacyCopy() {
+    box.removeAttribute("readonly");
+    box.focus();
+    box.select();
+    box.setSelectionRange(0, box.value.length);
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (e) { done = false; }
+    box.setAttribute("readonly", "readonly");
+    box.blur();
+    return done;
+  }
+
+  function done(ok) {
+    if (ok) say("اتنسخ ✓ — افتح SQL Editor والصقه واضغط Run.", true);
+    else say("مقدرتش أنسخ تلقائي. اضغط جوه المربع واختار الكل ثم نسخ.", false);
+  }
+
+  btn.addEventListener("click", function () {
+    var text = box.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy()); });
+    } else {
+      done(legacyCopy());
+    }
+  });
+})();
+</script>
+</body>
+</html>

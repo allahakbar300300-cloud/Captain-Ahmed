@@ -420,8 +420,11 @@
 
   function gateApproval() {
     if (state.mode !== "live" || !state.session || !window.AYDataLive.myApproval) return Promise.resolve(true);
+    /* المدرب مش عميل، ومش مستني موافقة حد — بيدخل على طول */
+    if (state.coach) { state.approved = true; return Promise.resolve(true); }
     return window.AYDataLive.myApproval().then(function (row) {
-      state.approved = !!(row && row.approved);
+      /* مفيش سجل عميل خالص = الحساب ده مش حساب عميل، فمش بنحجزه على شاشة الانتظار */
+      state.approved = row ? !!row.approved : true;
       return state.approved;
     }).catch(function () { return true; });
   }
@@ -567,7 +570,7 @@
         authBusyUI(false);
         if (!ok2) { location.hash = "pending"; route(); return; }
         renderCoach();
-        location.hash = (state.coach && !state.client) ? "coach" : "home";
+        location.hash = state.coach ? "coach" : "home";
         route();
       });
     }).catch(function (e) {
@@ -863,8 +866,12 @@
       if (state.mode === "live" && state.session && !state.approved) { route(); return; }
       return loadClient().then(function () {
         renderCoach();
-        /* المدرب بيفتح على لوحة العملاء على طول */
-        if (state.mode === "live" && state.coach && !state.client) location.hash = "coach";
+        /* اللي داخل بالفعل بيفتح على شاشته على طول، مش على شاشة الدخول */
+        var h0 = (location.hash || "").replace("#", "");
+        if (state.mode === "live") {
+          if (state.coach) location.hash = "coach";
+          else if (!h0 || h0 === "signin" || h0 === "pending") location.hash = "home";
+        }
         route();
       });
     });
