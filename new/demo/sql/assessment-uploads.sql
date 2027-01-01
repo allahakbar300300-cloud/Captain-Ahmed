@@ -239,3 +239,21 @@ union all
 select 'approved column',
        coalesce((select 'ok' from information_schema.columns
                   where table_schema='public' and table_name='clients' and column_name='approved'), 'MISSING');
+
+-- =========================================================
+-- (7) ربط التقييم بحساب العميل
+-- عميل واحد = ملف واحد: التقييم اللي بيتفتح من جوه حساب العميل
+-- بيتسجل عليه رقم حسابه، فمش محتاج تطابق بالاسم والرقم.
+-- =========================================================
+alter table public.submissions add column if not exists client_id uuid;
+create index if not exists submissions_client on public.submissions (client_id);
+
+-- العميل يقدر يشوف تقييمه هو بس، عشان شاشته تقول له "وصل التقييم"
+drop policy if exists submissions_read_own on public.submissions;
+create policy submissions_read_own on public.submissions for select to authenticated
+  using (client_id = auth.uid());
+
+-- تأكيد
+select 'client_id column' as item,
+       coalesce((select 'ok' from information_schema.columns
+                  where table_schema='public' and table_name='submissions' and column_name='client_id'), 'MISSING') as value;

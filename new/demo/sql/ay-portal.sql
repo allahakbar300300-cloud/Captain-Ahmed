@@ -224,3 +224,20 @@ select 'photo bucket', coalesce((select case when public then 'PUBLIC (!)' else 
                                  from storage.buckets where id = 'progress-photos'), 'MISSING')
 union all
 select 'coach email', coalesce((select string_agg(email, ', ') from public.coaches), 'none');
+
+-- =========================================================
+-- سجل واحد لكل عميل في اليوم
+-- لو العميل دوس "سجل" أكتر من مرة في نفس اليوم، الصفوف المتكررة بتتشال
+-- وبيتبقى صف واحد، وبعد كده قاعدة البيانات نفسها بتمنع التكرار.
+-- =========================================================
+delete from public.checkins a
+ using public.checkins b
+ where a.client_id = b.client_id
+   and a.date = b.date
+   and a.ctid < b.ctid;
+
+create unique index if not exists checkins_client_day on public.checkins (client_id, date);
+
+select 'checkins one-per-day index' as item,
+       coalesce((select 'ok' from pg_indexes
+                  where schemaname='public' and tablename='checkins' and indexname='checkins_client_day'), 'MISSING') as value;

@@ -107,6 +107,8 @@ window.AYDataDemo = (function () {
     currentClientId: function () { return ok(session.clientId); },
 
     /* العميل */
+    /* في البيانات الوهمية مفيش تقييمات مربوطة بحساب */
+    mySubmission: function () { return Promise.resolve(null); },
     getClient: function (clientId) {
       var c = db.clients.filter(function (x) { return x.id === (clientId || session.clientId); })[0] || null;
       return ok(c);

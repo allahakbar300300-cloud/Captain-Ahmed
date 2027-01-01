@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AY Nutrition — تحديث قاعدة البيانات</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../assets/logo.png" type="image/png">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  body { background: var(--bg); color: var(--ink); }
+  .sqlwrap { max-width: 820px; margin: 0 auto; padding: 18px 16px 40px; }
+  .sqlhead { display: flex; align-items: center; gap: 10px; margin: 6px 0 18px; }
+  .sqlhead img { width: 38px; height: 38px; object-fit: contain; }
+  .sqlhead b { font-size: 1.05rem; }
+  .sqlwrap h1 { font-size: 1.35rem; margin: 0 0 8px; line-height: 1.5; }
+  .sqlwrap p { line-height: 1.9; margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .small { font-size: .86rem; }
+  .copybar { position: sticky; top: 0; z-index: 5; padding: 10px 0; background: var(--bg); }
+  .copybar .btn { width: 100%; }
+  #copy { font-size: 1.05rem; padding: 16px 18px; }
+  #copymsg { margin: 8px 0 0; min-height: 1.4em; font-size: .9rem; }
+  #copymsg.ok { color: var(--green); }
+  #copymsg.bad { color: #d9534f; }
+  textarea#sql {
+    width: 100%; height: 44vh; min-height: 240px; box-sizing: border-box; display: block;
+    direction: ltr; text-align: left; unicode-bidi: plaintext;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.65; white-space: pre; overflow: auto;
+    padding: 14px; border: 1px solid var(--line); border-radius: 12px;
+    background: #fff; color: #1c1c1c; resize: vertical;
+  }
+  [data-theme="dark"] textarea#sql { background: #111; color: #e8e8e8; border-color: #333; }
+  .sqlsteps { display: block; margin: 0 0 16px; padding: 0 22px 0 0; line-height: 2; }
+  .sqlsteps li { display: list-item; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<div class="sqlwrap">
+  <div class="sqlhead">
+    <img src="../../assets/logo.png" alt="">
+    <b>AY Nutrition</b>
+  </div>
+
+  <h1>تحديث قاعدة البيانات</h1>
+  <p>الأوامر دي بتعمل حاجتين: بتربط التقييم بحساب العميل عشان كل عميل يبقى ملف واحد، وبتخلي العميل له سجل واحد بس في اليوم (وبتشيل السجلات المتكررة اللي اتسجلت بالغلط). شغّلها مرة واحدة، ولو شغلتها تاني مش بيحصل حاجة وحشة.</p>
+
+  <div class="copybar">
+    <button class="btn" id="copy" type="button">انسخ الأوامر</button>
+  </div>
+  <p id="copymsg" role="status"></p>
+
+  <ol class="sqlsteps small muted">
+    <li>اضغط الزرار اللي فوق.</li>
+    <li>افتح Supabase، واختار SQL Editor، وبعدين New query، والصق (Paste) واضغط Run.</li>
+    <li>تحت لازم تشوف سطرين: <b>client_id column = ok</b> و <b>checkins one-per-day index = ok</b>.</li>
+    <li>ارجع للموقع واعمل Refresh — مفيش حاجة تانية تتعمل.</li>
+  </ol>
+
+  <textarea id="sql" readonly spellcheck="false" aria-label="SQL">-- =========================================================
+-- (7) ربط التقييم بحساب العميل
+-- عميل واحد = ملف واحد: التقييم اللي بيتفتح من جوه حساب العميل
+-- بيتسجل عليه رقم حسابه، فمش محتاج تطابق بالاسم والرقم.
+-- =========================================================
+alter table public.submissions add column if not exists client_id uuid;
+create index if not exists submissions_client on public.submissions (client_id);
+
+-- العميل يقدر يشوف تقييمه هو بس، عشان شاشته تقول له "وصل التقييم"
+drop policy if exists submissions_read_own on public.submissions;
+create policy submissions_read_own on public.submissions for select to authenticated
+  using (client_id = auth.uid());
+
+-- تأكيد
+select 'client_id column' as item,
+       coalesce((select 'ok' from information_schema.columns
+                  where table_schema='public' and table_name='submissions' and column_name='client_id'), 'MISSING') as value;
+
+-- =========================================================
+-- سجل واحد لكل عميل في اليوم
+-- لو العميل دوس "سجل" أكتر من مرة في نفس اليوم، الصفوف المتكررة بتتشال
+-- وبيتبقى صف واحد، وبعد كده قاعدة البيانات نفسها بتمنع التكرار.
+-- =========================================================
+delete from public.checkins a
+ using public.checkins b
+ where a.client_id = b.client_id
+   and a.date = b.date
+   and a.ctid < b.ctid;
+
+create unique index if not exists checkins_client_day on public.checkins (client_id, date);
+
+select 'checkins one-per-day index' as item,
+       coalesce((select 'ok' from pg_indexes
+                  where schemaname='public' and tablename='checkins' and indexname='checkins_client_day'), 'MISSING') as value;</textarea>
+</div>
+<script>
+(function () {
+  var box = document.getElementById("sql");
+  var btn = document.getElementById("copy");
+  var msg = document.getElementById("copymsg");
+  function say(t, ok) { msg.textContent = t; msg.className = ok ? "ok" : "bad"; }
+  function legacyCopy() {
+    box.removeAttribute("readonly"); box.focus(); box.select(); box.setSelectionRange(0, box.value.length);
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (e) { done = false; }
+    box.setAttribute("readonly", "readonly"); box.blur();
+    return done;
+  }
+  function done(ok) {
+    if (ok) say("اتنسخ ✓ — افتح SQL Editor والصقه واضغط Run.", true);
+    else say("مقدرتش أنسخ تلقائي. اضغط جوه المربع واختار الكل ثم نسخ.", false);
+  }
+  btn.addEventListener("click", function () {
+    var text = box.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy()); });
+    } else { done(legacyCopy()); }
+  });
+})();
+</script>
+</body>
+</html>

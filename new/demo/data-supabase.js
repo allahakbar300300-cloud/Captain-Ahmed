@@ -24,7 +24,11 @@ window.AYDataLive = (function () {
   var coach = false;
   var SIGNED_SECONDS = 3600;
 
-  function todayISO() { return new Date().toISOString().slice(0, 10); }
+  /* نفس تاريخ الجهاز المحلي، مش UTC */
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
   function fail(e) {
     var m = (e && e.message) || (e && e.error_description) || String(e || "backend error");
     return new Error(m);
@@ -39,7 +43,8 @@ window.AYDataLive = (function () {
     return {
       id: r.id, name: r.name, email: r.email, phone: r.phone,
       age: r.age, heightCm: r.height_cm != null ? Number(r.height_cm) : null,
-      goal: r.goal, planId: null, coachId: null, status: r.status, createdAt: r.created_at
+      goal: r.goal, planId: null, coachId: null, status: r.status, createdAt: r.created_at,
+      approved: r.approved !== false
     };
   }
   function mapCheckin(r) {
@@ -163,9 +168,17 @@ window.AYDataLive = (function () {
         sleep_hours: Number((data && data.sleepHours) || 0),
         note: (data && data.note) || ""
       };
-      /* سجل واحد لكل عميل في اليوم — upsert على (client_id, date) */
-      return sb.from("checkins").upsert(row, { onConflict: "client_id,date" }).select()
-        .then(function (r) { check(r); return mapCheckin((r.data || [])[0] || row); })
+      /* سجل واحد لكل عميل في اليوم: بنعدّل سجل النهاردة لو موجود، وبنضيف بس لو مش موجود.
+         الطريقة دي شغالة سواء فيه قيد unique في قاعدة البيانات أو لسه. */
+      return sb.from("checkins").update(row).eq("client_id", id).eq("date", row.date).select()
+        .then(function (r) {
+          check(r);
+          if (r.data && r.data.length) return mapCheckin(r.data[0]);
+          return sb.from("checkins").insert(row).select().then(function (r2) {
+            check(r2);
+            return mapCheckin((r2.data || [])[0] || row);
+          });
+        })
         .catch(function (e) { throw fail(e); });
     },
 
@@ -269,10 +282,26 @@ window.AYDataLive = (function () {
     },
 
     listSubmissions: function () {
-      return sb.from("submissions").select("id,created_at,name,phone,lang,status")
+      var cols = "id,created_at,name,phone,lang,status";
+      return sb.from("submissions").select(cols + ",client_id")
         .order("created_at", { ascending: false }).limit(100)
         .then(function (r) { check(r); return r.data || []; })
-        .catch(function (e) { throw fail(e); });
+        .catch(function () {
+          /* العمود لسه متضافش في قاعدة البيانات: نقرا من غير ربط الحساب */
+          return sb.from("submissions").select(cols)
+            .order("created_at", { ascending: false }).limit(100)
+            .then(function (r) { check(r); return r.data || []; })
+            .catch(function (e) { throw fail(e); });
+        });
+    },
+
+    /* تقييم صاحب الحساب الحالي، لو بعت واحد */
+    mySubmission: function () {
+      if (!userId) return Promise.resolve(null);
+      return sb.from("submissions").select("id,created_at,status,client_id").eq("client_id", userId)
+        .order("created_at", { ascending: false }).limit(1)
+        .then(function (r) { check(r); return (r.data && r.data[0]) || null; })
+        .catch(function () { return null; });
     },
 
     getSubmission: function (id) {
@@ -302,7 +331,7 @@ window.AYDataLive = (function () {
     },
 
     listClients: function () {
-      return sb.from("clients").select("id,name,age,height_cm,status,created_at")
+      return sb.from("clients").select("id,name,age,height_cm,status,created_at,approved")
         .neq("status", "archived").order("created_at", { ascending: false })
         .then(function (r) {
           check(r);
@@ -316,7 +345,7 @@ window.AYDataLive = (function () {
               var arr = by[cl.id] || [];
               var w = arr.map(function (x) { return Number(x.weight_kg); });
               return {
-                id: cl.id, name: cl.name, age: cl.age,
+                id: cl.id, name: cl.name, age: cl.age, approved: cl.approved !== false,
                 heightCm: cl.height_cm != null ? Number(cl.height_cm) : null,
                 currentWeightKg: w.length ? w[w.length - 1] : null,
                 startWeightKg: w.length ? w[0] : null,

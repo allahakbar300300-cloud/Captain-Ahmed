@@ -38,6 +38,19 @@
       "log.photo": "صورة تقدّم النهارده",
       "log.save": "حفظ التسجيل",
       "log.saved": "اتسجل — شوف الصفحة الرئيسية اتحدثت.",
+      "log.savedEdit": "اتعدل سجل النهاردة ✓",
+      "log.note": "ملاحظة (اختياري)",
+      "log.notePh": "مثال: نمت متأخر، أو الجو كان حر",
+      "log.editBtn": "احفظ التعديل",
+      "log.saveBtn": "احفظ سجل النهاردة",
+      "today.title": "سجل النهاردة",
+      "today.edit": "تعديل سجل النهاردة",
+      "trend.water": "الماء آخر ٧ أيام",
+      "trend.sleep": "النوم آخر ٧ أيام",
+      "photos.compare": "الأول ضد الآخر",
+      "photos.first": "أول صورة",
+      "photos.last": "آخر صورة",
+      "photos.leadLive": "صورك عبر الأسابيع، بالأيام. تحت كل صورة تاريخها.",
       "photos.h1": "صور التقدم",
       "photos.lead": "صور توضيحية للنموذج، مش صور عميل حقيقي.",
       "plan.h1": "خطتك",
@@ -76,6 +89,10 @@
       "coach.invExpired": "انتهى",
       "coach.invRevoked": "ملغي",
       "coach.pending": "مستنيين موافقتك",
+      "coach.pendingBadge": "مستني موافقة",
+      "coach.approvedNow": "اتوافق عليه ✓",
+      "client.pendingTitle": "العميل ده مستني موافقتك",
+      "client.pendingLead": "لسه مش قادر يدخل بياناته ولا يملا التقييم. وافق عليه عشان يبدأ.",
       "coach.noPending": "مفيش حد مستني.",
       "coach.approve": "وافق",
       "coach.reject": "ارفض",
@@ -89,6 +106,15 @@
       "sub.photoMissing": "الصورة مش موجودة",
       "sub.open": "افتح بالحجم الكامل",
       "coach.last": "آخر تسجيل",
+      "pass.show": "إظهار كلمة السر",
+      "pass.hide": "إخفاء كلمة السر",
+      "assess.title": "التقييم بتاعك",
+      "assess.lead": "ده أول حاجة محتاجها منك: الأسئلة كلها عن أكلك ونومك وتدريبك، وتقدر ترفع صورك معاها. أول ما تخلصها بتوصل لأحمد ياسر على طول.",
+      "assess.btn": "افتح التقييم",
+      "assess.done": "وصل التقييم ✓ — أحمد ياسر هيراجعه ويكتب لك البرنامج.",
+      "assess.openAgain": "افتح التقييم تاني",
+      "assess.pending": "التقييم هو أول خطوة قبل ما البرنامج يتكتب.",
+      "coach.linked": "متوصل بحساب",
       "client.back": "رجوع للعملاء",
       "how.h1": "إيه اللي محتاج يتحقق عشان ده يبقى حقيقي",
       "how.lead": "النموذج ده شكله بس. تشغيله بجد محتاج الحاجات دي.",
@@ -161,6 +187,19 @@
       "log.photo": "Today's progress photo",
       "log.save": "Save today's log",
       "log.saved": "Saved — the home screen updated.",
+      "log.savedEdit": "Today’s entry updated ✓",
+      "log.note": "Note (optional)",
+      "log.notePh": "e.g. slept late, or a hot day",
+      "log.editBtn": "Save changes",
+      "log.saveBtn": "Save today’s entry",
+      "today.title": "Today’s entry",
+      "today.edit": "Edit today’s entry",
+      "trend.water": "Water, last 7 days",
+      "trend.sleep": "Sleep, last 7 days",
+      "photos.compare": "First vs latest",
+      "photos.first": "First photo",
+      "photos.last": "Latest photo",
+      "photos.leadLive": "Your photos over the weeks, by date. Each one is captioned with its day.",
       "photos.h1": "Progress photos",
       "photos.lead": "Illustrative photos for the prototype, not a real client.",
       "plan.h1": "Your plan",
@@ -199,6 +238,10 @@
       "coach.invExpired": "expired",
       "coach.invRevoked": "revoked",
       "coach.pending": "Waiting for your approval",
+      "coach.pendingBadge": "Waiting for approval",
+      "coach.approvedNow": "Approved ✓",
+      "client.pendingTitle": "This client is waiting for your approval",
+      "client.pendingLead": "They cannot open their data or fill the assessment yet. Approve them to start.",
       "coach.noPending": "Nobody is waiting.",
       "coach.approve": "Approve",
       "coach.reject": "Reject",
@@ -212,6 +255,15 @@
       "sub.photoMissing": "Photo missing",
       "sub.open": "Open full size",
       "coach.last": "Last check-in",
+      "pass.show": "Show password",
+      "pass.hide": "Hide password",
+      "assess.title": "Your assessment",
+      "assess.lead": "This is the first thing I need from you: the full set of questions about food, sleep and training, with your photos if you like. It reaches Ahmed as soon as you finish.",
+      "assess.btn": "Open the assessment",
+      "assess.done": "Assessment received ✓ Ahmed will review it and write your plan.",
+      "assess.openAgain": "Open the assessment again",
+      "assess.pending": "The assessment is the first step before the plan is written.",
+      "coach.linked": "Linked account",
       "client.back": "Back to clients",
       "how.h1": "What it takes to make this real",
       "how.lead": "This prototype is only the shape. Running it for real needs the following.",
@@ -298,6 +350,12 @@
   var state = { client: null, checkins: [], photos: [], plan: null, clients: [], summary: { totalClients: 0, checkinsToday: 0 }, cur: null, water: 0, subs: [], sub: null, invite: null, inviteState: "", approved: true, mode: "demo", session: null, coach: false };
   var selectedClientId = null;
 
+  /* تاريخ النهاردة بتوقيت الجهاز نفسه — toISOString بيحسب UTC، وبعد نص الليل في مصر
+     بيبقى لسه يوم فات، فتسجيل النهاردة كان بيتكتب على يوم تاني */
+  function todayLocal() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
   function q(s, r) { return (r || document).querySelector(s); }
   function qa(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
   function setText(el, v) { if (el) el.textContent = v; }
@@ -340,6 +398,10 @@
   /* ---------- وضع التشغيل: بيانات وهمية / قاعدة بيانات ---------- */
   function setMode(which) {
     state.mode = which;
+    /* الشاشات بتقرا من window.AYData. لو خليناه على البيانات الوهمية في الوضع الحقيقي،
+       بيانات النموذج (عملاء وصور تجريبية) بتظهر جوه ملف عميل حقيقي. */
+    if (which === "live" && window.AYDataLive) window.AYData = window.AYDataLive;
+    else if (which === "demo" && window.AYDataDemo) window.AYData = window.AYDataDemo;
     document.body.setAttribute("data-mode", which);
     var badge = document.querySelector('[data-t="badge"]');
     if (badge) badge.textContent = which === "live" ? S.badgeLive : S.badge;
@@ -583,6 +645,35 @@
     });
   }
 
+  /* ---------- إظهار وإخفاء كلمة السر ---------- */
+  function initPasswordToggles() {
+    var EYE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg>';
+    var EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3l18 18"/><path d="M10.6 6.2A9.9 9.9 0 0 1 12 6c6.4 0 10 6 10 6a17.6 17.6 0 0 1-3.2 3.9"/><path d="M6.3 7.8A17.4 17.4 0 0 0 2 12s3.6 6 10 6a9.6 9.6 0 0 0 4.2-.9"/><path d="M9.9 9.9a3.2 3.2 0 0 0 4.3 4.3"/></svg>';
+    qa('input[type="password"]').forEach(function (inp) {
+      if (inp.getAttribute("data-eye") === "1") return;
+      var wrap = document.createElement("div");
+      wrap.className = "pwrap";
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "peye";
+      b.setAttribute("aria-label", S["pass.show"]);
+      b.setAttribute("aria-pressed", "false");
+      b.innerHTML = EYE;
+      b.addEventListener("click", function () {
+        var shown = inp.getAttribute("type") === "text";
+        inp.setAttribute("type", shown ? "password" : "text");
+        b.innerHTML = shown ? EYE : EYE_OFF;
+        b.setAttribute("aria-pressed", shown ? "false" : "true");
+        b.setAttribute("aria-label", shown ? S["pass.show"] : S["pass.hide"]);
+        try { inp.focus(); var n = inp.value.length; inp.setSelectionRange(n, n); } catch (e) {}
+      });
+      inp.setAttribute("data-eye", "1");
+      wrap.appendChild(b);
+    });
+  }
+
   function boot() {
     var canLive = window.AYDataLive && window.AYConfig && window.AYConfig.mode === "live" && window.AYDataLive.init();
     if (!canLive) { setMode("demo"); return Promise.resolve("demo"); }
@@ -633,7 +724,8 @@
       var img = document.createElement("img");
       img.src = p.storagePath; img.alt = labelOf(p.label); img.loading = "lazy";
       var cap = document.createElement("figcaption");
-      cap.textContent = labelOf(p.label);
+      var dt = p.takenAt ? String(p.takenAt).slice(0, 10) : "";
+      cap.textContent = (dt ? dt + " · " : "") + labelOf(p.label);
       fig.appendChild(img); fig.appendChild(cap);
       host.appendChild(fig);
     });
@@ -656,6 +748,40 @@
     });
   }
 
+  function assessmentURL() {
+    var uid = (state.session && state.session.user && state.session.user.id) || (state.client && state.client.id) || "";
+    var c = state.client || {};
+    var qs = [];
+    if (uid) qs.push("cid=" + encodeURIComponent(uid));
+    if (c.name) qs.push("n=" + encodeURIComponent(c.name));
+    if (c.phone) qs.push("p=" + encodeURIComponent(c.phone));
+    return "../assessment.html" + (qs.length ? "?" + qs.join("&") : "");
+  }
+
+  /* العميل اللي اتحط في حسابه: أول حاجة يشوفها هي التقييم */
+  function renderAssessCard() {
+    var card = q('[data-hook="assessCard"]');
+    if (!card) return;
+    var show = state.mode === "live" && !!state.session && !state.coach;
+    card.hidden = !show;
+    if (!show) return;
+    setText(q('[data-hook="assessTitle"]'), S["assess.title"]);
+    setText(q('[data-hook="assessLead"]'), S["assess.lead"]);
+    var btn = q('[data-hook="assessBtn"]');
+    if (btn) { btn.setAttribute("href", assessmentURL()); setText(btn, S["assess.btn"]); }
+    var hint = q('[data-hook="assessHint"]');
+    if (hint) setText(hint, S["assess.pending"]);
+    var done = q('[data-hook="assessDone"]');
+    if (done) done.hidden = true;
+    if (!window.AYData || !window.AYData.mySubmission) return;
+    window.AYData.mySubmission().then(function (row) {
+      if (!row) return;
+      if (done) { done.hidden = false; setText(done, S["assess.done"]); }
+      if (btn) setText(btn, S["assess.openAgain"]);
+      if (hint) setText(hint, "");
+    }).catch(function () {});
+  }
+
   function renderHome() {
     var c = state.client || {};
     var w = state.checkins.map(function (x) { return x.weightKg; });
@@ -669,7 +795,7 @@
     setText(q('[data-hook="homeSub"]'), sub.join(" · "));
     setText(q('[data-hook="curWeight"]'), last != null ? fmt(last) + " " + S.kg : "—");
     setText(q('[data-hook="weightDelta"]'), (last != null && first != null) ? (last - first > 0 ? "+" : "") + fmt(last - first) + " " + S.kg : "—");
-    var todayRow = state.checkins.filter(function (x) { return x.date === new Date().toISOString().slice(0, 10); })[0];
+    var todayRow = state.checkins.filter(function (x) { return x.date === todayLocal(); })[0];
     state.water = todayRow ? todayRow.waterCups : 0;
     setText(q('[data-hook="water"]'), state.water);
     setText(q('[data-hook="sleep"]'), todayRow ? fmt(todayRow.sleepHours) : "0");
@@ -677,9 +803,56 @@
     setText(q('[data-hook="inWater"]'), state.water);
     var si = q('[data-hook="inSleep"]');
     if (si && todayRow) si.value = todayRow.sleepHours;
+    var wi = q('[data-hook="inWeight"]');
+    if (wi) wi.value = todayRow ? todayRow.weightKg : (last != null ? last : "");
+    var ni = q('[data-hook="inNote"]');
+    if (ni) ni.value = todayRow ? (todayRow.note || "") : "";
+    var saveBtn = q('[data-hook="saveLog"]');
+    if (saveBtn) saveBtn.textContent = todayRow ? S["log.editBtn"] : S["log.saveBtn"];
+
+    /* سجل النهاردة: سطر واضح + زرار تعديل بشكل ترس */
+    var bar = q('[data-hook="todayBar"]');
+    if (bar) {
+      bar.hidden = !todayRow;
+      if (todayRow) {
+        setText(q('[data-hook="todayText"]'), S["today.title"] + " · " + fmt(todayRow.weightKg) + " " + S.kg +
+          " · " + (todayRow.waterCups || 0) + " " + S["home.waterUnit"] + " · " + fmt(todayRow.sleepHours) + " " + S["home.sleepUnit"]);
+      }
+    }
+
+    /* ترند الماء والنوم */
+    var recent = state.checkins.slice(-7);
+    setText(q('[data-hook="waterTrendTitle"]'), S["trend.water"]);
+    setText(q('[data-hook="sleepTrendTitle"]'), S["trend.sleep"]);
+    chart(q('[data-hook="waterChart"]'), recent.map(function (x) { return Number(x.waterCups) || 0; }));
+    chart(q('[data-hook="sleepChart"]'), recent.map(function (x) { return Number(x.sleepHours) || 0; }));
+    renderAssessCard();
   }
 
-  function renderPhotos() { photoGrid(q('[data-hook="photos"]'), state.photos); }
+  function renderPhotos() {
+    photoGrid(q('[data-hook="photos"]'), state.photos);
+    /* في الوضع الحقيقي الكلام عن صورك إنت، مش عن النموذج */
+    var lead = q('[data-screen="photos"] .muted.small');
+    if (lead && state.mode === "live") lead.textContent = S["photos.leadLive"];
+    var card = q('[data-hook="photosCompare"]');
+    var host = q('[data-hook="photosCompareGrid"]');
+    if (!card || !host) return;
+    host.innerHTML = "";
+    var list = state.photos || [];
+    card.hidden = list.length < 2;
+    if (list.length < 2) return;
+    [[S["photos.first"], list[0]], [S["photos.last"], list[list.length - 1]]].forEach(function (pair) {
+      var fig = document.createElement("figure");
+      fig.className = "dphoto";
+      var img = document.createElement("img");
+      img.src = pair[1].storagePath; img.alt = pair[0]; img.loading = "lazy";
+      var cap = document.createElement("figcaption");
+      var dt = pair[1].takenAt ? String(pair[1].takenAt).slice(0, 10) : "";
+      cap.textContent = pair[0] + (dt ? " · " + dt : "");
+      fig.appendChild(img); fig.appendChild(cap);
+      host.appendChild(fig);
+    });
+  }
 
   function renderPlan() {
     if (!state.plan) return;
@@ -714,14 +887,20 @@
       renderInvites();
       renderPendingList();
       state.clients.forEach(function (c) {
+        var wrap = document.createElement("div");
+        wrap.className = "dclientrow";
         var b = document.createElement("button");
         b.type = "button";
         b.className = "dclient";
         b.setAttribute("data-client-id", c.id);
-        b.innerHTML = '<span><span class="dn">' + c.name + '</span><br><span class="dm">' + c.age + " " + S.years + " · " + c.heightCm + " " + S.cm + "</span></span>" +
+        var pending = c.approved === false;
+        b.innerHTML = '<span><span class="dn">' + c.name + (pending ? ' <span class="dbadge">' + S["coach.pendingBadge"] + "</span>" : "") +
+          '</span><br><span class="dm">' + (c.age || "—") + " " + S.years + " · " + (c.heightCm || "—") + " " + S.cm + "</span></span>" +
           '<span class="dd">' + S["coach.last"] + ": " + relDate(c.lastCheckinDate) + "</span>";
         b.addEventListener("click", function () { selectedClientId = c.id; location.hash = "client"; });
-        list.appendChild(b);
+        wrap.appendChild(b);
+        if (pending) wrap.appendChild(approveButton(c.id, function () { renderCoach(); renderPendingList(); }));
+        list.appendChild(wrap);
       });
     });
   }
@@ -743,11 +922,15 @@
       state.subs = rows || [];
       host.innerHTML = "";
       if (!state.subs.length) { host.innerHTML = '<p class="muted small">' + S["sub.empty"] + "</p>"; return; }
+      var byId = {};
+      (state.clients || []).forEach(function (c) { byId[c.id] = c; });
       state.subs.forEach(function (r) {
         var b = document.createElement("button");
         b.type = "button";
         b.className = "dclient";
-        b.innerHTML = '<span><span class="dn">' + (r.name || "—") + '</span><br><span class="dm">' + (r.phone || "") + "</span></span>" +
+        var linked = (r.client_id && byId[r.client_id]) ? byId[r.client_id].name : "";
+        var meta = (r.phone || "") + (linked ? " · " + S["coach.linked"] + ": " + linked : "");
+        b.innerHTML = '<span><span class="dn">' + (r.name || "—") + '</span><br><span class="dm">' + meta + "</span></span>" +
           '<span class="dd">' + (r.created_at || "").slice(0, 10) + "</span>";
         b.addEventListener("click", function () { location.hash = "sub/" + r.id; });
         host.appendChild(b);
@@ -766,7 +949,13 @@
       state.sub = res;
       var sm = res.submission;
       if (nameEl) nameEl.textContent = sm.name || "—";
-      if (metaEl) metaEl.textContent = (sm.created_at || "").slice(0, 16).replace("T", " ") + (sm.phone ? " · " + sm.phone : "");
+      if (metaEl) {
+        var lid = sm.client_id || (sm.answers && sm.answers._client) || "";
+        var lnm = "";
+        (state.clients || []).forEach(function (c) { if (c.id === lid) lnm = c.name; });
+        metaEl.textContent = (sm.created_at || "").slice(0, 16).replace("T", " ") + (sm.phone ? " · " + sm.phone : "") +
+          (lnm ? " · " + S["coach.linked"] + ": " + lnm : "");
+      }
       if (ph) {
         if (!res.photos.length) ph.innerHTML = '<p class="muted small">' + S["sub.noPhotos"] + "</p>";
         res.photos.forEach(function (p) {
@@ -793,6 +982,7 @@
       if (an) {
         var ans = sm.answers || {};
         Object.keys(ans).forEach(function (k) {
+          if (k.charAt(0) === "_") return;
           var v = ans[k];
           if (v == null || v === "" || (Array.isArray(v) && !v.length)) return;
           var row = document.createElement("div");
@@ -806,13 +996,68 @@
     }).catch(function () { if (nameEl) nameEl.textContent = S["sub.empty"]; });
   }
 
+  /* زرار الموافقة: بيستخدم في قائمة العملاء وفي ملف العميل */
+  function approveButton(id, after) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn btn--sm dapprove";
+    b.setAttribute("data-hook", "approveBtn");
+    b.textContent = S["coach.approve"];
+    b.addEventListener("click", function (ev) {
+      try { ev.stopPropagation(); } catch (e) {}
+      b.disabled = true;
+      window.AYDataLive.setApproved(id, true).then(function () {
+        b.textContent = S["coach.approvedNow"];
+        renderPendingList();
+        if (after) after();
+      }, function () { b.disabled = false; });
+    });
+    return b;
+  }
+
+  /* ملف العميل: لو لسه مستني موافقة، الموافقة لازم تبقى هنا مش بعيدة في شاشة تانية */
+  function renderClientPending(c) {
+    var card = q('[data-hook="clientPending"]');
+    if (!card) return;
+    var pending = !!(c && c.approved === false);
+    card.hidden = !pending;
+    if (!pending) return;
+    setText(q('[data-hook="clientPendingTitle"]'), S["client.pendingTitle"]);
+    setText(q('[data-hook="clientPendingLead"]'), S["client.pendingLead"]);
+    var ok = q('[data-hook="clientApprove"]');
+    var no = q('[data-hook="clientReject"]');
+    if (ok) {
+      ok.textContent = S["coach.approve"]; ok.disabled = false;
+      ok.onclick = function () {
+        ok.disabled = true;
+        window.AYDataLive.setApproved(c.id, true).then(function () {
+          ok.textContent = S["coach.approvedNow"];
+          renderPendingList();
+          return renderClient();
+        }, function () { ok.disabled = false; });
+      };
+    }
+    if (no) {
+      no.textContent = S["coach.reject"]; no.disabled = false;
+      no.onclick = function () {
+        no.disabled = true;
+        window.AYDataLive.setApproved(c.id, false).then(function () {
+          no.disabled = false;
+          renderPendingList();
+          renderCoach();
+        }, function () { no.disabled = false; });
+      };
+    }
+  }
+
   function renderClient() {
     var id = selectedClientId || (state.clients[0] && state.clients[0].id);
     if (!id) return Promise.resolve();
     return Promise.all([window.AYData.getClient(id), window.AYData.listCheckins(id), window.AYData.listPhotos(id)]).then(function (res) {
       var c = res[0] || {}, cks = res[1] || [], ph = res[2] || [];
       setText(q('[data-hook="cName"]'), c.name || "—");
-      setText(q('[data-hook="cMeta"]'), (c.age || "") + " " + S.years + " · " + (c.heightCm || "") + " " + S.cm);
+      setText(q('[data-hook="cMeta"]'), (c.age || "—") + " " + S.years + " · " + (c.heightCm || "—") + " " + S.cm);
+      renderClientPending(c);
       var w = cks.map(function (x) { return x.weightKg; });
       var last = w[w.length - 1], first = w[0];
       setText(q('[data-hook="cWeight"]'), last != null ? fmt(last) + " " + S.kg : "—");
@@ -834,6 +1079,13 @@
 
   /* ---------- routing ---------- */
   var SCREENS = ["signin", "home", "log", "photos", "plan", "coach", "client", "sub", "how"];
+  function bindEditToday() {
+    var g = q('[data-hook="editToday"]');
+    if (!g || g.getAttribute("data-bound") === "1") return;
+    g.setAttribute("data-bound", "1");
+    g.addEventListener("click", function () { location.hash = "log"; route(); });
+  }
+
   function route() {
     var h = (location.hash || "#signin").replace("#", "");
     var subId = null;
@@ -858,6 +1110,8 @@
   /* ---------- interactions ---------- */
   function init() {
     initChrome();
+    initPasswordToggles();
+    bindEditToday();
     renderHow();
     boot().then(function (mode) {
       applyMode();
@@ -957,12 +1211,15 @@
         var wv = parseFloat(q('[data-hook="inWeight"]').value);
         var sv = parseFloat(q('[data-hook="inSleep"]').value);
         var note = q('[data-hook="saved"]');
+        var noteIn = q('[data-hook="inNote"]');
+        var already = state.checkins.some(function (x) { return x.date === todayLocal(); });
         var done = function (okFlag) {
-          if (note) { note.hidden = false; note.textContent = okFlag ? S["log.saved"] : S.notSaved; }
+          if (note) { note.hidden = false; note.textContent = okFlag ? (already ? S["log.savedEdit"] : S["log.saved"]) : S.notSaved; }
         };
         window.AYData.addCheckin(null, {
           weightKg: isNaN(wv) ? (state.checkins.length ? state.checkins[state.checkins.length - 1].weightKg : 0) : wv,
-          waterCups: state.water, sleepHours: isNaN(sv) ? 0 : sv
+          waterCups: state.water, sleepHours: isNaN(sv) ? 0 : sv,
+          note: (noteIn && noteIn.value || "").trim()
         }).then(function () {
           var f = pi && pi.files && pi.files[0];
           if (f) return window.AYData.addPhoto(null, f, "today");

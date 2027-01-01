@@ -645,6 +645,14 @@
         return (c === "x" ? r : (r & 3 | 8)).toString(16);
       });
     })();
+    /* لو التقييم اتفتح من داخل حساب العميل في البوابة، اللينك بيبقى فيه رقم حسابه.
+       ساعتها التقييم بيتربط بحسابه هو، مش بيتطابق بالاسم والرقم. */
+    var CLIENT_ID = (function () {
+      try {
+        var v = (new URLSearchParams(location.search)).get("cid") || "";
+        return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) ? v.toLowerCase() : "";
+      } catch (e) { return ""; }
+    })();
     var UPLOAD_BUCKET = "assessment-photos";
     var MAX_BYTES = (window.AYConfig && window.AYConfig.maxPhotoBytes) || 12582912;
 
@@ -714,6 +722,26 @@
       return true;
     }
 
+    function insertSubmission(payload) {
+      return SB.from("submissions").insert(payload).then(function (r) {
+        if (r && r.error) throw r.error;
+        return r;
+      }).catch(function (e) {
+        var m = (e && (e.message || e.details || e.hint)) || "";
+        /* قاعدة البيانات لسه مفيهاش عمود client_id: نبعت التقييم من غيره،
+           ورقم الحساب بيفضل محفوظ جوه الإجابات فمفيش حاجة بتضيع. */
+        if (payload.client_id && /client_id/i.test(m)) {
+          var p2 = Object.assign({}, payload);
+          delete p2.client_id;
+          return SB.from("submissions").insert(p2).then(function (r2) {
+            if (r2 && r2.error) throw r2.error;
+            return r2;
+          });
+        }
+        throw e;
+      });
+    }
+
     function saveSubmission() {
       if (!SB) return;
       var payload = {
@@ -723,8 +751,11 @@
         phone: (txt(answers["q3"]) || "").trim() || null,
         answers: answers
       };
-      SB.from("submissions").insert(payload).then(function (r) {
-        if (r && r.error) throw r.error;
+      if (CLIENT_ID) {
+        payload.client_id = CLIENT_ID;
+        payload.answers = Object.assign({}, answers, { _client: CLIENT_ID });
+      }
+      insertSubmission(payload).then(function (r) {
         var rows = photos.filter(function (p) { return p.state === "done" && p.path; }).map(function (p) {
           var mine = photosOf(p.qid);
           return {

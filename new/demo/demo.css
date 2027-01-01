@@ -129,3 +129,47 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
   font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;line-height:1}
 .dcoach__n[hidden]{display:none}
 @media(max-width:420px){.dcoach{order:2}.dtools{order:2}}
+
+/* ---------- إظهار/إخفاء كلمة السر ---------- */
+.pwrap{position:relative}
+.pwrap .dinput{padding-inline-end:46px}
+.peye{position:absolute;top:50%;inset-inline-end:6px;transform:translateY(-50%);width:36px;height:36px;
+  display:flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:transparent;
+  color:var(--muted);cursor:pointer;padding:0}
+.peye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.peye:hover,.peye:focus-visible{color:var(--ink);background:rgba(139,203,53,.14);outline:none}
+.peye[aria-pressed="true"]{color:var(--green)}
+
+/* ---------- كارت التقييم في شاشة العميل ---------- */
+.dassess{border-color:rgba(139,203,53,.5);box-shadow:0 14px 34px rgba(139,203,53,.16)}
+.dassess b{display:block;font-size:1.12rem;margin-bottom:6px}
+.dassess .btn{margin-top:14px}
+.dassess .note{margin-top:10px}
+.dassess__done{color:var(--green);font-weight:700}
+.dassess__done[hidden]{display:none}
+.dassess[hidden]{display:none}
+
+/* ---------- موافقة العميل من ملفه ومن القائمة ---------- */
+.dclientrow{display:flex;gap:8px;align-items:stretch}
+.dclientrow .dclient{flex:1;min-width:0}
+.dapprove{flex:none;align-self:center;white-space:nowrap}
+.dbadge{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:800;
+  background:#fdf3d6;color:#7a5a00;border:1px solid #eeda9a;vertical-align:middle}
+[data-theme="dark"] .dbadge{background:#3a2f10;color:#f2d98a;border-color:#5c4a17}
+.dpending{border-color:rgba(217,83,79,.45);box-shadow:0 14px 34px rgba(217,83,79,.12)}
+.dpending b{display:block;font-size:1.05rem;margin-bottom:6px}
+.dpending__acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.dpending__acts .btn{flex:1;min-width:120px;margin:0}
+.dpending[hidden]{display:none}
+
+/* ---------- سجل النهاردة + التعديل + الترندات ---------- */
+.dtoday{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 4px;padding:10px 14px;
+  border:1px solid rgba(139,203,53,.45);border-radius:14px;background:var(--card);font-size:.86rem;font-weight:700}
+.dtoday[hidden]{display:none}
+.dgear{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--muted);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.dgear svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dgear:hover,.dgear:focus-visible{color:var(--ink);border-color:var(--green);outline:none}
+.dcompare b{display:block;margin-bottom:10px}
+.dcompare[hidden]{display:none}
+.dcompare .dgrid{grid-template-columns:1fr 1fr}
