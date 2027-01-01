@@ -185,6 +185,11 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 
   <section class="screen" data-screen="coach">
     <h1 class="dtitle" data-t="coach.h1"></h1>
+    <div class="card dsearch">
+      <label class="dlabel" data-t="coach.search"></label>
+      <input class="dinput" type="search" data-hook="coachSearch" autocomplete="off" placeholder="">
+      <div class="dsearch__res" data-hook="coachSearchRes"></div>
+    </div>
     <div class="dstats">
       <div class="card dstat"><span data-t="coach.total"></span><b data-hook="coachTotal">—</b></div>
       <div class="card dstat"><span data-t="coach.today"></span><b data-hook="coachToday">—</b></div>

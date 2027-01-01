@@ -112,6 +112,8 @@
       "coach.invExpired": "انتهى",
       "coach.invRevoked": "ملغي",
       "coach.pending": "مستنيين موافقتك",
+      "coach.search": "دوّر على عميل بالاسم",
+      "coach.noMatch": "مفيش عميل بالاسم ده.",
       "coach.pendingBadge": "مستني موافقة",
       "coach.approvedNow": "اتوافق عليه ✓",
       "client.pendingTitle": "العميل ده مستني موافقتك",
@@ -284,6 +286,8 @@
       "coach.invExpired": "expired",
       "coach.invRevoked": "revoked",
       "coach.pending": "Waiting for your approval",
+      "coach.search": "Search a client by name",
+      "coach.noMatch": "No client with that name.",
       "coach.pendingBadge": "Waiting for approval",
       "coach.approvedNow": "Approved ✓",
       "client.pendingTitle": "This client is waiting for your approval",
@@ -741,24 +745,61 @@
     }).catch(function () { setMode("live"); showNotice(S.noticeFallback); return "live"; });
   }
 
-  function chart(host, arr) {
+  /* رسم بياني بالتواريخ: كل نقطة عليها تاريخها، والدوس على نقطة أو تاريخها بيفتح اليوم.
+     المحور الرأسي متظبط: الأعلى هو أعلى رقم، والأقل هو أقل رقم، فالاتجاه باين صح فوق وتحت. */
+  function chart(host, arr, opts) {
     if (!host) return;
+    opts = opts || {};
+    var labels = opts.labels || [];
+    var onPick = opts.onPick || null;
     if (!arr || !arr.length) { host.innerHTML = ""; return; }
-    var w = 320, h = 140, pad = 18;
+
+    var W = 340, H = 176, padL = 34, padR = 10, padT = 14, padB = 34;
     var min = Math.min.apply(null, arr), max = Math.max.apply(null, arr);
-    if (max - min < 1) max = min + 1;
-    var stepX = (w - pad * 2) / Math.max(1, arr.length - 1);
-    var pts = arr.map(function (v, i) {
-      return [pad + i * stepX, pad + (h - pad * 2) * (1 - (v - min) / (max - min))];
-    });
+    if (max - min < 1) { var mid = (max + min) / 2; min = mid - 0.5; max = mid + 0.5; }
+    var span = max - min;
+    min = min - span * 0.12; max = max + span * 0.12;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var xOf = function (i) { return padL + (arr.length === 1 ? plotW / 2 : (plotW * i) / (arr.length - 1)); };
+    var yOf = function (v) { return padT + plotH * (1 - (v - min) / (max - min)); };
+
+    var pts = arr.map(function (v, i) { return [xOf(i), yOf(v)]; });
     var line = pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
-    var area = "M" + pts[0][0] + "," + (h - pad) + " L" + line.replace(/ /g, " L") + " L" + pts[pts.length - 1][0] + "," + (h - pad) + " Z";
-    var dots = pts.map(function (p) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="#8BCB35"/>'; }).join("");
-    host.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + S["home.chart"] + '">' +
-      '<path d="' + area + '" fill="rgba(139,203,53,.16)"/>' +
-      '<polyline points="' + line + '" fill="none" stroke="#285A32" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' + dots +
-      '<text x="' + pad + '" y="' + (h - 4) + '" font-size="9" fill="currentColor" opacity=".6">' + fmt(max) + "</text>" +
-      '<text x="' + pad + '" y="' + (pad + 8) + '" font-size="9" fill="currentColor" opacity=".6">' + fmt(min) + "</text></svg>";
+    var baseY = (padT + plotH).toFixed(1);
+    var area = "M" + pts[0][0].toFixed(1) + "," + baseY + " L" + line.replace(/ /g, " L") + " L" + pts[pts.length - 1][0].toFixed(1) + "," + baseY + " Z";
+
+    var grid = "", dots = "", xlab = "";
+    [max, (max + min) / 2, min].forEach(function (v) {
+      var y = yOf(v).toFixed(1);
+      grid += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="currentColor" stroke-opacity=".12" stroke-width="1"/>' +
+        '<text x="' + (padL - 6) + '" y="' + (parseFloat(y) + 3.2).toFixed(1) + '" font-size="9" fill="currentColor" fill-opacity=".55" text-anchor="end">' + fmt(v) + "</text>";
+    });
+
+    pts.forEach(function (p, i) {
+      dots += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.2" fill="#8BCB35" stroke="#fff" stroke-width="1.6"/>';
+      if (onPick) {
+        dots += '<circle class="cpt" data-i="' + i + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) +
+          '" r="14" fill="transparent" style="cursor:pointer"><title>' + (labels[i] || "") + " · " + fmt(arr[i]) + "</title></circle>";
+      }
+      if (labels[i]) {
+        var short = String(labels[i]).slice(5);
+        xlab += '<text x="' + p[0].toFixed(1) + '" y="' + (H - 14) + '" font-size="9" fill="currentColor" fill-opacity=".6" text-anchor="middle">' + short + "</text>";
+      }
+    });
+
+    host.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + (opts.title || S["home.chart"]) + '">' +
+      grid + '<path d="' + area + '" fill="rgba(139,203,53,.16)"/>' +
+      '<polyline points="' + line + '" fill="none" stroke="#285A32" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      dots + xlab + "</svg>";
+
+    if (onPick) {
+      [].slice.call(host.querySelectorAll(".cpt")).forEach(function (c) {
+        c.addEventListener("click", function () {
+          var i = parseInt(c.getAttribute("data-i"), 10);
+          if (!isNaN(i) && labels[i]) onPick(labels[i], i);
+        });
+      });
+    }
   }
 
   function photoGrid(host, list, onDelete) {
@@ -872,7 +913,8 @@
     state.water = todayRow ? todayRow.waterCups : 0;
     setText(q('[data-hook="water"]'), state.water);
     setText(q('[data-hook="sleep"]'), todayRow ? fmt(todayRow.sleepHours) : "0");
-    chart(q('[data-hook="chart"]'), w);
+    var allDates = state.checkins.map(function (x) { return x.date; });
+    chart(q('[data-hook="chart"]'), w, { labels: allDates, onPick: function (d) { location.hash = "day/" + d; route(); } });
     setText(q('[data-hook="inWater"]'), state.water);
     var si = q('[data-hook="inSleep"]');
     if (si && todayRow) si.value = todayRow.sleepHours;
@@ -897,8 +939,10 @@
     var recent = state.checkins.slice(-7);
     setText(q('[data-hook="waterTrendTitle"]'), S["trend.water"]);
     setText(q('[data-hook="sleepTrendTitle"]'), S["trend.sleep"]);
-    chart(q('[data-hook="waterChart"]'), recent.map(function (x) { return Number(x.waterCups) || 0; }));
-    chart(q('[data-hook="sleepChart"]'), recent.map(function (x) { return Number(x.sleepHours) || 0; }));
+    var recentDates = recent.map(function (x) { return x.date; });
+    var pickDay = function (d) { location.hash = "day/" + d; route(); };
+    chart(q('[data-hook="waterChart"]'), recent.map(function (x) { return Number(x.waterCups) || 0; }), { labels: recentDates, onPick: pickDay, title: S["trend.water"] });
+    chart(q('[data-hook="sleepChart"]'), recent.map(function (x) { return Number(x.sleepHours) || 0; }), { labels: recentDates, onPick: pickDay, title: S["trend.sleep"] });
 
     /* قايمة الأيام: كل يوم مسجل بتاريخه، والدوس عليه بيفتح تفاصيله */
     var dl = q('[data-hook="dayList"]');
@@ -957,6 +1001,45 @@
     if (pm) pm.innerHTML = (state.plan.meals || []).map(function (x) { return "<li>" + x + "</li>"; }).join("");
   }
 
+  /* بحث في عملاء المدرب: بيفلتر القايمة وبيفتح ملف العميل */
+  function applyClientSearch() {
+    var inp = q('[data-hook="coachSearch"]');
+    var res = q('[data-hook="coachSearchRes"]');
+    if (!inp) return;
+    var term = (inp.value || "").trim().toLowerCase();
+    qa(".dclientrow").forEach(function (row) {
+      var b = row.querySelector(".dclient");
+      var nm = ((b && b.getAttribute("data-client-name")) || "").toLowerCase();
+      row.hidden = !!(term && nm.indexOf(term) < 0);
+    });
+    if (!res) return;
+    res.innerHTML = "";
+    if (!term) return;
+    var hits = (state.clients || []).filter(function (c) {
+      return ((c.name || "") + " " + (c.phone || "")).toLowerCase().indexOf(term) >= 0;
+    }).slice(0, 6);
+    if (!hits.length) { res.innerHTML = '<p class="muted small">' + S["coach.noMatch"] + "</p>"; return; }
+    hits.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dday";
+      b.innerHTML = '<span class="dday__d">' + c.name + "</span><span class=\"dday__m\">" +
+        (c.age || "") + " " + S.years + " · " + (c.heightCm || "—") + " " + S.cm + "</span>";
+      b.addEventListener("click", function () { selectedClientId = c.id; location.hash = "client"; route(); });
+      res.appendChild(b);
+    });
+  }
+
+  function bindCoachSearch() {
+    var inp = q('[data-hook="coachSearch"]');
+    if (!inp || inp.getAttribute("data-bound") === "1") { applyClientSearch(); return; }
+    inp.setAttribute("data-bound", "1");
+    inp.setAttribute("aria-label", S["coach.search"]);
+    inp.setAttribute("placeholder", S["coach.search"]);
+    inp.addEventListener("input", applyClientSearch);
+    applyClientSearch();
+  }
+
   function renderCoach() {
     /* لوحة المدرب لل مدرب بس: أي حد تاني يشوف سطر واحد يقول له سجّل دخول */
     if (state.mode === "live" && !state.coach) {
@@ -987,6 +1070,7 @@
         b.type = "button";
         b.className = "dclient";
         b.setAttribute("data-client-id", c.id);
+        b.setAttribute("data-client-name", c.name || "");
         var pending = c.approved === false;
         b.innerHTML = '<span><span class="dn">' + c.name + (pending ? ' <span class="dbadge">' + S["coach.pendingBadge"] + "</span>" : "") +
           '</span><br><span class="dm">' + (c.age || "—") + " " + S.years + " · " + (c.heightCm || "—") + " " + S.cm + "</span></span>" +
@@ -996,6 +1080,7 @@
         if (pending) wrap.appendChild(approveButton(c.id, function () { renderCoach(); renderPendingList(); }));
         list.appendChild(wrap);
       });
+      bindCoachSearch();
     });
   }
 
@@ -1157,7 +1242,7 @@
       setText(q('[data-hook="cWeight"]'), last != null ? fmt(last) + " " + S.kg : "—");
       setText(q('[data-hook="cDelta"]'), (last != null && first != null) ? (last - first > 0 ? "+" : "") + fmt(last - first) + " " + S.kg : "—");
       setText(q('[data-hook="cLast"]'), relDate(cks.length ? cks[cks.length - 1].date : null));
-      chart(q('[data-hook="cChart"]'), w);
+      chart(q('[data-hook="cChart"]'), w, { labels: cks.map(function (x) { return x.date; }) });
       photoGrid(q('[data-hook="cPhotos"]'), ph, state.mode === "live" ? deletePhotoHandler : null);
 
       /* بيانات العميل قابلة للتعديل من هنا */
