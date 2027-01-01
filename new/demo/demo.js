@@ -402,6 +402,18 @@
 
   /* تاريخ النهاردة بتوقيت الجهاز نفسه — toISOString بيحسب UTC، وبعد نص الليل في مصر
      بيبقى لسه يوم فات، فتسجيل النهاردة كان بيتكتب على يوم تاني */
+  /* التواريخ بتتكتب يوم/شهر — 2/1 — والسنة لوحدها تحتها */
+  function dm(iso) {
+    var p = String(iso || "").slice(0, 10).split("-");
+    if (p.length < 3) return String(iso || "");
+    return String(parseInt(p[2], 10)) + "/" + String(parseInt(p[1], 10));
+  }
+  function yr(iso) {
+    var p = String(iso || "").slice(0, 10).split("-");
+    return p.length >= 1 ? p[0] : "";
+  }
+  function dmy(iso) { return dm(iso) + "/" + yr(iso); }
+
   function todayLocal() {
     var d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -754,7 +766,7 @@
     var onPick = opts.onPick || null;
     if (!arr || !arr.length) { host.innerHTML = ""; return; }
 
-    var W = 340, H = 176, padL = 34, padR = 10, padT = 14, padB = 34;
+    var W = 340, H = 190, padL = 34, padR = 10, padT = 14, padB = 46;
     var min = Math.min.apply(null, arr), max = Math.max.apply(null, arr);
     if (max - min < 1) { var mid = (max + min) / 2; min = mid - 0.5; max = mid + 0.5; }
     var span = max - min;
@@ -782,8 +794,8 @@
           '" r="14" fill="transparent" style="cursor:pointer"><title>' + (labels[i] || "") + " · " + fmt(arr[i]) + "</title></circle>";
       }
       if (labels[i]) {
-        var short = String(labels[i]).slice(5);
-        xlab += '<text x="' + p[0].toFixed(1) + '" y="' + (H - 14) + '" font-size="9" fill="currentColor" fill-opacity=".6" text-anchor="middle">' + short + "</text>";
+        xlab += '<text x="' + p[0].toFixed(1) + '" y="' + (H - 20) + '" font-size="10" font-weight="700" fill="currentColor" fill-opacity=".75" text-anchor="middle">' + dm(labels[i]) + "</text>" +
+          '<text x="' + p[0].toFixed(1) + '" y="' + (H - 8) + '" font-size="8" fill="currentColor" fill-opacity=".45" text-anchor="middle">' + yr(labels[i]) + "</text>";
       }
     });
 
@@ -792,13 +804,21 @@
       '<polyline points="' + line + '" fill="none" stroke="#285A32" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
       dots + xlab + "</svg>";
 
+    /* الدوس في أي حتة في الرسم بيفتح أقرب يوم — النقطة والتاريخ والخط كله */
     if (onPick) {
-      [].slice.call(host.querySelectorAll(".cpt")).forEach(function (c) {
-        c.addEventListener("click", function () {
-          var i = parseInt(c.getAttribute("data-i"), 10);
-          if (!isNaN(i) && labels[i]) onPick(labels[i], i);
+      var svgEl = host.querySelector("svg");
+      if (svgEl) {
+        svgEl.style.cursor = "pointer";
+        svgEl.style.touchAction = "manipulation";
+        svgEl.addEventListener("click", function (ev) {
+          var r = svgEl.getBoundingClientRect();
+          if (!r.width) return;
+          var vx = ((ev.clientX - r.left) / r.width) * W;
+          var best = 0, bd = Infinity;
+          pts.forEach(function (p, i) { var d = Math.abs(p[0] - vx); if (d < bd) { bd = d; best = i; } });
+          if (labels[best]) onPick(labels[best], best);
         });
-      });
+      }
     }
   }
 
@@ -811,7 +831,7 @@
       var img = document.createElement("img");
       img.src = p.storagePath; img.alt = labelOf(p.label); img.loading = "lazy";
       var cap = document.createElement("figcaption");
-      var dt = p.takenAt ? String(p.takenAt).slice(0, 10) : "";
+      var dt = p.takenAt ? dmy(p.takenAt) : "";
       cap.textContent = (dt ? dt + " · " : "") + labelOf(p.label);
       fig.appendChild(img); fig.appendChild(cap);
       if (onDelete) {
@@ -957,7 +977,7 @@
         b.type = "button";
         b.className = "dday";
         b.setAttribute("data-day", x.date);
-        b.innerHTML = '<span class="dday__d">' + x.date + "</span>" +
+        b.innerHTML = '<span class="dday__d">' + dmy(x.date) + "</span>" +
           '<span class="dday__m">' + fmt(x.weightKg) + " " + S.kg + " · " + (x.waterCups || 0) + " " + S["home.waterUnit"] +
           " · " + fmt(x.sleepHours) + " " + S["home.sleepUnit"] + "</span>";
         b.addEventListener("click", function () { location.hash = "day/" + x.date; route(); });
@@ -985,7 +1005,7 @@
       var img = document.createElement("img");
       img.src = pair[1].storagePath; img.alt = pair[0]; img.loading = "lazy";
       var cap = document.createElement("figcaption");
-      var dt = pair[1].takenAt ? String(pair[1].takenAt).slice(0, 10) : "";
+      var dt = pair[1].takenAt ? dmy(pair[1].takenAt) : "";
       cap.textContent = pair[0] + (dt ? " · " + dt : "");
       fig.appendChild(img); fig.appendChild(cap);
       host.appendChild(fig);
@@ -1110,7 +1130,7 @@
         var linked = (r.client_id && byId[r.client_id]) ? byId[r.client_id].name : "";
         var meta = (r.phone || "") + (linked ? " · " + S["coach.linked"] + ": " + linked : "");
         b.innerHTML = '<span><span class="dn">' + (r.name || "—") + '</span><br><span class="dm">' + meta + "</span></span>" +
-          '<span class="dd">' + (r.created_at || "").slice(0, 10) + "</span>";
+          '<span class="dd">' + dmy(r.created_at) + "</span>";
         b.addEventListener("click", function () { location.hash = "sub/" + r.id; });
         host.appendChild(b);
       });
@@ -1132,7 +1152,7 @@
         var lid = sm.client_id || (sm.answers && sm.answers._client) || "";
         var lnm = "";
         (state.clients || []).forEach(function (c) { if (c.id === lid) lnm = c.name; });
-        metaEl.textContent = (sm.created_at || "").slice(0, 16).replace("T", " ") + (sm.phone ? " · " + sm.phone : "") +
+        metaEl.textContent = dmy(sm.created_at) + " " + String(sm.created_at || "").slice(11, 16) + (sm.phone ? " · " + sm.phone : "") +
           (lnm ? " · " + S["coach.linked"] + ": " + lnm : "");
       }
       if (ph) {
@@ -1263,7 +1283,7 @@
   function renderDay(date) {
     dayDate = date || todayLocal();
     var row = state.checkins.filter(function (x) { return x.date === dayDate; })[0];
-    setText(q('[data-hook="dayTitle"]'), dayDate);
+    setText(q('[data-hook="dayTitle"]'), dmy(dayDate));
     var w = q('[data-hook="dayWeight"]'); if (w) w.value = row ? row.weightKg : "";
     state.dayWater = row ? (row.waterCups || 0) : 0;
     setText(q('[data-hook="dayWater"]'), state.dayWater);
