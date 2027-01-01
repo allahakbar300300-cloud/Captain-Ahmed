@@ -50,7 +50,9 @@ window.AYDataLive = (function () {
   function mapCheckin(r) {
     return {
       id: r.id, clientId: r.client_id, date: r.date, weightKg: Number(r.weight_kg),
-      waterCups: r.water_cups || 0, sleepHours: Number(r.sleep_hours || 0),
+      waterCups: r.water_cups || 0,
+      waterMl: r.water_ml != null ? Number(r.water_ml) : (Number(r.water_cups || 0) * 250),
+      sleepHours: Number(r.sleep_hours || 0),
       note: r.note || "", createdAt: r.created_at
     };
   }
@@ -160,26 +162,36 @@ window.AYDataLive = (function () {
     addCheckin: function (clientId, data) {
       var id = clientId || userId;
       if (!id) return Promise.reject(new Error("no session"));
+      var ml = Math.max(0, Math.round(Number((data && data.waterMl) != null ? data.waterMl : ((data && data.waterCups) || 0) * 250)));
       var row = {
         client_id: id,
         date: (data && data.date) || todayISO(),
         weight_kg: Number(data && data.weightKg),
-        water_cups: Number((data && data.waterCups) || 0),
+        water_cups: Math.min(40, Math.round(ml / 250)),
         sleep_hours: Number((data && data.sleepHours) || 0),
         note: (data && data.note) || ""
       };
+      var rowMl = Object.assign({}, row, { water_ml: ml });
       /* سجل واحد لكل عميل في اليوم: بنعدّل سجل النهاردة لو موجود، وبنضيف بس لو مش موجود.
          الطريقة دي شغالة سواء فيه قيد unique في قاعدة البيانات أو لسه. */
-      return sb.from("checkins").update(row).eq("client_id", id).eq("date", row.date).select()
-        .then(function (r) {
-          check(r);
-          if (r.data && r.data.length) return mapCheckin(r.data[0]);
-          return sb.from("checkins").insert(row).select().then(function (r2) {
-            check(r2);
-            return mapCheckin((r2.data || [])[0] || row);
+      function write(useMl) {
+        var payload = useMl ? rowMl : row;
+        return sb.from("checkins").update(payload).eq("client_id", id).eq("date", row.date).select()
+          .then(function (r) {
+            check(r);
+            if (r.data && r.data.length) return mapCheckin(r.data[0]);
+            return sb.from("checkins").insert(payload).select().then(function (r2) {
+              check(r2);
+              return mapCheckin((r2.data || [])[0] || payload);
+            });
           });
-        })
-        .catch(function (e) { throw fail(e); });
+      }
+      return write(true).catch(function (e) {
+        /* عمود water_ml لسه متضافش: بنحفظ بالكوب زي الأول */
+        var m = (e && (e.message || e.details || e.hint)) || "";
+        if (/water_ml/i.test(m)) return write(false);
+        throw fail(e);
+      }).catch(function (e) { throw fail(e); });
     },
 
     listPhotos: function (clientId) {

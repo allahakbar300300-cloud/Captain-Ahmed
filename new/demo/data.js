@@ -63,7 +63,7 @@ window.AYDataDemo = (function () {
         var back = (series[i].length - 1 - k) * 7 + (k === series[i].length - 1 ? lastOffset : 0);
         db.checkins.push({
           id: uid("ck"), clientId: id, date: daysAgo(back),
-          weightKg: w, waterCups: 6, sleepHours: 7, note: "", createdAt: daysAgo(back)
+          weightKg: w, waterCups: 6, waterMl: 1500, sleepHours: 7, note: "", createdAt: daysAgo(back)
         });
       });
       var labels = ["before", "week4", "after"];
@@ -141,7 +141,9 @@ window.AYDataDemo = (function () {
       var d = data.date || today();
       var row = {
         id: uid("ck"), clientId: id, date: d,
-        weightKg: Number(data.weightKg), waterCups: Number(data.waterCups || 0),
+        weightKg: Number(data.weightKg),
+      waterCups: Math.min(40, Math.round((Number(data.waterMl != null ? data.waterMl : (Number(data.waterCups || 0) * 250))) / 250)),
+      waterMl: Math.max(0, Math.round(Number(data.waterMl != null ? data.waterMl : (Number(data.waterCups || 0) * 250)))),
         sleepHours: Number(data.sleepHours || 0), note: data.note || "", createdAt: new Date().toISOString()
       };
       /* سجل واحد لكل عميل في اليوم: لو موجود بنحدّثه */

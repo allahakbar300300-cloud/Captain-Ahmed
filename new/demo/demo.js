@@ -47,7 +47,15 @@
       "today.edit": "تعديل سجل النهاردة",
       "trend.water": "الماء آخر ٧ أيام",
       "trend.sleep": "النوم آخر ٧ أيام",
-      "photos.compare": "الأول ضد الآخر",
+      "photos.strip": "شريط التطور",
+      "photos.stripHint": "صورك بالترتيب بالتاريخ. دوس على صورة عشان تقارنها بتانية.",
+      "photos.compareHint": "دوس على صورة تانية عشان تتحط جنبها",
+      "photos.unitMl": "مل",
+      "photos.unitL": "لتر",
+      "photos.unitCup": "كوب",
+      "photos.unitG": "جرام",
+      "water.now": "الماء",
+      "photos.compare": "المقارنة",
       "photos.first": "أول صورة",
       "photos.last": "آخر صورة",
       "photos.leadLive": "صورك عبر الأسابيع، بالأيام. تحت كل صورة تاريخها.",
@@ -221,7 +229,15 @@
       "today.edit": "Edit today’s entry",
       "trend.water": "Water, last 7 days",
       "trend.sleep": "Sleep, last 7 days",
-      "photos.compare": "First vs latest",
+      "photos.strip": "Progress strip",
+      "photos.stripHint": "Your photos in date order. Tap one to compare it with another.",
+      "photos.compareHint": "Tap another photo to put it beside it",
+      "photos.unitMl": "ml",
+      "photos.unitL": "L",
+      "photos.unitCup": "cup",
+      "photos.unitG": "g",
+      "water.now": "Water",
+      "photos.compare": "Compare",
       "photos.first": "First photo",
       "photos.last": "Latest photo",
       "photos.leadLive": "Your photos over the weeks, by date. Each one is captioned with its day.",
@@ -397,8 +413,43 @@
     "كل شاشة: السيرفر بيتأكد مين اللي بيسأل في كل طلب، ويرفض أي حاجة برة سجلات الشخص نفسه."
   ];
 
-  var state = { client: null, checkins: [], photos: [], plan: null, clients: [], summary: { totalClients: 0, checkinsToday: 0 }, cur: null, water: 0, subs: [], sub: null, invite: null, inviteState: "", approved: true, mode: "demo", session: null, coach: false };
+  var state = { client: null, checkins: [], photos: [], plan: null, clients: [], summary: { totalClients: 0, checkinsToday: 0 }, cur: null, water: 0, waterMl: 0, dayWaterMl: 0, cmpA: null, cmpB: null, subs: [], sub: null, invite: null, inviteState: "", approved: true, mode: "demo", session: null, coach: false };
   var selectedClientId = null;
+
+  /* الماء بأي وحدة: بنحسبه بالملي جوه، وبينعرض بالوحدة اللي هو اختارها */
+  var WATER_UNITS = [
+    { k: "ml", ml: 1, key: "photos.unitMl" },
+    { k: "l", ml: 1000, key: "photos.unitL" },
+    { k: "cup", ml: 250, key: "photos.unitCup" },
+    { k: "g", ml: 1, key: "photos.unitG" }
+  ];
+  function waterUnit() {
+    var k = "ml";
+    try { k = localStorage.getItem("ay-water-unit") || "ml"; } catch (e) {}
+    for (var i = 0; i < WATER_UNITS.length; i++) if (WATER_UNITS[i].k === k) return WATER_UNITS[i];
+    return WATER_UNITS[0];
+  }
+  function setWaterUnit(k) { try { localStorage.setItem("ay-water-unit", k); } catch (e) {} }
+  function mlToUnit(ml, u) { return Math.round((Number(ml) || 0) / u.ml * 10) / 10; }
+  function unitToMl(v, u) { return Math.max(0, Math.round((Number(v) || 0) * u.ml)); }
+  function fmtWater(ml) {
+    var u = waterUnit();
+    return mlToUnit(ml, u) + " " + S[u.key];
+  }
+  function renderWaterUnits(host, onPick) {
+    if (!host) return;
+    var u = waterUnit();
+    host.innerHTML = "";
+    WATER_UNITS.forEach(function (x) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "du" + (x.k === u.k ? " is-on" : "");
+      b.textContent = S[x.key];
+      b.setAttribute("aria-pressed", x.k === u.k ? "true" : "false");
+      b.addEventListener("click", function () { setWaterUnit(x.k); onPick(); });
+      host.appendChild(b);
+    });
+  }
 
   /* تاريخ النهاردة بتوقيت الجهاز نفسه — toISOString بيحسب UTC، وبعد نص الليل في مصر
      بيبقى لسه يوم فات، فتسجيل النهاردة كان بيتكتب على يوم تاني */
@@ -931,7 +982,11 @@
     setText(q('[data-hook="weightDelta"]'), (last != null && first != null) ? (last - first > 0 ? "+" : "") + fmt(last - first) + " " + S.kg : "—");
     var todayRow = state.checkins.filter(function (x) { return x.date === todayLocal(); })[0];
     state.water = todayRow ? todayRow.waterCups : 0;
-    setText(q('[data-hook="water"]'), state.water);
+    state.waterMl = todayRow ? (todayRow.waterMl != null ? todayRow.waterMl : (todayRow.waterCups || 0) * 250) : 0;
+    setText(q('[data-hook="water"]'), fmtWater(state.waterMl));
+    var wIn = q('[data-hook="inWaterVal"]');
+    if (wIn) wIn.value = state.waterMl ? mlToUnit(state.waterMl, waterUnit()) : "";
+    renderWaterUnits(q('[data-hook="waterUnits"]'), function () { renderHome(); });
     setText(q('[data-hook="sleep"]'), todayRow ? fmt(todayRow.sleepHours) : "0");
     var allDates = state.checkins.map(function (x) { return x.date; });
     chart(q('[data-hook="chart"]'), w, { labels: allDates, onPick: function (d) { location.hash = "day/" + d; route(); } });
@@ -950,8 +1005,9 @@
     if (bar) {
       bar.hidden = !todayRow;
       if (todayRow) {
+        var tMl = todayRow.waterMl != null ? todayRow.waterMl : (todayRow.waterCups || 0) * 250;
         setText(q('[data-hook="todayText"]'), S["today.title"] + " · " + fmt(todayRow.weightKg) + " " + S.kg +
-          " · " + (todayRow.waterCups || 0) + " " + S["home.waterUnit"] + " · " + fmt(todayRow.sleepHours) + " " + S["home.sleepUnit"]);
+          " · " + fmtWater(tMl) + " · " + fmt(todayRow.sleepHours) + " " + S["home.sleepUnit"]);
       }
     }
 
@@ -961,7 +1017,11 @@
     setText(q('[data-hook="sleepTrendTitle"]'), S["trend.sleep"]);
     var recentDates = recent.map(function (x) { return x.date; });
     var pickDay = function (d) { location.hash = "day/" + d; route(); };
-    chart(q('[data-hook="waterChart"]'), recent.map(function (x) { return Number(x.waterCups) || 0; }), { labels: recentDates, onPick: pickDay, title: S["trend.water"] });
+    var wu = waterUnit();
+    chart(q('[data-hook="waterChart"]'), recent.map(function (x) {
+      var ml = x.waterMl != null ? x.waterMl : (Number(x.waterCups) || 0) * 250;
+      return mlToUnit(ml, wu);
+    }), { labels: recentDates, onPick: pickDay, title: S["trend.water"] + " (" + S[wu.key] + ")" });
     chart(q('[data-hook="sleepChart"]'), recent.map(function (x) { return Number(x.sleepHours) || 0; }), { labels: recentDates, onPick: pickDay, title: S["trend.sleep"] });
 
     /* قايمة الأيام: كل يوم مسجل بتاريخه، والدوس عليه بيفتح تفاصيله */
@@ -977,8 +1037,9 @@
         b.type = "button";
         b.className = "dday";
         b.setAttribute("data-day", x.date);
+        var rowMl = x.waterMl != null ? x.waterMl : (Number(x.waterCups) || 0) * 250;
         b.innerHTML = '<span class="dday__d">' + dmy(x.date) + "</span>" +
-          '<span class="dday__m">' + fmt(x.weightKg) + " " + S.kg + " · " + (x.waterCups || 0) + " " + S["home.waterUnit"] +
+          '<span class="dday__m">' + fmt(x.weightKg) + " " + S.kg + " · " + fmtWater(rowMl) +
           " · " + fmt(x.sleepHours) + " " + S["home.sleepUnit"] + "</span>";
         b.addEventListener("click", function () { location.hash = "day/" + x.date; route(); });
         dl.appendChild(b);
@@ -992,24 +1053,64 @@
     /* في الوضع الحقيقي الكلام عن صورك إنت، مش عن النموذج */
     var lead = q('[data-screen="photos"] .muted.small');
     if (lead && state.mode === "live") lead.textContent = S["photos.leadLive"];
+
+    var list = (state.photos || []).slice().sort(function (a, b) {
+      return String(a.takenAt || "") < String(b.takenAt || "") ? -1 : 1;
+    });
+    var stripCard = q('[data-hook="photoStripCard"]');
+    var strip = q('[data-hook="photoStrip"]');
+    if (stripCard) stripCard.hidden = list.length < 2;
+    if (strip) {
+      strip.innerHTML = "";
+      if (list.length >= 2) {
+        list.forEach(function (ph) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "dstrip__item" +
+            (state.cmpA === ph.id || state.cmpB === ph.id ? " is-picked" : "");
+          var im = document.createElement("img");
+          im.src = ph.storagePath; im.alt = ""; im.loading = "lazy";
+          var dt = document.createElement("span");
+          dt.textContent = dmy(ph.takenAt);
+          b.appendChild(im); b.appendChild(dt);
+          b.addEventListener("click", function () {
+            if (!state.cmpA) { state.cmpA = ph.id; }
+            else if (!state.cmpB && ph.id !== state.cmpA) { state.cmpB = ph.id; }
+            else { state.cmpA = ph.id; state.cmpB = null; }
+            renderPhotos();
+          });
+          strip.appendChild(b);
+        });
+      }
+    }
+
     var card = q('[data-hook="photosCompare"]');
     var host = q('[data-hook="photosCompareGrid"]');
     if (!card || !host) return;
     host.innerHTML = "";
-    var list = state.photos || [];
-    card.hidden = list.length < 2;
-    if (list.length < 2) return;
-    [[S["photos.first"], list[0]], [S["photos.last"], list[list.length - 1]]].forEach(function (pair) {
+    if (list.length < 2) { card.hidden = true; return; }
+    card.hidden = false;
+    var byId = {};
+    list.forEach(function (x) { byId[x.id] = x; });
+    var A = byId[state.cmpA] || list[0];
+    var B = byId[state.cmpB] || list[list.length - 1];
+    [[S["photos.first"], A], [S["photos.last"], B]].forEach(function (pair) {
       var fig = document.createElement("figure");
       fig.className = "dphoto";
       var img = document.createElement("img");
       img.src = pair[1].storagePath; img.alt = pair[0]; img.loading = "lazy";
       var cap = document.createElement("figcaption");
       var dt = pair[1].takenAt ? dmy(pair[1].takenAt) : "";
-      cap.textContent = pair[0] + (dt ? " · " + dt : "");
+      var kg = "";
+      (state.checkins || []).forEach(function (c) {
+        if (c.date === String(pair[1].takenAt || "").slice(0, 10)) kg = " · " + fmt(c.weightKg) + " " + S.kg;
+      });
+      cap.textContent = (dt ? dt : pair[0]) + kg;
       fig.appendChild(img); fig.appendChild(cap);
       host.appendChild(fig);
     });
+    var hint = q('[data-hook="photosCompareHint"]');
+    if (hint) hint.textContent = (state.cmpA && state.cmpB) ? "" : S["photos.compareHint"];
   }
 
   function renderPlan() {
@@ -1286,7 +1387,10 @@
     setText(q('[data-hook="dayTitle"]'), dmy(dayDate));
     var w = q('[data-hook="dayWeight"]'); if (w) w.value = row ? row.weightKg : "";
     state.dayWater = row ? (row.waterCups || 0) : 0;
-    setText(q('[data-hook="dayWater"]'), state.dayWater);
+    state.dayWaterMl = row ? (row.waterMl != null ? row.waterMl : (row.waterCups || 0) * 250) : 0;
+    var dIn = q('[data-hook="dayWaterVal"]');
+    if (dIn) dIn.value = state.dayWaterMl ? mlToUnit(state.dayWaterMl, waterUnit()) : "";
+    renderWaterUnits(q('[data-hook="dayWaterUnits"]'), function () { renderDay(dayDate); });
     var sl = q('[data-hook="daySleep"]'); if (sl) sl.value = row ? row.sleepHours : "";
     var nt = q('[data-hook="dayNote"]'); if (nt) nt.value = row ? (row.note || "") : "";
     var saved = q('[data-hook="daySaved"]'); if (saved) saved.hidden = true;
@@ -1325,8 +1429,10 @@
         var sl = parseFloat((q('[data-hook="daySleep"]') || {}).value);
         var nt = (q('[data-hook="dayNote"]') || {}).value || "";
         daySave.disabled = true;
+        var dRaw = parseFloat((q('[data-hook="dayWaterVal"]') || {}).value);
+        var dMl = unitToMl(isNaN(dRaw) ? 0 : dRaw, waterUnit());
         window.AYData.addCheckin(null, {
-          date: dayDate, weightKg: isNaN(w) ? 0 : w, waterCups: state.dayWater || 0,
+          date: dayDate, weightKg: isNaN(w) ? 0 : w, waterMl: dMl, waterCups: Math.round(dMl / 250),
           sleepHours: isNaN(sl) ? 0 : sl, note: nt.trim()
         }).then(function () { return loadClient(); }).then(function () {
           renderDay(dayDate);
@@ -1565,9 +1671,11 @@
         var done = function (okFlag) {
           if (note) { note.hidden = false; note.textContent = okFlag ? (already ? S["log.savedEdit"] : S["log.saved"]) : S.notSaved; }
         };
+        var wRaw = parseFloat((q('[data-hook="inWaterVal"]') || {}).value);
+        var mlNow = unitToMl(isNaN(wRaw) ? 0 : wRaw, waterUnit());
         window.AYData.addCheckin(null, {
           weightKg: isNaN(wv) ? (state.checkins.length ? state.checkins[state.checkins.length - 1].weightKg : 0) : wv,
-          waterCups: state.water, sleepHours: isNaN(sv) ? 0 : sv,
+          waterMl: mlNow, waterCups: Math.round(mlNow / 250), sleepHours: isNaN(sv) ? 0 : sv,
           note: (noteIn && noteIn.value || "").trim()
         }).then(function () {
           var f = pi && pi.files && pi.files[0];

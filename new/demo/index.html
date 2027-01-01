@@ -142,7 +142,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
       <label class="dlabel" data-t="log.weight"></label>
       <input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="inWeight" placeholder="82.0">
       <label class="dlabel" data-t="log.water"></label>
-      <div class="dstepper"><button type="button" class="dstep" data-water="-1">−</button><b data-hook="inWater">0</b><button type="button" class="dstep" data-water="1">+</button><span class="muted small" data-t="log.cups"></span></div>
+      <div class="dwater">
+        <input class="dinput dwater__val" type="number" step="0.1" min="0" inputmode="decimal" data-hook="inWaterVal">
+        <div class="dwater__units" data-hook="waterUnits"></div>
+      </div>
       <label class="dlabel" data-t="log.sleep"></label>
       <input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="inSleep" placeholder="7">
       <label class="dlabel" data-t="log.note"></label>
@@ -158,8 +161,14 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
   <section class="screen" data-screen="photos">
     <h1 class="dtitle" data-t="photos.h1"></h1>
     <p class="muted small" data-t="photos.lead"></p>
+    <div class="card" data-hook="photoStripCard" hidden>
+      <b data-t="photos.strip"></b>
+      <p class="muted small" data-t="photos.stripHint"></p>
+      <div class="dstrip" data-hook="photoStrip"></div>
+    </div>
     <div class="card dcompare" data-hook="photosCompare" hidden>
       <b data-t="photos.compare"></b>
+      <p class="muted small" data-hook="photosCompareHint"></p>
       <div class="dgrid" data-hook="photosCompareGrid"></div>
     </div>
     <div class="dgrid" data-hook="photos"></div>
@@ -290,7 +299,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
       <label class="dlabel" data-t="log.weight"></label>
       <input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="dayWeight">
       <label class="dlabel" data-t="log.water"></label>
-      <div class="dstepper"><button type="button" class="dstep" data-daywater="-1">−</button><b data-hook="dayWater">0</b><button type="button" class="dstep" data-daywater="1">+</button><span class="muted small" data-t="log.cups"></span></div>
+      <div class="dwater">
+        <input class="dinput dwater__val" type="number" step="0.1" min="0" inputmode="decimal" data-hook="dayWaterVal">
+        <div class="dwater__units" data-hook="dayWaterUnits"></div>
+      </div>
       <label class="dlabel" data-t="log.sleep"></label>
       <input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="daySleep">
       <label class="dlabel" data-t="log.note"></label>

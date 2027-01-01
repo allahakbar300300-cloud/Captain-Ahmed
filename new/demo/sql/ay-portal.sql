@@ -256,3 +256,13 @@ create policy checkins_delete on public.checkins for delete to authenticated
 select 'coach delete policies' as item,
        coalesce((select string_agg(policyname, ', ' order by policyname) from pg_policies
                   where schemaname='public' and cmd='DELETE' and tablename in ('clients','checkins')), 'MISSING') as value;
+
+-- =========================================================
+-- الماء بأي وحدة: بنحفظ المقدار بالملي في العمود الجديد
+-- (الكوب لسه بيتحفظ في water_cups عشان الحسابات القديمة تفضل شغالة)
+-- =========================================================
+alter table public.checkins add column if not exists water_ml integer;
+
+select 'water_ml column' as item,
+       coalesce((select 'ok' from information_schema.columns
+                  where table_schema='public' and table_name='checkins' and column_name='water_ml'), 'MISSING') as value;
