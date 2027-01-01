@@ -766,7 +766,7 @@
     host.innerHTML = "";
     (list || []).forEach(function (p) {
       var fig = document.createElement("figure");
-      fig.className = "dphoto";
+      fig.className = "dphoto" + (onDelete ? " dphoto--acts" : "");
       var img = document.createElement("img");
       img.src = p.storagePath; img.alt = labelOf(p.label); img.loading = "lazy";
       var cap = document.createElement("figcaption");

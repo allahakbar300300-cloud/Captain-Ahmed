@@ -197,3 +197,9 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 .ddanger__go{background:#d9534f;border-color:#d9534f;color:#fff}
 .ddanger__go[disabled]{opacity:.5;cursor:not-allowed}
 .dwho{display:block;font-size:.82rem;color:var(--muted);margin-top:2px}
+
+/* صورة عليها زرار مسح: الكلام بينزل تحت الصورة، مش فوقها */
+.dphoto.dphoto--acts{aspect-ratio:auto;background:transparent;overflow:visible;display:block}
+.dphoto.dphoto--acts img{height:auto;aspect-ratio:3/4;border-radius:12px;object-fit:cover}
+.dphoto.dphoto--acts figcaption{position:static;inset:auto;margin-top:6px;background:transparent;color:var(--muted);
+  padding:0;border-radius:0;font-size:.72rem;line-height:1.6;white-space:normal;display:block}
