@@ -88,6 +88,9 @@
       "period.from": "من",
       "period.to": "إلى",
       "period.empty": "مفيش تسجيلات في الفترة دي.",
+      "period.weight": "الوزن",
+      "period.waterShort": "الماء",
+      "period.sleepShort": "النوم",
       "client.save": "احفظ البيانات",
       "client.saved": "اتحفظت ✓",
       "client.dangerTitle": "حذف العميل",
@@ -367,6 +370,9 @@
       "period.from": "From",
       "period.to": "To",
       "period.empty": "No entries in this period.",
+      "period.weight": "Weight",
+      "period.waterShort": "Water",
+      "period.sleepShort": "Sleep",
       "client.save": "Save details",
       "client.saved": "Saved ✓",
       "client.dangerTitle": "Delete client",
@@ -1529,16 +1535,22 @@
 
     /* ترند الماء والنوم */
     var recent = inRangeH;
-    setText(q('[data-hook="waterTrendTitle"]'), S["trend.water"]);
-    setText(q('[data-hook="sleepTrendTitle"]'), S["trend.sleep"]);
+    /* عنوان كل رسم بيقول الفترة اللي معروضة */
+    var perName = homePeriod.mode === "week" ? S["period.week"]
+      : homePeriod.mode === "month" ? S["period.month"]
+      : homePeriod.mode === "year" ? S["period.year"]
+      : dmy(hpFrom) + " – " + dmy(hpTo);
+    setText(q('[data-hook="homeChartTitle"]'), S["period.weight"] + " · " + perName);
+    setText(q('[data-hook="waterTrendTitle"]'), S["period.waterShort"] + " · " + perName);
+    setText(q('[data-hook="sleepTrendTitle"]'), S["period.sleepShort"] + " · " + perName);
     var recentDates = recent.map(function (x) { return x.date; });
     var pickDay = function (d) { location.hash = "day/" + d; route(); };
     var wu = waterUnit();
     chart(q('[data-hook="waterChart"]'), recent.map(function (x) {
       var ml = x.waterMl != null ? x.waterMl : (Number(x.waterCups) || 0) * 250;
       return mlToUnit(ml, wu);
-    }), { labels: recentDates, onPick: pickDay, title: S["trend.water"] + " (" + S[wu.key] + ")" });
-    chart(q('[data-hook="sleepChart"]'), recent.map(function (x) { return Number(x.sleepHours) || 0; }), { labels: recentDates, onPick: pickDay, title: S["trend.sleep"] });
+    }), { labels: recentDates, onPick: pickDay, title: S["period.waterShort"] + " (" + S[wu.key] + ")" });
+    chart(q('[data-hook="sleepChart"]'), recent.map(function (x) { return Number(x.sleepHours) || 0; }), { labels: recentDates, onPick: pickDay, title: S["period.sleepShort"] });
 
     /* قايمة الأيام: كل يوم مسجل بتاريخه، والدوس عليه بيفتح تفاصيله */
     var dl = q('[data-hook="dayList"]');
