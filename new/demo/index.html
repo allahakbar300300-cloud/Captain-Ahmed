@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ay-build" content="20270103e">
+<meta name="ay-build" content="20270103f">
 <script>
 /* GitHub Pages بيخزن الصفحه عشر دقايق، فالمتصفح ممكن يفضل على نسخه قديمه.
    السكربت ده بيسأل السيرفر عن رقم النسخه الحالي، ولو مختلف بيعيد التحميل بعنوان جديد
    عشان يجيب الصفحه والملفات الجديده — مرة واحدة لكل نسخه، عشان ميعملش لوب. */
 (function () {
-  var BUILD = "20270103e";
+  var BUILD = "20270103f";
   window.AY_BUILD = BUILD;
   try {
     var url = "index.html?_=" + Date.now();
@@ -27,8 +27,8 @@
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=20270103e">
-<link rel="stylesheet" href="demo.css?v=20270103e">
+<link rel="stylesheet" href="../assets/style.css?v=20270103f">
+<link rel="stylesheet" href="demo.css?v=20270103f">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -324,6 +324,7 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
       <div><b data-hook="cName"></b><div class="muted small" data-hook="cMeta"></div></div>
     </div>
     <p class="note" data-hook="cAvatarMsg" hidden></p>
+    <div class="dduo">
     <div class="card ddetails">
       <b data-t="client.detailsTitle"></b>
       <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span data-t="client.name"></span></span><b data-hook="cdName">—</b></div>
@@ -334,6 +335,7 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
     <div class="card">
       <b data-t="client.assessTitle"></b>
       <div class="dsubs" data-hook="cAssess"></div>
+    </div>
     </div>
     <div class="dstats">
       <div class="card dstat"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 16 0v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M12 13l3-3"/></svg><span data-t="home.weight"></span></span><b data-hook="cWeight" dir="ltr">—</b><em data-hook="cDelta" dir="ltr">—</em></div>
@@ -459,10 +461,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20270103e"></script>
-<script src="../assets/assessment.js?v=20270103e"></script>
-<script src="data.js?v=20270103e"></script>
-<script src="data-supabase.js?v=20270103e"></script>
-<script src="demo.js?v=20270103e"></script>
+<script src="supabase-config.js?v=20270103f"></script>
+<script src="../assets/assessment.js?v=20270103f"></script>
+<script src="data.js?v=20270103f"></script>
+<script src="data-supabase.js?v=20270103f"></script>
+<script src="demo.js?v=20270103f"></script>
 </body>
 </html>
