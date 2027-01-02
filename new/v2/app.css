@@ -485,3 +485,30 @@ tr:hover .row-act,.row:hover .row-act{opacity:1}
   .photos{grid-template-columns:repeat(2,minmax(0,1fr))}
   .daynav h1{min-width:120px;font-size:15px}
 }
+
+.lrow__lb{display:none;font-size:9px;font-weight:800;color:var(--mut-2)}
+@media (max-width:720px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:10px 12px}
+  .kpi__v{font-size:20px}
+  .kpi__k{font-size:9.5px;letter-spacing:0}
+  .kpi__s{font-size:9px;line-height:1.35}
+  .kpis .kpi:last-child{grid-column:1/-1}
+  .ledger__head{display:none!important}
+  .ledger .card__h{flex-wrap:wrap;gap:8px 10px;padding:10px 12px}
+  .ledger .card__h h3{font-size:12px}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;margin-inline-start:0!important}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:0 0 auto;padding:8px 9px;font-size:11px}
+  .search{flex:1 1 100%;order:3}
+  .search input{width:100%}
+  .lrow{grid-template-columns:auto 1fr!important;grid-template-areas:"who state" "last last" "w acts";
+    gap:8px 10px;padding:12px 14px;align-items:center}
+  .lrow__who{grid-area:who}
+  .lrow__last{grid-area:last;display:flex;gap:7px;align-items:baseline;font-size:11px}
+  .lrow__last span{display:inline}
+  .lrow__w{grid-area:w;display:flex;gap:7px;align-items:baseline;font-size:12px}
+  .lrow__acts{grid-area:acts;justify-self:end}
+  .lrow>*:nth-child(4){grid-area:state;justify-self:end;align-self:center}
+  .lrow__lb{display:inline}
+}

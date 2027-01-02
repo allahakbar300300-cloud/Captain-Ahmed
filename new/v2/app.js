@@ -234,8 +234,10 @@
           '<div class="lrow__who"><div class="avatar">' + esc(initials(c.name)) + "</div>" +
             '<div style="min-width:0"><div class="lrow__nm">' + esc(c.name || "—") + "</div>" +
             '<div class="lrow__mt">' + esc((c.age || "—") + " · " + (c.heightCm || "—") + " " + (state.lang === "ar" ? "سم" : "cm")) + "</div></div></div>" +
-          '<div class="lrow__last">' + esc(lc ? dmy(lc.date) : "—") + "<span>" + esc(ago(lc && lc.date)) + "</span></div>" +
-          '<div class="lrow__w num">' + (lc && lc.weightKg ? esc(lc.weightKg) + " " + esc(t("ui.kg")) : "—") + "</div>" +
+          '<div class="lrow__last"><span class="lrow__lb">' + esc(t("coach.colLast")) + "</span>" + esc(lc ? dmy(lc.date) : "—") +
+            "<span>" + esc(ago(lc && lc.date)) + "</span></div>" +
+          '<div class="lrow__w num"><span class="lrow__lb">' + esc(t("coach.colWeight")) + "</span>" +
+            (lc && lc.weightKg ? esc(lc.weightKg) + " " + esc(t("ui.kg")) : "—") + "</div>" +
           '<div>' + (c.approved === false
             ? '<span class="chip chip--warn chip--dot">' + esc(t("coach.stateWait")) + "</span>"
             : '<span class="chip chip--acc chip--dot">' + esc(t("coach.stateOn")) + "</span>") + "</div>" +
@@ -264,7 +266,7 @@
           '<div class="lrow__who"><div class="avatar">' + esc(initials(i.name)) + "</div>" +
             '<div style="min-width:0"><div class="lrow__nm">' + esc(i.name || "—") + "</div>" +
             '<div class="lrow__mt" dir="ltr">' + esc(i.phone || "") + "</div></div></div>" +
-          '<div class="lrow__last">' + esc(dmy(i.created_at)) + "</div>" +
+          '<div class="lrow__last"><span class="lrow__lb">' + esc(t("coach.colLast")) + "</span>" + esc(dmy(i.created_at)) + "</div>" +
           '<div class="lrow__w"></div>' +
           '<div><span class="chip ' + (live ? "chip--acc" : "") + ' chip--dot">' +
             esc(live ? t("coach.invLive") : (i.used_at ? t("coach.invUsed") : t("coach.invDead"))) + "</span></div>" +
@@ -286,7 +288,7 @@
         '<div class="lrow__who"><div class="avatar"><svg class="i" style="width:14px;height:14px"><use href="#i-doc"/></svg></div>' +
           '<div style="min-width:0"><div class="lrow__nm">' + esc(s.name || "—") + "</div>" +
           '<div class="lrow__mt" dir="ltr">' + esc(s.phone || "") + "</div></div></div>" +
-        '<div class="lrow__last">' + esc(dmy(s.created_at)) + "</div>" +
+        '<div class="lrow__last"><span class="lrow__lb">' + esc(t("coach.colLast")) + "</span>" + esc(dmy(s.created_at)) + "</div>" +
         '<div class="lrow__w"></div>' +
         '<div><span class="chip">' + esc(s.lang === "en" ? "EN" : "AR") + "</span></div>" +
         '<div class="lrow__acts"><button><svg class="i"><use href="#i-back"/></svg></button></div>';
