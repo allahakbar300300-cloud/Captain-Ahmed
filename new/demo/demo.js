@@ -140,6 +140,9 @@
       "coach.subs": "التقييمات اللي وصلت من الموقع",
       "coach.subsHint": "كل تقييم بيوصل بإجاباته وصوره. دوس على أي واحد تشوفه كامل.",
       "sub.deleteAsk": "متأكد إنك عايز تمسح تقييم {name} خالص؟ ده بيمسح إجاباته وصوره.",
+      "client.assessTitle": "تقييم العميل",
+      "sub.none": "العميل ده مابعتش تقييم لسه.",
+      "sub.openOne": "افتح التقييم",
       "sub.deletedLine": "اتمسح التقييم: {photos} صورة معاه. مش هيرجع تاني.",
       "sub.photos": "صور التقييم",
       "sub.answers": "الإجابات",
@@ -364,6 +367,9 @@
       "coach.subs": "Assessments submitted on the site",
       "coach.subsHint": "Each assessment arrives with its answers and photos. Tap one to open it.",
       "sub.deleteAsk": "Delete this assessment completely? This removes the answers and the photos.",
+      "client.assessTitle": "Client assessment",
+      "sub.none": "This client has not sent an assessment yet.",
+      "sub.openOne": "Open the assessment",
       "sub.deletedLine": "Assessment deleted: {photos} photos went with it. It cannot be undone.",
       "sub.photos": "Assessment photos",
       "sub.answers": "Answers",
@@ -1890,8 +1896,9 @@
     if (state.mode === "live" && !state.coach) { location.hash = "home"; return Promise.resolve(); }
     var id = selectedClientId || (state.coach && state.clients[0] && state.clients[0].id);
     if (!id) return Promise.resolve();
-    return Promise.all([window.AYData.getClient(id), window.AYData.listCheckins(id), window.AYData.listPhotos(id)]).then(function (res) {
-      var c = res[0] || {}, cks = res[1] || [], ph = res[2] || [];
+    return Promise.all([window.AYData.getClient(id), window.AYData.listCheckins(id), window.AYData.listPhotos(id),
+      window.AYData.listSubmissions().catch(function () { return []; })]).then(function (res) {
+      var c = res[0] || {}, cks = res[1] || [], ph = res[2] || [], subsAll = res[3] || [];
       /* ترتيب الأيام من الأقدم للأحدث عشان الرسم وآخر تسجيل يطلعوا صح */
       cks = cks.slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
       setText(q('[data-hook="cName"]'), c.name || "—");
@@ -1935,6 +1942,38 @@
         }, 90);
       }
       renderClientPending(c);
+
+      /* تقييم العميل جوه ملفه: زرار بيفتحه، وزرار مسح لو عايز يشيله */
+      var ahost = q('[data-hook="cAssess"]');
+      if (ahost) {
+        ahost.innerHTML = "";
+        var mine = subsAll.filter(function (x) { return x.client_id === id; });
+        if (!mine.length) {
+          ahost.innerHTML = '<p class="muted small">' + S["sub.none"] + "</p>";
+        } else {
+          mine.forEach(function (x) {
+            var wrapA = document.createElement("div");
+            wrapA.className = "dclientrow";
+            var ab = document.createElement("button");
+            ab.type = "button";
+            ab.className = "dclient";
+            ab.innerHTML = '<span class="dassess__ico">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1Z"/><path d="M8 11h8M8 15h5"/></svg></span>' +
+              '<span><span class="dn">' + S["sub.openOne"] + '</span><br><span class="dm">' + dmy(x.created_at) + (x.name ? " · " + x.name : "") + "</span></span>";
+            ab.addEventListener("click", function () { location.hash = "sub/" + x.id; route(); });
+            wrapA.appendChild(ab);
+            wrapA.appendChild(rowActions(null, function () {
+              askDelete(wrapA, (x.name || S["client.assessTitle"]), function (box) {
+                window.AYDataLive.deleteSubmission(x.id).then(function (r2) {
+                  if (box.parentNode) box.parentNode.removeChild(box);
+                  coachNotice(S["sub.deletedLine"].replace("{photos}", (r2 && r2.photos) || 0));
+                  renderClient();
+                }, function () { if (box.parentNode) box.parentNode.removeChild(box); });
+              });
+            }));
+            ahost.appendChild(wrapA);
+          });
+        }
+      }
       var w = cks.map(function (x) { return x.weightKg; });
       var last = w[w.length - 1], first = w[0];
       setText(q('[data-hook="cWeight"]'), last != null ? fmt(last) + " " + S.kg : "—");

@@ -290,3 +290,9 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 .dclientrow .drowacts{gap:4px}
 .dclientrow .diconbtn{width:34px;height:34px;border-radius:10px}
 .dclientrow .diconbtn svg{width:16px;height:16px}
+
+/* أيقونة التقييم جوه ملف العميل */
+.dassess__ico{flex:none;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:10px;background:var(--green-soft);color:var(--forest)}
+[data-theme="dark"] .dassess__ico{color:var(--green)}
+.dassess__ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
