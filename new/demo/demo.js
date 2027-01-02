@@ -127,6 +127,37 @@
       "pg.calLeft": "فاضل {x} كالوري في هدف النهاردة.",
       "pg.calDone": "وصلت لهدف الكالوري النهاردة.",
       "pg.noWeight": "لسه مفيش وزن مسجل.",
+      "pg.tagline": "كُل صح · عيش أحسن",
+      "pg.script": "صحتك.\nتقدمك.\nرحلتك.",
+      "pg.sideMeta": "عميل · متابعة كاملة",
+      "pg.menuOverview": "نظرة عامة",
+      "pg.menuNutrition": "التغذية",
+      "pg.menuMeas": "المقاسات",
+      "pg.menuProgress": "البروجريس",
+      "pg.menuGoals": "الأهداف",
+      "pg.menuSettings": "الإعدادات",
+      "pg.hello": "صباح الخير،",
+      "pg.helloSub": "خلّي كل يوم خطوة ناحية هدفك",
+      "pg.hint": "دوس على أي رقم تعدله في مكانه",
+      "pg.onTarget": "على الهدف",
+      "pg.ofGoal": "من الهدف",
+      "pg.streak": "{x} يوم متواصل",
+      "pg.goalPill": "هدفك {x}",
+      "pg.noRange": "مفيش تسجيلات",
+      "pg.lastMeasure": "آخر قياس مسجل",
+      "pg.noMeasure": "لسه مفيش قياس",
+      "pg.kcal": "كالوري",
+      "pg.height": "الطول",
+      "pg.chestShort": "الصدر",
+      "pg.hipsShort": "الأرداف",
+      "pg.armsShort": "الذراع",
+      "pg.thighsShort": "الفخذ",
+      "pg.addWeight": "+ سجّل وزنك",
+      "pg.photoTitle": "عادات صغيرة كل يوم بتعمل فرق كبير",
+      "pg.photoSub": "نازل {x} من أول الرحلة · كمّل بنفس الروتين",
+      "pg.photoSubNone": "كمّل بنفس الروتين وكل يوم بيفرق",
+      "pg.keepGoing": "كمّل كده وكمّل نفس الروتين",
+      "pg.keepGoingBtn": "يلا نكمل",
       "period.week": "أسبوع",
       "period.month": "شهر",
       "period.year": "سنة",
@@ -459,6 +490,37 @@
       "pg.calLeft": "{x} kcal left in today's target.",
       "pg.calDone": "Calorie target reached today.",
       "pg.noWeight": "No weight logged yet.",
+      "pg.tagline": "Eat smart · live better",
+      "pg.script": "Your health.\nYour progress.\nYour journey.",
+      "pg.sideMeta": "Client · full follow-up",
+      "pg.menuOverview": "Overview",
+      "pg.menuNutrition": "Nutrition",
+      "pg.menuMeas": "Measurements",
+      "pg.menuProgress": "Progress",
+      "pg.menuGoals": "Goals",
+      "pg.menuSettings": "Settings",
+      "pg.hello": "Good morning,",
+      "pg.helloSub": "Keep every day a step towards your goal",
+      "pg.hint": "Tap any number to edit it here",
+      "pg.onTarget": "on target",
+      "pg.ofGoal": "of goal",
+      "pg.streak": "{x} days in a row",
+      "pg.goalPill": "Goal {x}",
+      "pg.noRange": "No check-ins yet",
+      "pg.lastMeasure": "Last measurement",
+      "pg.noMeasure": "No measurement yet",
+      "pg.kcal": "kcal",
+      "pg.height": "Height",
+      "pg.chestShort": "Chest",
+      "pg.hipsShort": "Hips",
+      "pg.armsShort": "Arms",
+      "pg.thighsShort": "Thighs",
+      "pg.addWeight": "+ Log weight",
+      "pg.photoTitle": "Small daily habits make a big difference",
+      "pg.photoSub": "Down {x} since the start · keep the same routine",
+      "pg.photoSubNone": "Keep the same routine, every day counts",
+      "pg.keepGoing": "Keep going, same routine",
+      "pg.keepGoingBtn": "Keep going",
       "period.week": "Week",
       "period.month": "Month",
       "period.year": "Year",
@@ -2380,17 +2442,41 @@
       state.pgData = res[2] || {};
       var prog = pgProg();
       if (setup) setup.hidden = !state.pgNoTable;
-      setText(q('[data-hook="pgWho"]'), c.name || "—");
-      var meta = [];
-      if (c.age) meta.push(c.age + " " + S.years);
-      if (c.heightCm) meta.push(c.heightCm + " " + S.cm);
-      setText(q('[data-hook="pgMeta"]'), meta.join(" · ") || "—");
 
+      /* الاسم والصورة الرمزية */
+      var name = c.name || "—";
+      setText(q('[data-hook="pgWho"]'), name);
+      setText(q('[data-hook="pgSideName"]'), name);
+      var parts = String(name).trim().split(/\s+/).filter(function (x) { return x; });
+      var initials = (parts[0] || "?").charAt(0) + (parts[1] ? parts[1].charAt(0) : "");
+      setText(q('[data-hook="pgSideAv"]'), initials.toUpperCase());
+
+      /* الفترة + السلسلة + الهدف */
+      var firstD = cks.length ? cks[0].date : null, lastD = cks.length ? cks[cks.length - 1].date : null;
+      setText(q('[data-hook="pgPeriod"]'), firstD ? (dmy(firstD) + " — " + dmy(lastD)) : S["pg.noRange"]);
+      var streak = 0, seen = {};
+      cks.forEach(function (x) { seen[x.date] = 1; });
+      var probe = todayLocal();
+      while (seen[probe]) {
+        streak++;
+        var d = new Date(probe + "T12:00:00");
+        d.setDate(d.getDate() - 1);
+        probe = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+        if (streak > 400) break;
+      }
+      var streakEl = q('[data-hook="pgStreakPill"]');
+      if (streakEl) { streakEl.hidden = !streak; if (streak) streakEl.textContent = S["pg.streak"].replace("{x}", streak); }
+      var targetW = pgNum(c.targetWeightKg || c.targetWeight || c.goalWeight || 0);
+      var goalEl = q('[data-hook="pgGoalPill"]');
+      if (goalEl) { goalEl.hidden = !targetW; if (targetW) goalEl.textContent = S["pg.goalPill"].replace("{x}", fmt(targetW) + " " + S.kg); }
+
+      /* الأرقام الأساسية */
       var w = cks.map(function (x) { return Number(x.weightKg) || 0; }).filter(function (v) { return v > 0; });
       var last = w.length ? w[w.length - 1] : null;
       var first = w.length ? w[0] : null;
+      var weekAgo = w.length > 1 ? w[Math.max(0, w.length - 2)] : null;
       setText(q('[data-hook="pgWeight"]'), last != null ? fmt(last) + " " + S.kg : "—");
-      setText(q('[data-hook="pgDelta"]'), (last != null && first != null && w.length > 1) ? (last - first > 0 ? "+" : "") + fmt(last - first) + " " + S.kg : "—");
+      setText(q('[data-hook="pgDelta"]'), (last != null && weekAgo != null) ? ((last - weekAgo > 0 ? "+" : "") + fmt(last - weekAgo) + " " + S.kg) : "—");
 
       var today = cks.filter(function (x) { return x.date === todayLocal(); })[0] || null;
       var todayMl = today ? (today.waterMl != null ? today.waterMl : (Number(today.waterCups) || 0) * 250) : 0;
@@ -2398,25 +2484,19 @@
       var u = waterUnit();
 
       setText(q('[data-hook="pgWaist"]'), prog.meas.waist ? fmt(prog.meas.waist) + " " + S.cm : "—");
+      setText(q('[data-hook="pgWaistChg"]'), prog.meas.waist ? S["pg.lastMeasure"] : S["pg.noMeasure"]);
       setText(q('[data-hook="pgWater"]'), fmtWater(todayMl));
       setText(q('[data-hook="pgSleep"]'), todaySleep ? fmt(todaySleep) + " " + S["home.sleepUnit"] : "—");
-      setText(q('[data-hook="pgCal"]'), prog.intake.cal ? fmt(prog.intake.cal) + " kcal" : "—");
+      setText(q('[data-hook="pgCal"]'), prog.intake.cal ? fmt(prog.intake.cal) : "—");
 
-      /* مقاسات الجسم + BMI + الدهون */
-      var host = q('[data-hook="pgMeas"]');
-      if (host) {
-        host.innerHTML = "";
-        [["chest", S["pg.chest"]], ["waist", S["pg.waist"]], ["hips", S["pg.hips"]], ["arms", S["pg.arms"]], ["thighs", S["pg.thighs"]]].forEach(function (pair) {
-          var v = prog.meas[pair[0]];
-          var row = document.createElement("div");
-          row.className = "dpgmeas__row";
-          var n = document.createElement("span"); n.textContent = pair[1];
-          var b = document.createElement("b"); b.textContent = v ? fmt(v) + " " + S.cm : "—";
-          row.appendChild(n); row.appendChild(b);
-          host.appendChild(row);
-        });
-      }
+      /* مقاسات الجسم حول المجسم */
+      var measHooks = [["pgMChest", "chest"], ["pgMWaist", "waist"], ["pgMHips", "hips"], ["pgMArms", "arms"], ["pgMThighs", "thighs"]];
+      measHooks.forEach(function (pair) {
+        var v = prog.meas[pair[1]];
+        setText(q('[data-hook="' + pair[0] + '"]'), v ? fmt(v) + " " + S.cm : "—");
+      });
       var h = pgNum(c.heightCm);
+      setText(q('[data-hook="pgHeight"]'), h ? fmt(h) + " " + S.cm : "—");
       var bmi = (h > 0 && last != null) ? last / Math.pow(h / 100, 2) : 0;
       setText(q('[data-hook="pgBmi"]'), bmi ? bmi.toFixed(1) : "—");
       setText(q('[data-hook="pgBmiTag"]'), bmi ? (bmi < 18.5 ? S["pg.bmiLow"] : bmi < 25 ? S["pg.bmiOk"] : bmi < 30 ? S["pg.bmiHigh"] : S["pg.bmiObese"]) : "");
@@ -2426,17 +2506,19 @@
       var g = prog.goals;
       var calGoal = pgNum(g.cal), proGoal = pgNum(g.protein), carbGoal = pgNum(g.carbs), fatGoal = pgNum(g.fats);
       var cal = pgNum(prog.intake.cal), pro = pgNum(prog.intake.protein), carb = pgNum(prog.intake.carbs), fat = pgNum(prog.intake.fats);
-      setText(q('[data-hook="pgCalPct"]'), Math.round(pgPct(cal, calGoal)) + "%");
-      setText(q('[data-hook="pgCalTxt"]'), fmt(cal) + " / " + (calGoal ? fmt(calGoal) : "—") + " kcal");
-      setText(q('[data-hook="pgProteinTxt"]'), fmt(pro) + " / " + (proGoal ? fmt(proGoal) : "—") + " g");
-      setText(q('[data-hook="pgCarbsTxt"]'), fmt(carb) + " / " + (carbGoal ? fmt(carbGoal) : "—") + " g");
-      setText(q('[data-hook="pgFatsTxt"]'), fmt(fat) + " / " + (fatGoal ? fmt(fatGoal) : "—") + " g");
-      pgBar('[data-hook="pgCalBar"]', cal, calGoal);
+      var calPct = pgPct(cal, calGoal);
+      setText(q('[data-hook="pgCalPct"]'), Math.round(calPct) + "%");
+      var arc = q('[data-hook="pgCalArc"]');
+      if (arc) arc.setAttribute("stroke-dashoffset", String(Math.round(326 - (326 * calPct / 100))));
+      setText(q('[data-hook="pgCalTxt"]'), fmt(cal) + " / " + (calGoal ? fmt(calGoal) : "—") + " " + S["pg.kcal"]);
+      setText(q('[data-hook="pgProteinTxt"]'), fmt(pro) + " / " + (proGoal ? fmt(proGoal) : "—"));
+      setText(q('[data-hook="pgCarbsTxt"]'), fmt(carb) + " / " + (carbGoal ? fmt(carbGoal) : "—"));
+      setText(q('[data-hook="pgFatsTxt"]'), fmt(fat) + " / " + (fatGoal ? fmt(fatGoal) : "—"));
       pgBar('[data-hook="pgProteinBar"]', pro, proGoal);
       pgBar('[data-hook="pgCarbsBar"]', carb, carbGoal);
       pgBar('[data-hook="pgFatsBar"]', fat, fatGoal);
 
-      /* المايه والنوم: دواير */
+      /* المايه والنوم */
       var waterGoalMl = pgNum(g.waterMl) || 2500;
       var sleepGoal = pgNum(g.sleepH) || 8;
       var wp = pgPct(todayMl, waterGoalMl), sp = pgPct(todaySleep, sleepGoal);
@@ -2446,18 +2528,28 @@
       setText(q('[data-hook="pgSleepPct"]'), Math.round(sp) + "%");
       setText(q('[data-hook="pgWaterVal"]'), fmtWater(todayMl) + " / " + fmtWater(waterGoalMl));
       setText(q('[data-hook="pgSleepVal"]'), fmt(todaySleep) + " / " + fmt(sleepGoal) + " " + S["home.sleepUnit"]);
+      setText(q('[data-hook="pgWaterStatPct"]'), Math.round(wp) + "% " + S["pg.ofGoal"]);
+      setText(q('[data-hook="pgSleepStatPct"]'), Math.round(sp) + "% " + S["pg.ofGoal"]);
+      setText(q('[data-hook="pgCalStatPct"]'), Math.round(calPct) + "% " + S["pg.ofGoal"]);
+      var wb = q('[data-hook="pgWaterBar"]'); if (wb) wb.style.width = wp.toFixed(1) + "%";
+      var sb = q('[data-hook="pgSleepBar"]'); if (sb) sb.style.width = sp.toFixed(1) + "%";
+      var cb = q('[data-hook="pgCalBarTop"]'); if (cb) cb.style.width = calPct.toFixed(1) + "%";
 
-      /* ملاحظات */
+      /* الملاحظات */
       var leftMl = Math.max(0, waterGoalMl - todayMl);
-      setText(q('[data-hook="pgInsWater"]'), "💧 " + (wp >= 100 ? S["pg.waterDone"] : S["pg.waterLeft"].replace("{x}", fmtWater(leftMl))));
-      setText(q('[data-hook="pgInsSleep"]'), "🌙 " + (sp >= 100 ? S["pg.sleepDone"] : S["pg.sleepLeft"].replace("{x}", fmt(Math.max(0, sleepGoal - todaySleep)))));
-      setText(q('[data-hook="pgInsCal"]'), "🔥 " + (calGoal && cal >= calGoal ? S["pg.calDone"] : S["pg.calLeft"].replace("{x}", fmt(Math.max(0, calGoal - cal)))));
+      setText(q('[data-hook="pgInsWater"]'), wp >= 100 ? S["pg.waterDone"] : S["pg.waterLeft"].replace("{x}", fmtWater(leftMl)));
+      setText(q('[data-hook="pgInsSleep"]'), sp >= 100 ? S["pg.sleepDone"] : S["pg.sleepLeft"].replace("{x}", fmt(Math.max(0, sleepGoal - todaySleep))));
+      setText(q('[data-hook="pgInsCal"]'), calGoal && cal >= calGoal ? S["pg.calDone"] : S["pg.calLeft"].replace("{x}", fmt(Math.max(0, calGoal - cal))));
 
-      /* الرسم: تاريخ الوزن من التسجيلات */
+      /* سطر الصورة */
+      var lost = (last != null && first != null) ? (first - last) : 0;
+      setText(q('[data-hook="pgPhotoSub"]'), lost > 0 ? S["pg.photoSub"].replace("{x}", fmt(lost) + " " + S.kg) : S["pg.photoSubNone"]);
+
+      /* الرسم */
       chart(q('[data-hook="pgChart"]'), cks.map(function (x) { return Number(x.weightKg) || 0; }),
         { labels: cks.map(function (x) { return x.date; }), onPick: function (d) { location.hash = "day/" + d; route(); } });
 
-      /* تعبئة الفورمات */
+      /* الفورمات */
       var setV = function (sel, v) { var el = q(sel); if (el) el.value = (v == null || v === "") ? "" : v; };
       setV('[data-hook="pgChest"]', prog.meas.chest);
       setV('[data-hook="pgWaistIn"]', prog.meas.waist);
@@ -2476,7 +2568,7 @@
       setV('[data-hook="pgWaterGoalIn"]', g.waterMl ? mlToUnit(pgNum(g.waterMl), u) : "");
       setV('[data-hook="pgSleepGoalIn"]', g.sleepH);
       setV('[data-hook="pgSleepIn"]', todaySleep || "");
-      [["pgMeasBox", "pgMeasEdit"], ["pgNutBox", "pgNutEdit"], ["pgGoalBox", "pgGoalEdit"]].forEach(function (pair) {
+      [["pgMeasBox"], ["pgNutBox"], ["pgGoalBox"]].forEach(function (pair) {
         var box = q('[data-hook="' + pair[0] + '"]'); if (box) box.hidden = true;
       });
       state.pgClientId = id;
@@ -3321,6 +3413,35 @@
       b.addEventListener("click", function () {
         var box = q('[data-hook="' + pair[1] + '"]');
         if (box) box.hidden = !box.hidden;
+      });
+    });
+    qa("[data-edit]").forEach(function (b) {
+      if (b.getAttribute("data-bound") === "1") return;
+      b.setAttribute("data-bound", "1");
+      b.addEventListener("click", function () {
+        var kind = b.getAttribute("data-edit");
+        var map = { meas: "pgMeasBox", nut: "pgNutBox", goal: "pgGoalBox" };
+        var target = q('[data-hook="' + map[kind] + '"]');
+        if (!target) return;
+        var wasOpen = !target.hidden;
+        Object.keys(map).forEach(function (k) { var el = q('[data-hook="' + map[k] + '"]'); if (el) el.hidden = true; });
+        target.hidden = wasOpen;
+        if (!target.hidden) {
+          try { target.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { target.scrollIntoView(); }
+          var f = b.getAttribute("data-field");
+          if (f) {
+            var inp = q('[data-hook="' + f + '"]');
+            if (inp) setTimeout(function () { inp.focus(); if (inp.select) inp.select(); }, 140);
+          }
+        }
+      });
+    });
+    qa("[data-close]").forEach(function (b) {
+      if (b.getAttribute("data-bound") === "1") return;
+      b.setAttribute("data-bound", "1");
+      b.addEventListener("click", function () {
+        var el = q('[data-hook="' + b.getAttribute("data-close") + '"]');
+        if (el) el.hidden = true;
       });
     });
     var measSave = q('[data-hook="pgMeasSave"]');

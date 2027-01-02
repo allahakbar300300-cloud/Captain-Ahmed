@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ay-build" content="20270105b">
+<meta name="ay-build" content="20270106a">
 <script>
 /* GitHub Pages بيخزن الصفحه عشر دقايق، فالمتصفح ممكن يفضل على نسخه قديمه.
    السكربت ده بيسأل السيرفر عن رقم النسخه الحالي، ولو مختلف بيعيد التحميل بعنوان جديد
    عشان يجيب الصفحه والملفات الجديده — مرة واحدة لكل نسخه، عشان ميعملش لوب. */
 (function () {
-  var BUILD = "20270105b";
+  var BUILD = "20270106a";
   window.AY_BUILD = BUILD;
   try {
     var url = "index.html?_=" + Date.now();
@@ -27,8 +27,8 @@
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=20270105b">
-<link rel="stylesheet" href="demo.css?v=20270105b">
+<link rel="stylesheet" href="../assets/style.css?v=20270106a">
+<link rel="stylesheet" href="demo.css?v=20270106a">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -425,104 +425,285 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
     </div>
   </section>
 
-  <section class="screen" data-screen="progress">
-    <button class="dback" type="button" data-go="client">‹ <span data-t="client.back"></span></button>
-    <div class="card">
-      <b data-hook="pgWho">—</b>
-      <div class="muted small" data-hook="pgMeta"></div>
-    </div>
-    <p class="note" data-hook="pgSetup" hidden>
-      <span data-t="pg.setupLead"></span>
-      <a class="btn btn--block" href="sql/progress-setup.html" data-t="pg.setupBtn" style="margin-top:10px"></a>
-    </p>
-    <p class="note" data-hook="pgMsg" hidden></p>
-    <div class="dstats dpgstats">
-      <div class="card dstat"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 16 0v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M12 13l3-3"/></svg><span data-t="pg.weight"></span></span><b data-hook="pgWeight" dir="ltr">—</b><em data-hook="pgDelta" dir="ltr">—</em></div>
-      <div class="card dstat"><span data-t="pg.waist"></span><b data-hook="pgWaist" dir="ltr">—</b></div>
-      <div class="card dstat"><span data-t="pg.waterToday"></span><b data-hook="pgWater" dir="ltr">—</b></div>
-      <div class="card dstat"><span data-t="pg.sleepToday"></span><b data-hook="pgSleep" dir="ltr">—</b></div>
-      <div class="card dstat"><span data-t="pg.calToday"></span><b data-hook="pgCal" dir="ltr">—</b></div>
-    </div>
-    <div class="card">
-      <b data-t="pg.measTitle"></b>
-      <div class="dpgmeas" data-hook="pgMeas"></div>
-      <div class="dpgpair">
-        <div class="card dstat dstat--mini"><span data-t="pg.bmi"></span><b data-hook="pgBmi" dir="ltr">—</b><em data-hook="pgBmiTag"></em></div>
-        <div class="card dstat dstat--mini"><span data-t="pg.fat"></span><b data-hook="pgFat" dir="ltr">—</b></div>
-      </div>
-      <button class="btn btn--ghost btn--block" type="button" data-hook="pgMeasEdit" data-t="pg.editMeas" style="margin-top:12px"></button>
-      <div class="dpgform" data-hook="pgMeasBox" hidden>
-        <label class="dlabel" data-t="pg.chest"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgChest">
-        <label class="dlabel" data-t="pg.waist"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgWaistIn">
-        <label class="dlabel" data-t="pg.hips"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgHips">
-        <label class="dlabel" data-t="pg.arms"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgArms">
-        <label class="dlabel" data-t="pg.thighs"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgThighs">
-        <label class="dlabel" data-t="pg.fat"></label><input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="pgFatIn">
-        <button class="btn btn--block" type="button" data-hook="pgMeasSave" data-t="pg.save" style="margin-top:12px"></button>
-      </div>
-    </div>
-    <div class="card">
-      <b data-t="pg.calTitle"></b>
-      <div class="dpgtop"><strong data-hook="pgCalPct">0%</strong><span data-hook="pgCalTxt" dir="ltr">—</span></div>
-      <div class="dpgbar"><span class="dpgbar__fill is-green" data-hook="pgCalBar"></span></div>
-      <div class="dpgmac">
-        <div class="dpgmac__row"><span data-t="pg.protein"></span><em data-hook="pgProteinTxt" dir="ltr">—</em></div>
-        <div class="dpgbar dpgbar--sm"><span class="dpgbar__fill is-blue" data-hook="pgProteinBar"></span></div>
-        <div class="dpgmac__row"><span data-t="pg.carbs"></span><em data-hook="pgCarbsTxt" dir="ltr">—</em></div>
-        <div class="dpgbar dpgbar--sm"><span class="dpgbar__fill is-orange" data-hook="pgCarbsBar"></span></div>
-        <div class="dpgmac__row"><span data-t="pg.fats"></span><em data-hook="pgFatsTxt" dir="ltr">—</em></div>
-        <div class="dpgbar dpgbar--sm"><span class="dpgbar__fill is-purple" data-hook="pgFatsBar"></span></div>
-      </div>
-      <button class="btn btn--ghost btn--block" type="button" data-hook="pgNutEdit" data-t="pg.addIntake" style="margin-top:12px"></button>
-      <div class="dpgform" data-hook="pgNutBox" hidden>
-        <label class="dlabel" data-t="pg.calories"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCalIn">
-        <label class="dlabel" data-t="pg.protein"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgProteinIn">
-        <label class="dlabel" data-t="pg.carbs"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCarbsIn">
-        <label class="dlabel" data-t="pg.fats"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgFatsIn">
-        <button class="btn btn--block" type="button" data-hook="pgNutSave" data-t="pg.save" style="margin-top:12px"></button>
-      </div>
-      <button class="btn btn--ghost btn--block" type="button" data-hook="pgGoalEdit" data-t="pg.goals" style="margin-top:8px"></button>
-      <div class="dpgform" data-hook="pgGoalBox" hidden>
-        <label class="dlabel" data-t="pg.calGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCalGoalIn">
-        <label class="dlabel" data-t="pg.proteinGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgProteinGoalIn">
-        <label class="dlabel" data-t="pg.carbsGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCarbsGoalIn">
-        <label class="dlabel" data-t="pg.fatsGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgFatsGoalIn">
-        <label class="dlabel" data-t="pg.waterGoal"></label><input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="pgWaterGoalIn">
-        <label class="dlabel" data-t="pg.sleepGoal"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgSleepGoalIn">
-        <button class="btn btn--block" type="button" data-hook="pgGoalSave" data-t="pg.save" style="margin-top:12px"></button>
-      </div>
-    </div>
-    <div class="card">
-      <b data-t="pg.waterTitle"></b>
-      <div class="dpgrings">
-        <div class="dpgring" data-hook="pgWaterRing"><span data-hook="pgWaterPct">0%</span></div>
-        <div class="dpgring__side">
-          <div class="dpgring__val" data-hook="pgWaterVal" dir="ltr">—</div>
-          <div class="dpginline">
-            <button class="btn btn--ghost" type="button" data-hook="pgWaterAdd" data-add="250">+250</button>
-            <button class="btn btn--ghost" type="button" data-hook="pgWaterAdd" data-add="500">+500</button>
+  <section class="screen screen--dash" data-screen="progress">
+    <div class="pgshell">
+
+      <aside class="pgside">
+        <div class="pgside__logo">
+          <div class="pgmark"><b>AY<i>.</i></b>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c0-9 6-15 16-16 0 11-6 16-16 16Z" fill="#8BCB35" opacity=".9"/><path d="M6 18c4-5 8-8 12-10" stroke="#0c3520" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+          </div>
+          <span>Nutrition</span>
+          <small data-t="pg.tagline"></small>
+        </div>
+        <nav class="pgmenu">
+          <a class="is-on" href="#" data-go="client"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg><span data-t="pg.menuOverview"></span></a>
+          <a class="is-off" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c0-3 2-5 5-5 0 3-2 5-5 5Z"/><path d="M12 8C9 6 6 7 5 10c-2 4 1 9 7 9s9-5 7-9c-1-3-4-4-7-2Z"/></svg><span data-t="pg.menuNutrition"></span></a>
+          <a class="is-off" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3M19 8v3"/></svg><span data-t="pg.menuMeas"></span></a>
+          <a class="is-off" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg><span data-t="pg.menuProgress"></span></a>
+          <a class="is-off" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span data-t="pg.menuGoals"></span></a>
+          <a class="is-off" href="#" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span data-t="pg.menuSettings"></span></a>
+        </nav>
+        <div class="pgside__script">
+          <p data-t="pg.script"></p>
+          <svg viewBox="0 0 90 14" aria-hidden="true"><path d="M2 9c22-7 44-7 62-3 8 2 16 3 24 1" stroke="#8BCB35" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <div class="pgside__user">
+          <div class="pgav" data-hook="pgSideAv">—</div>
+          <div><b data-hook="pgSideName">—</b><span data-t="pg.sideMeta"></span></div>
+        </div>
+      </aside>
+
+      <main class="pgmain">
+        <header class="pghead">
+          <div class="pghello">
+            <b><span data-t="pg.hello"></span> <span data-hook="pgWho">—</span></b>
+            <p data-t="pg.helloSub"></p>
+            <div class="pghint"><i></i><span data-t="pg.hint"></span></div>
+          </div>
+          <div class="pgtools">
+            <div class="pgpill" data-hook="pgStreakPill" hidden></div>
+            <div class="pgpill" data-hook="pgGoalPill" hidden></div>
+            <div class="pgpill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span data-hook="pgPeriod">—</span></div>
+            <button class="dback pgsmall" type="button" data-go="client">‹ <span data-t="client.back"></span></button>
+          </div>
+        </header>
+
+        <p class="note pgnote" data-hook="pgSetup" hidden>
+          <span data-t="pg.setupLead"></span>
+          <a class="btn btn--block" href="sql/progress-setup.html" data-t="pg.setupBtn" style="margin-top:10px"></a>
+        </p>
+        <p class="note pgnote" data-hook="pgMsg" hidden></p>
+
+        <div class="pgstats">
+          <div class="pgstat">
+            <div class="pgstat__top"><span class="pgico pgico--green"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M9 10a3 3 0 0 1 6 0"/></svg></span><span data-t="pg.weight"></span></div>
+            <b class="pgval" data-hook="pgWeight" dir="ltr">—</b>
+            <em class="pgchg" data-hook="pgDelta" dir="ltr">—</em>
+          </div>
+          <div class="pgstat">
+            <div class="pgstat__top"><span class="pgico pgico--lime"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3"/></svg></span><span data-t="pg.waist"></span></div>
+            <b class="pgval" data-hook="pgWaist" dir="ltr">—</b>
+            <em class="pgchg" data-hook="pgWaistChg">—</em>
+          </div>
+          <div class="pgstat">
+            <div class="pgstat__top"><span class="pgico pgico--blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.4 6 10.4A6 6 0 0 1 6 13.4C6 9.4 12 3 12 3Z"/></svg></span><span data-t="pg.waterToday"></span></div>
+            <b class="pgval" data-hook="pgWater">—</b>
+            <div class="pgbar"><i data-hook="pgWaterBar" style="width:0%;background:linear-gradient(90deg,#1276a0,#5fc8ef)"></i></div>
+            <span class="pgpct" data-hook="pgWaterStatPct">—</span>
+          </div>
+          <div class="pgstat">
+            <div class="pgstat__top"><span class="pgico pgico--purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span><span data-t="pg.sleepToday"></span></div>
+            <b class="pgval" data-hook="pgSleep">—</b>
+            <div class="pgbar"><i data-hook="pgSleepBar" style="width:0%;background:linear-gradient(90deg,#5c3fbb,#a68bea)"></i></div>
+            <span class="pgpct" data-hook="pgSleepStatPct">—</span>
+          </div>
+          <div class="pgstat">
+            <div class="pgstat__top"><span class="pgico pgico--orange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4.5 5 6.5 5 9.5a5 5 0 0 1-10 0C7 9.5 9 7.5 12 3Z"/></svg></span><span data-t="pg.calToday"></span></div>
+            <b class="pgval" data-hook="pgCal">—</b>
+            <div class="pgbar"><i data-hook="pgCalBarTop" style="width:0%;background:linear-gradient(90deg,#e07d12,#f8c873)"></i></div>
+            <span class="pgpct" data-hook="pgCalStatPct">—</span>
           </div>
         </div>
-      </div>
-      <b data-t="pg.sleepTitle" style="display:block;margin-top:16px"></b>
-      <div class="dpgrings">
-        <div class="dpgring dpgring--sleep" data-hook="pgSleepRing"><span data-hook="pgSleepPct">0%</span></div>
-        <div class="dpgring__side">
-          <div class="dpgring__val" data-hook="pgSleepVal" dir="ltr">—</div>
-          <div class="dpginline">
-            <input class="dinput dpgmini" type="number" min="0" max="24" step="0.5" inputmode="decimal" data-hook="pgSleepIn" placeholder="7">
-            <button class="btn btn--ghost" type="button" data-hook="pgSleepSave" data-t="pg.save"></button>
+
+        <div class="pggrid">
+
+          <section class="pgcard pgcal">
+            <div class="pgch"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8a3 3 0 0 0 6 0V3"/><path d="M10 11v10"/><path d="M17 3c-1.5 3-1.5 6 0 8v10"/></svg><span data-t="pg.calTitle"></span></b>
+              <button class="pgmore" type="button" data-edit="nut" data-t="pg.addIntake"></button></div>
+            <div class="pgcal__body">
+              <div class="pgdonut">
+                <svg viewBox="0 0 132 132" aria-hidden="true">
+                  <defs><linearGradient id="pgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8d95f"/><stop offset=".5" stop-color="#3fb15f"/><stop offset="1" stop-color="#1a6b34"/></linearGradient></defs>
+                  <circle cx="66" cy="66" r="52" fill="none" stroke="#eef3ea" stroke-width="15"/>
+                  <circle data-hook="pgCalArc" cx="66" cy="66" r="52" fill="none" stroke="url(#pgd)" stroke-width="15" stroke-linecap="round" stroke-dasharray="326" stroke-dashoffset="326" transform="rotate(-90 66 66)"/>
+                </svg>
+                <div class="pgdonut__mid"><b data-hook="pgCalPct">0%</b><span data-t="pg.onTarget"></span></div>
+              </div>
+              <div class="pgmacros">
+                <div class="pgmacro">
+                  <svg class="pgmacro__i" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8a06a"/><stop offset="1" stop-color="#a9552a"/></linearGradient></defs><path d="M16 4c3 0 4 2 4 4 0 3-3 5-6 7l-3 5-3-2 3-6c-1-3 0-8 5-8Z" fill="url(#pgm1)"/><path d="M8 18l-3 2 1-4Z" fill="#f3e3cf"/></svg>
+                  <span data-t="pg.protein"></span><em data-hook="pgProteinTxt" dir="ltr">—</em>
+                  <div class="pgbar pgbar--sm"><i data-hook="pgProteinBar" style="width:0%;background:linear-gradient(90deg,#1e9ad0,#5fc8ef)"></i></div>
+                </div>
+                <div class="pgmacro">
+                  <svg class="pgmacro__i" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8d074"/><stop offset="1" stop-color="#c58a12"/></linearGradient></defs><path d="M12 21V10" stroke="#c58a12" stroke-width="2" stroke-linecap="round"/><path d="M12 10c0-4 2-6 5-7-1 4-2 6-5 7Zm0 0c0-4-2-6-5-7 1 4 2 6 5 7Z" fill="url(#pgm2)"/></svg>
+                  <span data-t="pg.carbs"></span><em data-hook="pgCarbsTxt" dir="ltr">—</em>
+                  <div class="pgbar pgbar--sm"><i data-hook="pgCarbsBar" style="width:0%;background:linear-gradient(90deg,#e07d12,#f8c873)"></i></div>
+                </div>
+                <div class="pgmacro">
+                  <svg class="pgmacro__i" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgm3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8d95f"/><stop offset="1" stop-color="#3d7a1c"/></linearGradient></defs><path d="M12 3c4 2 6 5 6 9a6 6 0 0 1-12 0c0-4 2-7 6-9Z" fill="url(#pgm3)"/><circle cx="12" cy="13" r="2.6" fill="#7a4a1c"/></svg>
+                  <span data-t="pg.fats"></span><em data-hook="pgFatsTxt" dir="ltr">—</em>
+                  <div class="pgbar pgbar--sm"><i data-hook="pgFatsBar" style="width:0%;background:linear-gradient(90deg,#5c3fbb,#a68bea)"></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="pgcal__foot"><span data-hook="pgCalTxt" dir="ltr">—</span></div>
+          </section>
+
+          <section class="pgcard pgbody">
+            <div class="pgch"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v4l-2 2v10h-2V10L9 8Z"/></svg><span data-t="pg.measTitle"></span></b>
+              <button class="pgmore" type="button" data-edit="meas" data-t="pg.editMeas"></button></div>
+
+            <div class="pgfigwrap">
+              <svg class="pgfig" viewBox="0 0 120 300" aria-hidden="true">
+                <defs>
+                  <linearGradient id="pgSil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d7ded8"/><stop offset=".45" stop-color="#b7c2b9"/><stop offset="1" stop-color="#93a298"/></linearGradient>
+                  <filter id="pgSilSh" x="-30%" y="-10%" width="160%" height="130%"><feDropShadow dx="2" dy="6" stdDeviation="6" flood-color="#2b3f31" flood-opacity=".20"/></filter>
+                </defs>
+                <ellipse cx="60" cy="292" rx="26" ry="6" fill="#2b3f31" opacity=".10"/>
+                <g fill="url(#pgSil)" filter="url(#pgSilSh)">
+                  <ellipse cx="60" cy="28" rx="15" ry="18"/>
+                  <rect x="53" y="42" width="14" height="12" rx="5"/>
+                  <path d="M60 48c-12 0-21 4-24 12l-4 38c-1 8 1 14 5 16l4 38c1 8 3 12 5 14h28c2-2 4-6 5-14l4-38c4-2 6-8 5-16l-4-38c-3-8-12-12-24-12Z"/>
+                  <path d="M38 58c-6 4-9 14-11 28l-5 34c-1 8-2 16-2 22 0 6 3 10 7 9 4-1 5-5 6-11l5-34c2-8 4-18 6-26Z"/>
+                  <path d="M82 58c6 4 9 14 11 28l5 34c1 8 2 16 2 22 0 6-3 10-7 9-4-1-5-5-6-11l-5-34c-2-8-4-18-6-26Z"/>
+                  <path d="M47 166l-3 48c-1 16-1 34 0 52 0 10 2 18 5 20h8c2-2 2-10 2-20v-52l1-48Z"/>
+                  <path d="M73 166l3 48c1 16 1 34 0 52 0 10-2 18-5 20h-8c-2-2-2-10-2-20v-52l-1-48Z"/>
+                </g>
+              </svg>
+
+              <button class="pgm pgm--chest" type="button" data-edit="meas" data-field="pgChest"><span data-t="pg.chestShort"></span><span class="pged" data-hook="pgMChest" dir="ltr">—</span><i></i></button>
+              <button class="pgm pgm--waist" type="button" data-edit="meas" data-field="pgWaistIn"><span data-t="pg.waist"></span><span class="pged" data-hook="pgMWaist" dir="ltr">—</span><i></i></button>
+              <button class="pgm pgm--hips" type="button" data-edit="meas" data-field="pgHips"><span data-t="pg.hipsShort"></span><span class="pged" data-hook="pgMHips" dir="ltr">—</span><i></i></button>
+              <button class="pgm pgm--arms" type="button" data-edit="meas" data-field="pgArms"><i></i><span data-t="pg.armsShort"></span><span class="pged" data-hook="pgMArms" dir="ltr">—</span></button>
+              <button class="pgm pgm--thighs" type="button" data-edit="meas" data-field="pgThighs"><i></i><span data-t="pg.thighsShort"></span><span class="pged" data-hook="pgMThighs" dir="ltr">—</span></button>
+            </div>
+
+            <div class="pgchips">
+              <button class="pgchip" type="button" data-edit="meas" data-field="pgChest"><span class="pgchip__k" data-t="pg.bmi"></span><b data-hook="pgBmi" dir="ltr">—</b><span class="pgchip__t" data-hook="pgBmiTag"></span></button>
+              <button class="pgchip" type="button" data-edit="meas" data-field="pgFatIn"><span class="pgchip__k" data-t="pg.fat"></span><b data-hook="pgFat" dir="ltr">—</b></button>
+              <div class="pgchip"><span class="pgchip__k" data-t="pg.height"></span><b data-hook="pgHeight" dir="ltr">—</b></div>
+            </div>
+          </section>
+
+          <section class="pgcard pgins">
+            <div class="pgch"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11Z"/><path d="M10 21h4"/></svg><span data-t="pg.insights"></span></b></div>
+            <div class="pgilist">
+              <p><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6 10-12"/></svg></i><span data-hook="pgInsWater">—</span></p>
+              <p><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6 10-12"/></svg></i><span data-hook="pgInsSleep">—</span></p>
+              <p><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6 10-12"/></svg></i><span data-hook="pgInsCal">—</span></p>
+              <p><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6 10-12"/></svg></i><span data-t="pg.keepGoing"></span></p>
+            </div>
+            <svg class="pgtgt" viewBox="0 0 80 80" aria-hidden="true">
+              <defs><radialGradient id="pgt" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#c7e88a"/><stop offset="1" stop-color="#3f9a44"/></radialGradient></defs>
+              <circle cx="40" cy="42" r="32" fill="#eef7e7"/><circle cx="40" cy="42" r="32" fill="none" stroke="#dcecd0" stroke-width="1.5"/>
+              <circle cx="40" cy="42" r="23" fill="url(#pgt)" opacity=".25"/><circle cx="40" cy="42" r="23" fill="none" stroke="#3f9a44" stroke-width="2"/>
+              <circle cx="40" cy="42" r="14" fill="url(#pgt)" opacity=".45"/><circle cx="40" cy="42" r="14" fill="none" stroke="#3f9a44" stroke-width="2"/>
+              <circle cx="40" cy="42" r="6" fill="#238b45"/>
+              <rect x="38" y="8" width="3" height="30" rx="1.5" fill="#4a5a50"/><path d="M41 10l12 5-12 5Z" fill="#ef9f2e"/>
+            </svg>
+          </section>
+
+          <section class="pgcard pgwater">
+            <div class="pgring" data-hook="pgWaterRing"><span data-hook="pgWaterPct">0%</span></div>
+            <div class="pgring__side">
+              <div class="pgch"><b><span data-t="pg.waterTitle"></span></b></div>
+              <div class="pgring__val" data-hook="pgWaterVal" dir="ltr">—</div>
+              <div class="pginline">
+                <button class="btn" type="button" data-hook="pgWaterAdd" data-add="250">+250</button>
+                <button class="btn" type="button" data-hook="pgWaterAdd" data-add="500">+500</button>
+              </div>
+            </div>
+            <svg class="pgglass" viewBox="0 0 96 132" aria-hidden="true">
+              <defs>
+                <linearGradient id="pggl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dff1fa"/><stop offset=".35" stop-color="#ffffff"/><stop offset=".7" stop-color="#cfe8f6"/><stop offset="1" stop-color="#b7dcef"/></linearGradient>
+                <linearGradient id="pglq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3f2"/><stop offset=".5" stop-color="#1e9ad0"/><stop offset="1" stop-color="#0f6f96"/></linearGradient>
+              </defs>
+              <ellipse cx="48" cy="124" rx="30" ry="7" fill="#1e9ad0" opacity=".14"/>
+              <path d="M22 18h52l-6 96a10 10 0 0 1-10 9H38a10 10 0 0 1-10-9Z" fill="url(#pggl)" stroke="#a9d4e8" stroke-width="1.4"/>
+              <path d="M25 44h46l-4 70a8 8 0 0 1-8 7H37a8 8 0 0 1-8-7Z" fill="url(#pglq)" opacity=".93"/>
+              <ellipse cx="48" cy="44" rx="23" ry="5.4" fill="#8fdcf6"/><ellipse cx="48" cy="44" rx="23" ry="5.4" fill="none" stroke="#eafaff" stroke-width="1.2"/>
+              <path d="M31 52l3 62" stroke="#ffffff" stroke-width="4" opacity=".5" stroke-linecap="round"/>
+              <ellipse cx="48" cy="18" rx="26" ry="6" fill="#eaf7ff" opacity=".9"/><ellipse cx="48" cy="18" rx="26" ry="6" fill="none" stroke="#b7dcef" stroke-width="1.3"/>
+            </svg>
+          </section>
+
+          <section class="pgcard pgsleep">
+            <div class="pgring pgring--sleep" data-hook="pgSleepRing"><span data-hook="pgSleepPct">0%</span></div>
+            <div class="pgring__side">
+              <div class="pgch"><b><span data-t="pg.sleepTitle"></span></b></div>
+              <div class="pgring__val" data-hook="pgSleepVal" dir="ltr">—</div>
+              <div class="pginline">
+                <input class="dinput pgsleepin" type="number" min="0" max="24" step="0.5" inputmode="decimal" data-hook="pgSleepIn" placeholder="7">
+                <button class="btn" type="button" data-hook="pgSleepSave" data-t="pg.save"></button>
+              </div>
+            </div>
+            <svg class="pgbed" viewBox="0 0 130 112" aria-hidden="true">
+              <defs>
+                <linearGradient id="pgmt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe7ee"/></linearGradient>
+                <linearGradient id="pgbl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a68bea"/><stop offset="1" stop-color="#5c3fbb"/></linearGradient>
+                <linearGradient id="pghb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c5cd6"/><stop offset="1" stop-color="#4a2f9e"/></linearGradient>
+              </defs>
+              <ellipse cx="65" cy="100" rx="44" ry="7" fill="#3d2a7a" opacity=".12"/>
+              <rect x="14" y="30" width="10" height="56" rx="4" fill="#c9d4dd"/>
+              <rect x="106" y="18" width="12" height="68" rx="5" fill="url(#pghb)"/>
+              <rect x="16" y="52" width="96" height="26" rx="9" fill="url(#pgmt)" stroke="#cfd9e2"/>
+              <path d="M62 52h50v26H62c0-8 0-18 0-26Z" fill="url(#pgbl)" opacity=".95"/>
+              <path d="M66 52h44v6H66Z" fill="#ffffff" opacity=".25"/>
+              <rect x="22" y="42" width="34" height="15" rx="7" fill="#fff" stroke="#d7e0e8"/>
+              <rect x="20" y="78" width="7" height="12" rx="3" fill="#b9c6d0"/><rect x="100" y="78" width="7" height="12" rx="3" fill="#b9c6d0"/>
+            </svg>
+          </section>
+
+          <section class="pgcard pgchart">
+            <div class="pgch"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/></svg><span data-t="pg.weightChart"></span></b>
+              <button class="btn pgbtn-ghost" type="button" data-go="log" data-t="pg.addWeight"></button></div>
+            <div class="pgchart__box" data-hook="pgChart"></div>
+          </section>
+
+          <section class="pgcard pgphoto">
+            <img src="img/pg-habits.jpg" alt="">
+            <div class="pgphoto__ov"></div>
+            <div class="pgphoto__in">
+              <b data-t="pg.photoTitle"></b>
+              <p data-hook="pgPhotoSub"></p>
+              <button class="btn pgbtn-light" type="button" data-go="log" data-t="pg.keepGoingBtn"></button>
+            </div>
+          </section>
+
+        </div>
+
+        <div class="pgeditors">
+          <div class="pgcard" data-hook="pgMeasBox" hidden>
+            <div class="pgch"><b data-t="pg.editMeas"></b><button class="pgmore" type="button" data-close="pgMeasBox" data-t="cancel"></button></div>
+            <div class="dpgform">
+              <label class="dlabel" data-t="pg.chest"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgChest">
+              <label class="dlabel" data-t="pg.waist"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgWaistIn">
+              <label class="dlabel" data-t="pg.hips"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgHips">
+              <label class="dlabel" data-t="pg.arms"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgArms">
+              <label class="dlabel" data-t="pg.thighs"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgThighs">
+              <label class="dlabel" data-t="pg.fat"></label><input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="pgFatIn">
+              <button class="btn btn--block" type="button" data-hook="pgMeasSave" data-t="pg.save" style="margin-top:12px"></button>
+            </div>
+          </div>
+
+          <div class="pgcard" data-hook="pgNutBox" hidden>
+            <div class="pgch"><b data-t="pg.addIntake"></b><button class="pgmore" type="button" data-close="pgNutBox" data-t="cancel"></button></div>
+            <div class="dpgform">
+              <label class="dlabel" data-t="pg.calories"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCalIn">
+              <label class="dlabel" data-t="pg.protein"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgProteinIn">
+              <label class="dlabel" data-t="pg.carbs"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCarbsIn">
+              <label class="dlabel" data-t="pg.fats"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgFatsIn">
+              <button class="btn btn--block" type="button" data-hook="pgNutSave" data-t="pg.save" style="margin-top:12px"></button>
+            </div>
+          </div>
+
+          <div class="pgcard" data-hook="pgGoalBox" hidden>
+            <div class="pgch"><b data-t="pg.goals"></b><button class="pgmore" type="button" data-close="pgGoalBox" data-t="cancel"></button></div>
+            <div class="dpgform">
+              <label class="dlabel" data-t="pg.calGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCalGoalIn">
+              <label class="dlabel" data-t="pg.proteinGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgProteinGoalIn">
+              <label class="dlabel" data-t="pg.carbsGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCarbsGoalIn">
+              <label class="dlabel" data-t="pg.fatsGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgFatsGoalIn">
+              <label class="dlabel" data-t="pg.waterGoal"></label><input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="pgWaterGoalIn">
+              <label class="dlabel" data-t="pg.sleepGoal"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgSleepGoalIn">
+              <button class="btn btn--block" type="button" data-hook="pgGoalSave" data-t="pg.save" style="margin-top:12px"></button>
+            </div>
           </div>
         </div>
-      </div>
+      </main>
     </div>
-    <div class="card">
-      <b data-t="pg.insights"></b>
-      <p class="dpginsight" data-hook="pgInsWater"></p>
-      <p class="dpginsight" data-hook="pgInsSleep"></p>
-      <p class="dpginsight" data-hook="pgInsCal"></p>
-    </div>
-    <div class="card dchartcard"><b data-t="pg.weightChart"></b><div class="dchart" data-hook="pgChart"></div></div>
   </section>
 
   <section class="screen" data-screen="sub">
@@ -624,10 +805,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20270105b"></script>
-<script src="../assets/assessment.js?v=20270105b"></script>
-<script src="data.js?v=20270105b"></script>
-<script src="data-supabase.js?v=20270105b"></script>
-<script src="demo.js?v=20270105b"></script>
+<script src="supabase-config.js?v=20270106a"></script>
+<script src="../assets/assessment.js?v=20270106a"></script>
+<script src="data.js?v=20270106a"></script>
+<script src="data-supabase.js?v=20270106a"></script>
+<script src="demo.js?v=20270106a"></script>
 </body>
 </html>
