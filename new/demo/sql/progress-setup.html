@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صفحة البروجريس</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d1117;color:#e6edf3;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;padding:24px}
+  .card{max-width:420px;width:100%;background:#161b22;border:1px solid #30363d;border-radius:16px;padding:22px}
+  h1{font-size:19px;margin:0 0 10px}
+  p{font-size:15px;line-height:1.7;color:#9da7b3;margin:0 0 14px}
+  a.btn{display:block;text-align:center;background:#2f81f7;color:#fff;text-decoration:none;
+        font-size:17px;font-weight:700;padding:15px;border-radius:12px}
+  .small{font-size:13px;color:#6e7781;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>جدول البروجريس جاهز</h1>
+  <p>الكود اتحمّل لوحده في المحرر. دوس <b>Run</b> اللي تحت على اليمين وخلاص.<br>ده بيعمل جدول واحد بس لبيانات البروجريس، ومش بيلمس أي حاجة تانية.</p>
+  <a class="btn" id="go" href="#">افتح محرر SQL</a>
+  <p class="small">لو الصفحة ما فتحتش لوحدها، دوس الزرار اللي فوق.</p>
+</div>
+<script>
+var SQL = "-- جدول البروجريس: صف واحد لكل عميل، والبيانات جواه JSON\ncreate table if not exists public.client_progress (\n  client_id  uuid primary key references public.clients(id) on delete cascade,\n  data       jsonb not null default '{}'::jsonb,\n  updated_at timestamptz not null default now()\n);\n\nalter table public.client_progress enable row level security;\n\ndrop policy if exists cp_coach on public.client_progress;\ncreate policy cp_coach on public.client_progress for all to authenticated\n  using (public.is_coach()) with check (public.is_coach());\n\ndrop policy if exists cp_self_read on public.client_progress;\ncreate policy cp_self_read on public.client_progress for select to authenticated\n  using (client_id = auth.uid());\n\ndrop policy if exists cp_self_insert on public.client_progress;\ncreate policy cp_self_insert on public.client_progress for insert to authenticated\n  with check (client_id = auth.uid() and public.i_am_approved());\n\ndrop policy if exists cp_self_update on public.client_progress;\ncreate policy cp_self_update on public.client_progress for update to authenticated\n  using (client_id = auth.uid() and public.i_am_approved())\n  with check (client_id = auth.uid() and public.i_am_approved());\n\ngrant select, insert, update, delete on public.client_progress to authenticated;\n\nselect 'client_progress' as item, count(*)::text as value from public.client_progress\nunion all\nselect 'policies', coalesce(string_agg(policyname, ', ' order by policyname), 'none')\n  from pg_policies where schemaname = 'public' and tablename = 'client_progress';\n";
+var url = "https://supabase.com/dashboard/project/qbwlmloerdyfwwolakfo/sql/new?content=" + encodeURIComponent(SQL);
+var a = document.getElementById("go");
+a.href = url;
+setTimeout(function(){ window.location.replace(url); }, 900);
+</script>
+</body>
+</html>

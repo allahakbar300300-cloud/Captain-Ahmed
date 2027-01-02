@@ -342,6 +342,35 @@ window.AYDataLive = (function () {
       }).catch(function (e) { throw fail(e); });
     },
 
+    /* ---------- البروجريس: صف لكل عميل ---------- */
+    getProgress: function (clientId) {
+      return sb.from("client_progress").select("data,updated_at").eq("client_id", clientId).maybeSingle()
+        .then(function (r) { check(r); return (r && r.data && r.data.data) || {}; })
+        .catch(function (e) {
+          var msg = (e && (e.message || e.error_description)) || "";
+          if ((e && e.code === "42P01") || /does not exist|relation/i.test(msg)) {
+            var er = new Error("no_progress_table");
+            er.code = "no_progress_table";
+            throw er;
+          }
+          throw fail(e);
+        });
+    },
+    saveProgress: function (clientId, data) {
+      return sb.from("client_progress")
+        .upsert({ client_id: clientId, data: data || {}, updated_at: new Date().toISOString() }, { onConflict: "client_id" })
+        .then(function (r) { check(r); return true; })
+        .catch(function (e) {
+          var msg = (e && (e.message || e.error_description)) || "";
+          if ((e && e.code === "42P01") || /does not exist|relation/i.test(msg)) {
+            var er = new Error("no_progress_table");
+            er.code = "no_progress_table";
+            throw er;
+          }
+          throw fail(e);
+        });
+    },
+
     /* ---------- الدعوات والموافقة ---------- */
     createInvite: function (name, phone) {
       return sb.from("invites").insert({ label: name || null, phone: phone || null }).select()

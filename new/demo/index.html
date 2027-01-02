@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ay-build" content="20270104j">
+<meta name="ay-build" content="20270105a">
 <script>
 /* GitHub Pages بيخزن الصفحه عشر دقايق، فالمتصفح ممكن يفضل على نسخه قديمه.
    السكربت ده بيسأل السيرفر عن رقم النسخه الحالي، ولو مختلف بيعيد التحميل بعنوان جديد
    عشان يجيب الصفحه والملفات الجديده — مرة واحدة لكل نسخه، عشان ميعملش لوب. */
 (function () {
-  var BUILD = "20270104j";
+  var BUILD = "20270105a";
   window.AY_BUILD = BUILD;
   try {
     var url = "index.html?_=" + Date.now();
@@ -27,8 +27,8 @@
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=20270104j">
-<link rel="stylesheet" href="demo.css?v=20270104j">
+<link rel="stylesheet" href="../assets/style.css?v=20270105a">
+<link rel="stylesheet" href="demo.css?v=20270105a">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -335,10 +335,16 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
         <input class="davatar__file" type="file" accept="image/*" data-hook="cAvatarFile">
       </div>
       <div class="dhello__id"><b data-hook="cName"></b><div class="muted small" data-hook="cMeta"></div></div>
-      <button class="dhello__assess" type="button" data-hook="cAssessBtn" title="">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1Z"/><path d="M8 11h8M8 15h5"/></svg>
-        <span data-t="client.assessShort"></span>
-      </button>
+      <div class="dhello__acts">
+        <button class="dhello__assess" type="button" data-hook="cAssessBtn" title="">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1Z"/><path d="M8 11h8M8 15h5"/></svg>
+          <span data-t="client.assessShort"></span>
+        </button>
+        <button class="dhello__assess dhello__prog" type="button" data-hook="cProgBtn" title="">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16l3.5-4 3 2.5L20 8"/></svg>
+          <span data-t="pg.short"></span>
+        </button>
+      </div>
     </div>
     <p class="note" data-hook="cAvatarMsg" hidden></p>
     <p class="note" data-hook="cAssessNote" hidden></p>
@@ -417,6 +423,106 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
         </div>
       </div>
     </div>
+  </section>
+
+  <section class="screen" data-screen="progress">
+    <button class="dback" type="button" data-go="client">‹ <span data-t="client.back"></span></button>
+    <div class="card">
+      <b data-hook="pgWho">—</b>
+      <div class="muted small" data-hook="pgMeta"></div>
+    </div>
+    <p class="note" data-hook="pgSetup" hidden>
+      <span data-t="pg.setupLead"></span>
+      <a class="btn btn--block" href="sql/progress-setup.html" data-t="pg.setupBtn" style="margin-top:10px"></a>
+    </p>
+    <p class="note" data-hook="pgMsg" hidden></p>
+    <div class="dstats dpgstats">
+      <div class="card dstat"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 16 0v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M12 13l3-3"/></svg><span data-t="pg.weight"></span></span><b data-hook="pgWeight" dir="ltr">—</b><em data-hook="pgDelta" dir="ltr">—</em></div>
+      <div class="card dstat"><span data-t="pg.waist"></span><b data-hook="pgWaist" dir="ltr">—</b></div>
+      <div class="card dstat"><span data-t="pg.waterToday"></span><b data-hook="pgWater" dir="ltr">—</b></div>
+      <div class="card dstat"><span data-t="pg.sleepToday"></span><b data-hook="pgSleep" dir="ltr">—</b></div>
+      <div class="card dstat"><span data-t="pg.calToday"></span><b data-hook="pgCal" dir="ltr">—</b></div>
+    </div>
+    <div class="card">
+      <b data-t="pg.measTitle"></b>
+      <div class="dpgmeas" data-hook="pgMeas"></div>
+      <div class="dpgpair">
+        <div class="card dstat dstat--mini"><span data-t="pg.bmi"></span><b data-hook="pgBmi" dir="ltr">—</b><em data-hook="pgBmiTag"></em></div>
+        <div class="card dstat dstat--mini"><span data-t="pg.fat"></span><b data-hook="pgFat" dir="ltr">—</b></div>
+      </div>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="pgMeasEdit" data-t="pg.editMeas" style="margin-top:12px"></button>
+      <div class="dpgform" data-hook="pgMeasBox" hidden>
+        <label class="dlabel" data-t="pg.chest"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgChest">
+        <label class="dlabel" data-t="pg.waist"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgWaistIn">
+        <label class="dlabel" data-t="pg.hips"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgHips">
+        <label class="dlabel" data-t="pg.arms"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgArms">
+        <label class="dlabel" data-t="pg.thighs"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgThighs">
+        <label class="dlabel" data-t="pg.fat"></label><input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="pgFatIn">
+        <button class="btn btn--block" type="button" data-hook="pgMeasSave" data-t="pg.save" style="margin-top:12px"></button>
+      </div>
+    </div>
+    <div class="card">
+      <b data-t="pg.calTitle"></b>
+      <div class="dpgtop"><strong data-hook="pgCalPct">0%</strong><span data-hook="pgCalTxt" dir="ltr">—</span></div>
+      <div class="dpgbar"><span class="dpgbar__fill is-green" data-hook="pgCalBar"></span></div>
+      <div class="dpgmac">
+        <div class="dpgmac__row"><span data-t="pg.protein"></span><em data-hook="pgProteinTxt" dir="ltr">—</em></div>
+        <div class="dpgbar dpgbar--sm"><span class="dpgbar__fill is-blue" data-hook="pgProteinBar"></span></div>
+        <div class="dpgmac__row"><span data-t="pg.carbs"></span><em data-hook="pgCarbsTxt" dir="ltr">—</em></div>
+        <div class="dpgbar dpgbar--sm"><span class="dpgbar__fill is-orange" data-hook="pgCarbsBar"></span></div>
+        <div class="dpgmac__row"><span data-t="pg.fats"></span><em data-hook="pgFatsTxt" dir="ltr">—</em></div>
+        <div class="dpgbar dpgbar--sm"><span class="dpgbar__fill is-purple" data-hook="pgFatsBar"></span></div>
+      </div>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="pgNutEdit" data-t="pg.addIntake" style="margin-top:12px"></button>
+      <div class="dpgform" data-hook="pgNutBox" hidden>
+        <label class="dlabel" data-t="pg.calories"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCalIn">
+        <label class="dlabel" data-t="pg.protein"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgProteinIn">
+        <label class="dlabel" data-t="pg.carbs"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCarbsIn">
+        <label class="dlabel" data-t="pg.fats"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgFatsIn">
+        <button class="btn btn--block" type="button" data-hook="pgNutSave" data-t="pg.save" style="margin-top:12px"></button>
+      </div>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="pgGoalEdit" data-t="pg.goals" style="margin-top:8px"></button>
+      <div class="dpgform" data-hook="pgGoalBox" hidden>
+        <label class="dlabel" data-t="pg.calGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCalGoalIn">
+        <label class="dlabel" data-t="pg.proteinGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgProteinGoalIn">
+        <label class="dlabel" data-t="pg.carbsGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCarbsGoalIn">
+        <label class="dlabel" data-t="pg.fatsGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgFatsGoalIn">
+        <label class="dlabel" data-t="pg.waterGoal"></label><input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="pgWaterGoalIn">
+        <label class="dlabel" data-t="pg.sleepGoal"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgSleepGoalIn">
+        <button class="btn btn--block" type="button" data-hook="pgGoalSave" data-t="pg.save" style="margin-top:12px"></button>
+      </div>
+    </div>
+    <div class="card">
+      <b data-t="pg.waterTitle"></b>
+      <div class="dpgrings">
+        <div class="dpgring" data-hook="pgWaterRing"><span data-hook="pgWaterPct">0%</span></div>
+        <div class="dpgring__side">
+          <div class="dpgring__val" data-hook="pgWaterVal" dir="ltr">—</div>
+          <div class="dpginline">
+            <button class="btn btn--ghost" type="button" data-hook="pgWaterAdd" data-add="250">+250</button>
+            <button class="btn btn--ghost" type="button" data-hook="pgWaterAdd" data-add="500">+500</button>
+          </div>
+        </div>
+      </div>
+      <b data-t="pg.sleepTitle" style="display:block;margin-top:16px"></b>
+      <div class="dpgrings">
+        <div class="dpgring dpgring--sleep" data-hook="pgSleepRing"><span data-hook="pgSleepPct">0%</span></div>
+        <div class="dpgring__side">
+          <div class="dpgring__val" data-hook="pgSleepVal" dir="ltr">—</div>
+          <div class="dpginline">
+            <input class="dinput dpgmini" type="number" min="0" max="24" step="0.5" inputmode="decimal" data-hook="pgSleepIn" placeholder="7">
+            <button class="btn btn--ghost" type="button" data-hook="pgSleepSave" data-t="pg.save"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <b data-t="pg.insights"></b>
+      <p class="dpginsight" data-hook="pgInsWater"></p>
+      <p class="dpginsight" data-hook="pgInsSleep"></p>
+      <p class="dpginsight" data-hook="pgInsCal"></p>
+    </div>
+    <div class="card dchartcard"><b data-t="pg.weightChart"></b><div class="dchart" data-hook="pgChart"></div></div>
   </section>
 
   <section class="screen" data-screen="sub">
@@ -518,10 +624,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20270104j"></script>
-<script src="../assets/assessment.js?v=20270104j"></script>
-<script src="data.js?v=20270104j"></script>
-<script src="data-supabase.js?v=20270104j"></script>
-<script src="demo.js?v=20270104j"></script>
+<script src="supabase-config.js?v=20270105a"></script>
+<script src="../assets/assessment.js?v=20270105a"></script>
+<script src="data.js?v=20270105a"></script>
+<script src="data-supabase.js?v=20270105a"></script>
+<script src="demo.js?v=20270105a"></script>
 </body>
 </html>

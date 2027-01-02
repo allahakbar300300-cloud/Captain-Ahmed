@@ -81,6 +81,52 @@
       "client.email": "الإيميل",
       "client.assessShort": "التقييم",
       "day.edit": "تعديل بيانات اليوم",
+      "pg.short": "بروجريس",
+      "pg.weight": "الوزن",
+      "pg.waist": "الوسط",
+      "pg.waterToday": "مايه النهاردة",
+      "pg.sleepToday": "نوم النهاردة",
+      "pg.calToday": "كالوري النهاردة",
+      "pg.measTitle": "مقاسات الجسم",
+      "pg.chest": "الصدر (سم)",
+      "pg.hips": "الأرداف (سم)",
+      "pg.arms": "الذراع (سم)",
+      "pg.thighs": "الفخذ (سم)",
+      "pg.fat": "نسبة الدهون",
+      "pg.bmi": "BMI",
+      "pg.editMeas": "عدّل المقاسات",
+      "pg.calTitle": "الكالوري والماكروز",
+      "pg.protein": "بروتين",
+      "pg.carbs": "كارب",
+      "pg.fats": "دهون",
+      "pg.calories": "كالوري",
+      "pg.addIntake": "سجّل أكل النهاردة",
+      "pg.goals": "الأهداف",
+      "pg.calGoal": "هدف الكالوري",
+      "pg.proteinGoal": "هدف البروتين (جرام)",
+      "pg.carbsGoal": "هدف الكارب (جرام)",
+      "pg.fatsGoal": "هدف الدهون (جرام)",
+      "pg.waterGoal": "هدف المايه",
+      "pg.sleepGoal": "هدف النوم (ساعات)",
+      "pg.waterTitle": "المايه",
+      "pg.sleepTitle": "النوم",
+      "pg.insights": "ملاحظات",
+      "pg.weightChart": "تاريخ الوزن",
+      "pg.save": "احفظ",
+      "pg.saved": "اتحفظ.",
+      "pg.setupLead": "شغّل صفحة الإعداد مرة واحدة عشان بيانات البروجريس تتحفظ على السيرفر لكل عميل.",
+      "pg.setupBtn": "افتح صفحة الإعداد",
+      "pg.bmiLow": "ناقص",
+      "pg.bmiOk": "طبيعي",
+      "pg.bmiHigh": "زيادة",
+      "pg.bmiObese": "سمنة",
+      "pg.waterLeft": "فاضل {x} على هدف المايه.",
+      "pg.waterDone": "وصلت لهدف المايه.",
+      "pg.sleepLeft": "ناقص {x} ساعة نوم على الهدف.",
+      "pg.sleepDone": "وصلت لهدف النوم.",
+      "pg.calLeft": "فاضل {x} كالوري في هدف النهاردة.",
+      "pg.calDone": "وصلت لهدف الكالوري النهاردة.",
+      "pg.noWeight": "لسه مفيش وزن مسجل.",
       "period.week": "أسبوع",
       "period.month": "شهر",
       "period.year": "سنة",
@@ -367,6 +413,52 @@
       "client.email": "Email",
       "client.assessShort": "Assessment",
       "day.edit": "Edit this day",
+      "pg.short": "Progress",
+      "pg.weight": "Weight",
+      "pg.waist": "Waist",
+      "pg.waterToday": "Water today",
+      "pg.sleepToday": "Sleep today",
+      "pg.calToday": "Calories today",
+      "pg.measTitle": "Body measurements",
+      "pg.chest": "Chest (cm)",
+      "pg.hips": "Hips (cm)",
+      "pg.arms": "Arms (cm)",
+      "pg.thighs": "Thighs (cm)",
+      "pg.fat": "Body fat",
+      "pg.bmi": "BMI",
+      "pg.editMeas": "Edit measurements",
+      "pg.calTitle": "Calories and macros",
+      "pg.protein": "Protein",
+      "pg.carbs": "Carbs",
+      "pg.fats": "Fats",
+      "pg.calories": "Calories",
+      "pg.addIntake": "Log today's intake",
+      "pg.goals": "Goals",
+      "pg.calGoal": "Calorie goal",
+      "pg.proteinGoal": "Protein goal (g)",
+      "pg.carbsGoal": "Carbs goal (g)",
+      "pg.fatsGoal": "Fats goal (g)",
+      "pg.waterGoal": "Water goal",
+      "pg.sleepGoal": "Sleep goal (hours)",
+      "pg.waterTitle": "Water",
+      "pg.sleepTitle": "Sleep",
+      "pg.insights": "Insights",
+      "pg.weightChart": "Weight history",
+      "pg.save": "Save",
+      "pg.saved": "Saved.",
+      "pg.setupLead": "Run the setup page once so progress data can be saved on the server for each client.",
+      "pg.setupBtn": "Open the setup page",
+      "pg.bmiLow": "Low",
+      "pg.bmiOk": "Normal",
+      "pg.bmiHigh": "High",
+      "pg.bmiObese": "Obese",
+      "pg.waterLeft": "{x} left to reach the water goal.",
+      "pg.waterDone": "Water goal reached.",
+      "pg.sleepLeft": "{x} more hours of sleep to reach the goal.",
+      "pg.sleepDone": "Sleep goal reached.",
+      "pg.calLeft": "{x} kcal left in today's target.",
+      "pg.calDone": "Calorie target reached today.",
+      "pg.noWeight": "No weight logged yet.",
       "period.week": "Week",
       "period.month": "Month",
       "period.year": "Year",
@@ -2259,6 +2351,167 @@
     }).catch(function () { host.innerHTML = '<p class="muted small">' + S["sub.empty"] + "</p>"; });
   }
 
+  /* ---------- البروجريس: شاشة لكل عميل ---------- */
+  function pgNum(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function pgProg() {
+    var p = state.pgData || {};
+    return {
+      meas: p.meas || {},
+      goals: p.goals || {},
+      intake: (p.intake && p.intake.date === todayLocal()) ? p.intake : { date: todayLocal(), cal: 0, protein: 0, carbs: 0, fats: 0 }
+    };
+  }
+  function pgPct(v, goal) { return goal > 0 ? Math.max(0, Math.min(100, (v / goal) * 100)) : 0; }
+  function pgBar(sel, v, goal) { var el = q(sel); if (el) el.style.width = pgPct(v, goal).toFixed(1) + "%"; }
+  function pgRing(sel, pct) { var el = q(sel); if (el) el.style.setProperty("--pct", Math.round(pct) + "%"); }
+
+  function renderProgress() {
+    if (state.mode === "live" && !state.coach) { location.hash = "home"; return Promise.resolve(); }
+    var id = selectedClientId || (state.coach && state.clients[0] && state.clients[0].id);
+    if (!id) return Promise.resolve();
+    var setup = q('[data-hook="pgSetup"]'); if (setup) setup.hidden = true;
+    var msg = q('[data-hook="pgMsg"]'); if (msg) { msg.hidden = true; msg.textContent = ""; }
+    var readProg = (window.AYData && window.AYData.getProgress) ? window.AYData.getProgress(id) : Promise.resolve({});
+    return Promise.all([window.AYData.getClient(id), window.AYData.listCheckins(id).catch(function () { return []; }), readProg.catch(function (e) {
+      if (e && e.code === "no_progress_table") { state.pgNoTable = true; return {}; }
+      state.pgNoTable = false; return {};
+    })]).then(function (res) {
+      var c = res[0] || {}, cks = (res[1] || []).slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+      state.pgData = res[2] || {};
+      var prog = pgProg();
+      if (setup) setup.hidden = !state.pgNoTable;
+      setText(q('[data-hook="pgWho"]'), c.name || "—");
+      var meta = [];
+      if (c.age) meta.push(c.age + " " + S.years);
+      if (c.heightCm) meta.push(c.heightCm + " " + S.cm);
+      setText(q('[data-hook="pgMeta"]'), meta.join(" · ") || "—");
+
+      var w = cks.map(function (x) { return Number(x.weightKg) || 0; }).filter(function (v) { return v > 0; });
+      var last = w.length ? w[w.length - 1] : null;
+      var first = w.length ? w[0] : null;
+      setText(q('[data-hook="pgWeight"]'), last != null ? fmt(last) + " " + S.kg : "—");
+      setText(q('[data-hook="pgDelta"]'), (last != null && first != null && w.length > 1) ? (last - first > 0 ? "+" : "") + fmt(last - first) + " " + S.kg : "—");
+
+      var today = cks.filter(function (x) { return x.date === todayLocal(); })[0] || null;
+      var todayMl = today ? (today.waterMl != null ? today.waterMl : (Number(today.waterCups) || 0) * 250) : 0;
+      var todaySleep = today ? pgNum(today.sleepHours) : 0;
+      var u = waterUnit();
+
+      setText(q('[data-hook="pgWaist"]'), prog.meas.waist ? fmt(prog.meas.waist) + " " + S.cm : "—");
+      setText(q('[data-hook="pgWater"]'), fmtWater(todayMl));
+      setText(q('[data-hook="pgSleep"]'), todaySleep ? fmt(todaySleep) + " " + S["home.sleepUnit"] : "—");
+      setText(q('[data-hook="pgCal"]'), prog.intake.cal ? fmt(prog.intake.cal) + " kcal" : "—");
+
+      /* مقاسات الجسم + BMI + الدهون */
+      var host = q('[data-hook="pgMeas"]');
+      if (host) {
+        host.innerHTML = "";
+        [["chest", S["pg.chest"]], ["waist", S["pg.waist"]], ["hips", S["pg.hips"]], ["arms", S["pg.arms"]], ["thighs", S["pg.thighs"]]].forEach(function (pair) {
+          var v = prog.meas[pair[0]];
+          var row = document.createElement("div");
+          row.className = "dpgmeas__row";
+          var n = document.createElement("span"); n.textContent = pair[1];
+          var b = document.createElement("b"); b.textContent = v ? fmt(v) + " " + S.cm : "—";
+          row.appendChild(n); row.appendChild(b);
+          host.appendChild(row);
+        });
+      }
+      var h = pgNum(c.heightCm);
+      var bmi = (h > 0 && last != null) ? last / Math.pow(h / 100, 2) : 0;
+      setText(q('[data-hook="pgBmi"]'), bmi ? bmi.toFixed(1) : "—");
+      setText(q('[data-hook="pgBmiTag"]'), bmi ? (bmi < 18.5 ? S["pg.bmiLow"] : bmi < 25 ? S["pg.bmiOk"] : bmi < 30 ? S["pg.bmiHigh"] : S["pg.bmiObese"]) : "");
+      setText(q('[data-hook="pgFat"]'), prog.meas.fat ? fmt(prog.meas.fat) + "%" : "—");
+
+      /* الكالوري والماكروز */
+      var g = prog.goals;
+      var calGoal = pgNum(g.cal), proGoal = pgNum(g.protein), carbGoal = pgNum(g.carbs), fatGoal = pgNum(g.fats);
+      var cal = pgNum(prog.intake.cal), pro = pgNum(prog.intake.protein), carb = pgNum(prog.intake.carbs), fat = pgNum(prog.intake.fats);
+      setText(q('[data-hook="pgCalPct"]'), Math.round(pgPct(cal, calGoal)) + "%");
+      setText(q('[data-hook="pgCalTxt"]'), fmt(cal) + " / " + (calGoal ? fmt(calGoal) : "—") + " kcal");
+      setText(q('[data-hook="pgProteinTxt"]'), fmt(pro) + " / " + (proGoal ? fmt(proGoal) : "—") + " g");
+      setText(q('[data-hook="pgCarbsTxt"]'), fmt(carb) + " / " + (carbGoal ? fmt(carbGoal) : "—") + " g");
+      setText(q('[data-hook="pgFatsTxt"]'), fmt(fat) + " / " + (fatGoal ? fmt(fatGoal) : "—") + " g");
+      pgBar('[data-hook="pgCalBar"]', cal, calGoal);
+      pgBar('[data-hook="pgProteinBar"]', pro, proGoal);
+      pgBar('[data-hook="pgCarbsBar"]', carb, carbGoal);
+      pgBar('[data-hook="pgFatsBar"]', fat, fatGoal);
+
+      /* المايه والنوم: دواير */
+      var waterGoalMl = pgNum(g.waterMl) || 2500;
+      var sleepGoal = pgNum(g.sleepH) || 8;
+      var wp = pgPct(todayMl, waterGoalMl), sp = pgPct(todaySleep, sleepGoal);
+      pgRing('[data-hook="pgWaterRing"]', wp);
+      pgRing('[data-hook="pgSleepRing"]', sp);
+      setText(q('[data-hook="pgWaterPct"]'), Math.round(wp) + "%");
+      setText(q('[data-hook="pgSleepPct"]'), Math.round(sp) + "%");
+      setText(q('[data-hook="pgWaterVal"]'), fmtWater(todayMl) + " / " + fmtWater(waterGoalMl));
+      setText(q('[data-hook="pgSleepVal"]'), fmt(todaySleep) + " / " + fmt(sleepGoal) + " " + S["home.sleepUnit"]);
+
+      /* ملاحظات */
+      var leftMl = Math.max(0, waterGoalMl - todayMl);
+      setText(q('[data-hook="pgInsWater"]'), "💧 " + (wp >= 100 ? S["pg.waterDone"] : S["pg.waterLeft"].replace("{x}", fmtWater(leftMl))));
+      setText(q('[data-hook="pgInsSleep"]'), "🌙 " + (sp >= 100 ? S["pg.sleepDone"] : S["pg.sleepLeft"].replace("{x}", fmt(Math.max(0, sleepGoal - todaySleep)))));
+      setText(q('[data-hook="pgInsCal"]'), "🔥 " + (calGoal && cal >= calGoal ? S["pg.calDone"] : S["pg.calLeft"].replace("{x}", fmt(Math.max(0, calGoal - cal)))));
+
+      /* الرسم: تاريخ الوزن من التسجيلات */
+      chart(q('[data-hook="pgChart"]'), cks.map(function (x) { return Number(x.weightKg) || 0; }),
+        { labels: cks.map(function (x) { return x.date; }), onPick: function (d) { location.hash = "day/" + d; route(); } });
+
+      /* تعبئة الفورمات */
+      var setV = function (sel, v) { var el = q(sel); if (el) el.value = (v == null || v === "") ? "" : v; };
+      setV('[data-hook="pgChest"]', prog.meas.chest);
+      setV('[data-hook="pgWaistIn"]', prog.meas.waist);
+      setV('[data-hook="pgHips"]', prog.meas.hips);
+      setV('[data-hook="pgArms"]', prog.meas.arms);
+      setV('[data-hook="pgThighs"]', prog.meas.thighs);
+      setV('[data-hook="pgFatIn"]', prog.meas.fat);
+      setV('[data-hook="pgCalIn"]', prog.intake.cal || "");
+      setV('[data-hook="pgProteinIn"]', prog.intake.protein || "");
+      setV('[data-hook="pgCarbsIn"]', prog.intake.carbs || "");
+      setV('[data-hook="pgFatsIn"]', prog.intake.fats || "");
+      setV('[data-hook="pgCalGoalIn"]', g.cal);
+      setV('[data-hook="pgProteinGoalIn"]', g.protein);
+      setV('[data-hook="pgCarbsGoalIn"]', g.carbs);
+      setV('[data-hook="pgFatsGoalIn"]', g.fats);
+      setV('[data-hook="pgWaterGoalIn"]', g.waterMl ? mlToUnit(pgNum(g.waterMl), u) : "");
+      setV('[data-hook="pgSleepGoalIn"]', g.sleepH);
+      setV('[data-hook="pgSleepIn"]', todaySleep || "");
+      [["pgMeasBox", "pgMeasEdit"], ["pgNutBox", "pgNutEdit"], ["pgGoalBox", "pgGoalEdit"]].forEach(function (pair) {
+        var box = q('[data-hook="' + pair[0] + '"]'); if (box) box.hidden = true;
+      });
+      state.pgClientId = id;
+    }).catch(function () {
+      setText(q('[data-hook="pgWho"]'), S["pg.noWeight"]);
+    });
+  }
+
+  function pgSave(patch) {
+    var id = state.pgClientId || selectedClientId;
+    if (!id) return Promise.resolve(false);
+    var cur = state.pgData || {};
+    var next = {
+      meas: Object.assign({}, cur.meas || {}, (patch && patch.meas) || {}),
+      goals: Object.assign({}, cur.goals || {}, (patch && patch.goals) || {}),
+      intake: (patch && patch.intake) || cur.intake || { date: todayLocal() }
+    };
+    state.pgData = next;
+    return window.AYDataLive.saveProgress(id, next).then(function () {
+      state.pgNoTable = false;
+      var msg = q('[data-hook="pgMsg"]');
+      if (msg) { msg.hidden = false; msg.textContent = S["pg.saved"]; }
+      return renderProgress().then(function () { return true; });
+    }, function (err) {
+      if (err && err.code === "no_progress_table") {
+        state.pgNoTable = true;
+        var setup = q('[data-hook="pgSetup"]'); if (setup) setup.hidden = false;
+        return false;
+      }
+      var msg2 = q('[data-hook="pgMsg"]');
+      if (msg2) { msg2.hidden = false; msg2.textContent = (err && err.message) || "error"; }
+      return false;
+    });
+  }
+
   function renderSub(id) {
     var nameEl = q('[data-hook="subName"]'), metaEl = q('[data-hook="subMeta"]');
     var ph = q('[data-hook="subPhotos"]'), an = q('[data-hook="subAnswers"]');
@@ -2881,7 +3134,7 @@
   }
 
   /* ---------- routing ---------- */
-  var SCREENS = ["signin", "home", "log", "photos", "plan", "coach", "client", "sub", "how", "day"];
+  var SCREENS = ["signin", "home", "log", "photos", "plan", "coach", "client", "sub", "how", "day", "progress"];
   /* أزرار اليوم + إدارة صور العميل + تعديل/حذف العميل من لوحة المدرب */
   function bindDayAndAdmin() {
     qa("[data-daywater]").forEach(function (b) {
@@ -3051,6 +3304,98 @@
         route();
       });
     }
+    var pBtn = q('[data-hook="cProgBtn"]');
+    if (pBtn && pBtn.getAttribute("data-bound") !== "1") {
+      pBtn.setAttribute("data-bound", "1");
+      pBtn.addEventListener("click", function () { location.hash = "progress"; route(); });
+    }
+    var pgBack = q('[data-screen="progress"] .dback');
+    if (pgBack && pgBack.getAttribute("data-bound") !== "1") {
+      pgBack.setAttribute("data-bound", "1");
+      pgBack.addEventListener("click", function () { location.hash = "client"; route(); });
+    }
+    [["pgMeasEdit", "pgMeasBox"], ["pgNutEdit", "pgNutBox"], ["pgGoalEdit", "pgGoalBox"]].forEach(function (pair) {
+      var b = q('[data-hook="' + pair[0] + '"]');
+      if (!b || b.getAttribute("data-bound") === "1") return;
+      b.setAttribute("data-bound", "1");
+      b.addEventListener("click", function () {
+        var box = q('[data-hook="' + pair[1] + '"]');
+        if (box) box.hidden = !box.hidden;
+      });
+    });
+    var measSave = q('[data-hook="pgMeasSave"]');
+    if (measSave && measSave.getAttribute("data-bound") !== "1") {
+      measSave.setAttribute("data-bound", "1");
+      measSave.addEventListener("click", function () {
+        var val = function (sel) { var el = q(sel); return el && el.value !== "" ? Number(el.value) : null; };
+        measSave.disabled = true;
+        pgSave({ meas: {
+          chest: val('[data-hook="pgChest"]'), waist: val('[data-hook="pgWaistIn"]'), hips: val('[data-hook="pgHips"]'),
+          arms: val('[data-hook="pgArms"]'), thighs: val('[data-hook="pgThighs"]'), fat: val('[data-hook="pgFatIn"]')
+        } }).then(function () { measSave.disabled = false; });
+      });
+    }
+    var nutSave = q('[data-hook="pgNutSave"]');
+    if (nutSave && nutSave.getAttribute("data-bound") !== "1") {
+      nutSave.setAttribute("data-bound", "1");
+      nutSave.addEventListener("click", function () {
+        var val = function (sel) { var el = q(sel); return el && el.value !== "" ? Number(el.value) : 0; };
+        nutSave.disabled = true;
+        pgSave({ intake: { date: todayLocal(), cal: val('[data-hook="pgCalIn"]'), protein: val('[data-hook="pgProteinIn"]'),
+          carbs: val('[data-hook="pgCarbsIn"]'), fats: val('[data-hook="pgFatsIn"]') } })
+          .then(function () { nutSave.disabled = false; });
+      });
+    }
+    var goalSave = q('[data-hook="pgGoalSave"]');
+    if (goalSave && goalSave.getAttribute("data-bound") !== "1") {
+      goalSave.setAttribute("data-bound", "1");
+      goalSave.addEventListener("click", function () {
+        var val = function (sel) { var el = q(sel); return el && el.value !== "" ? Number(el.value) : null; };
+        var wg = val('[data-hook="pgWaterGoalIn"]');
+        goalSave.disabled = true;
+        pgSave({ goals: { cal: val('[data-hook="pgCalGoalIn"]'), protein: val('[data-hook="pgProteinGoalIn"]'),
+          carbs: val('[data-hook="pgCarbsGoalIn"]'), fats: val('[data-hook="pgFatsGoalIn"]'),
+          waterMl: wg != null ? unitToMl(wg, waterUnit()) : null, sleepH: val('[data-hook="pgSleepGoalIn"]') } })
+          .then(function () { goalSave.disabled = false; });
+      });
+    }
+    qa('[data-hook="pgWaterAdd"]').forEach(function (b) {
+      if (b.getAttribute("data-bound") === "1") return;
+      b.setAttribute("data-bound", "1");
+      b.addEventListener("click", function () {
+        var id = state.pgClientId || selectedClientId;
+        if (!id) return;
+        var add = Number(b.getAttribute("data-add")) || 0;
+        b.disabled = true;
+        window.AYData.listCheckins(id).then(function (cks) {
+          var t = (cks || []).filter(function (x) { return x.date === todayLocal(); })[0] || null;
+          var ml = (t ? (t.waterMl != null ? t.waterMl : (Number(t.waterCups) || 0) * 250) : 0) + add;
+          return window.AYData.addCheckin(id, {
+            date: todayLocal(), weightKg: t ? pgNum(t.weightKg) : 0, waterMl: ml, waterCups: Math.round(ml / 250),
+            sleepHours: t ? pgNum(t.sleepHours) : 0, note: t ? (t.note || "") : ""
+          });
+        }).then(function () { b.disabled = false; return renderProgress(); }, function () { b.disabled = false; });
+      });
+    });
+    var sleepSave = q('[data-hook="pgSleepSave"]');
+    if (sleepSave && sleepSave.getAttribute("data-bound") !== "1") {
+      sleepSave.setAttribute("data-bound", "1");
+      sleepSave.addEventListener("click", function () {
+        var id = state.pgClientId || selectedClientId;
+        var el = q('[data-hook="pgSleepIn"]');
+        var hours = el && el.value !== "" ? Number(el.value) : 0;
+        if (!id) return;
+        sleepSave.disabled = true;
+        window.AYData.listCheckins(id).then(function (cks) {
+          var t = (cks || []).filter(function (x) { return x.date === todayLocal(); })[0] || null;
+          var ml = t ? (t.waterMl != null ? t.waterMl : (Number(t.waterCups) || 0) * 250) : 0;
+          return window.AYData.addCheckin(id, {
+            date: todayLocal(), weightKg: t ? pgNum(t.weightKg) : 0, waterMl: ml, waterCups: Math.round(ml / 250),
+            sleepHours: hours, note: t ? (t.note || "") : ""
+          });
+        }).then(function () { sleepSave.disabled = false; return renderProgress(); }, function () { sleepSave.disabled = false; });
+      });
+    }
     var dEditBtn = q('[data-hook="dayEditBtn"]');
     if (dEditBtn && dEditBtn.getAttribute("data-bound") !== "1") {
       dEditBtn.setAttribute("data-bound", "1");
@@ -3188,7 +3533,7 @@
     if (state.mode === "live" && state.session && !state.approved) h = "pending";
     if (h === "coach" && state.mode === "live" && !state.coach) h = "home";
     /* ملف أي عميل للمدرب بس — العميل العادي مستحيل يفتح ملف حد تاني */
-    if ((h === "client" || h === "sub") && state.mode === "live" && !state.coach) h = "home";
+    if ((h === "client" || h === "sub" || h === "progress") && state.mode === "live" && !state.coach) h = "home";
     qa(".screen").forEach(function (s) { s.classList.toggle("is-on", s.getAttribute("data-screen") === h); });
     qa(".dtab a").forEach(function (a) { a.classList.toggle("is-on", a.getAttribute("data-tab") === h); });
     var tabs = q(".dtab");
@@ -3201,6 +3546,7 @@
       renderSub(subId);
     }
     if (h === "day") renderDay(dayArg);
+    if (h === "progress") renderProgress();
   }
 
   /* ---------- interactions ---------- */
