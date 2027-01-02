@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ay-build" content="20270103y">
+<meta name="ay-build" content="20270103z">
 <script>
 /* GitHub Pages بيخزن الصفحه عشر دقايق، فالمتصفح ممكن يفضل على نسخه قديمه.
    السكربت ده بيسأل السيرفر عن رقم النسخه الحالي، ولو مختلف بيعيد التحميل بعنوان جديد
    عشان يجيب الصفحه والملفات الجديده — مرة واحدة لكل نسخه، عشان ميعملش لوب. */
 (function () {
-  var BUILD = "20270103y";
+  var BUILD = "20270103z";
   window.AY_BUILD = BUILD;
   try {
     var url = "index.html?_=" + Date.now();
@@ -27,8 +27,8 @@
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=20270103y">
-<link rel="stylesheet" href="demo.css?v=20270103y">
+<link rel="stylesheet" href="../assets/style.css?v=20270103z">
+<link rel="stylesheet" href="demo.css?v=20270103z">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -159,6 +159,19 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
       <button class="dgear" type="button" data-hook="editToday" aria-label="تعديل سجل النهاردة" title="تعديل سجل النهاردة">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       </button>
+    </div>
+    <div class="card">
+      <div class="dseg" role="tablist" data-hook="homePeriodSeg">
+        <button class="dseg__btn is-on" type="button" role="tab" aria-selected="true" data-period="week" data-t="period.week"></button>
+        <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-period="month" data-t="period.month"></button>
+        <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-period="year" data-t="period.year"></button>
+        <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-period="custom" data-t="period.custom"></button>
+      </div>
+      <div class="dperiod__custom" data-hook="homePeriodCustom" hidden>
+        <label class="dperiod__f"><span data-t="period.from"></span><input class="dinput" type="date" data-hook="homeFrom"></label>
+        <label class="dperiod__f"><span data-t="period.to"></span><input class="dinput" type="date" data-hook="homeTo"></label>
+      </div>
+      <p class="muted small" data-hook="homePeriodEmpty" hidden data-t="period.empty"></p>
     </div>
     <div class="card dchartcard">
       <div class="drow"><b data-t="home.chart"></b><span class="muted small" data-t="home.chartHint"></span></div>
@@ -505,10 +518,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20270103y"></script>
-<script src="../assets/assessment.js?v=20270103y"></script>
-<script src="data.js?v=20270103y"></script>
-<script src="data-supabase.js?v=20270103y"></script>
-<script src="demo.js?v=20270103y"></script>
+<script src="supabase-config.js?v=20270103z"></script>
+<script src="../assets/assessment.js?v=20270103z"></script>
+<script src="data.js?v=20270103z"></script>
+<script src="data-supabase.js?v=20270103z"></script>
+<script src="demo.js?v=20270103z"></script>
 </body>
 </html>

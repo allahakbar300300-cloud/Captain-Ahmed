@@ -630,6 +630,7 @@
   /* اللتر الأول، وبعده باقي الوحدات — واللتر هو الافتراضي */
   /* الفترة اللي بتتحكم في رسومات شاشة اليوم */
   var dayPeriod = { mode: "week", from: "", to: "" };
+  var homePeriod = { mode: "week", from: "", to: "" };
 
   var WATER_UNITS = [
     { k: "liter", ml: 1000, key: "photos.unitL" },
@@ -1477,8 +1478,34 @@
     if (wIn) wIn.value = state.waterMl ? mlToUnit(state.waterMl, waterUnit()) : "";
     renderWaterUnits(q('[data-hook="waterUnits"]'), function () { renderHome(); });
     setText(q('[data-hook="sleep"]'), todayRow ? fmt(todayRow.sleepHours) : "0");
-    var allDates = state.checkins.map(function (x) { return x.date; });
-    chart(q('[data-hook="chart"]'), w, { labels: allDates, onPick: function (d) { location.hash = "day/" + d; route(); } });
+    /* الفترة على شاشة العميل: أسبوع / شهر / سنة / مخصص، زي ملف المدرب */
+    var hpAnchor = todayLocal();
+    var hpFrom = "", hpTo = hpAnchor;
+    var allCk = state.checkins.filter(function (x) { return !!x.date; });
+    if (homePeriod.mode === "week") hpFrom = addDaysISO(hpAnchor, -6);
+    else if (homePeriod.mode === "month") hpFrom = addDaysISO(hpAnchor, -29);
+    else if (homePeriod.mode === "year") hpFrom = addDaysISO(hpAnchor, -364);
+    else {
+      hpFrom = homePeriod.from || (allCk.length ? allCk[0].date : addDaysISO(hpAnchor, -29));
+      hpTo = homePeriod.to || hpAnchor;
+    }
+    if (hpFrom > hpTo) { var hpSw = hpFrom; hpFrom = hpTo; hpTo = hpSw; }
+    var inRangeH = allCk.filter(function (x) { return x.date >= hpFrom && x.date <= hpTo; });
+    qa('[data-hook="homePeriodSeg"] .dseg__btn').forEach(function (b) {
+      var on = b.getAttribute("data-period") === homePeriod.mode;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    var hpCust = q('[data-hook="homePeriodCustom"]');
+    if (hpCust) hpCust.hidden = homePeriod.mode !== "custom";
+    var hpF = q('[data-hook="homeFrom"]'), hpT = q('[data-hook="homeTo"]');
+    if (hpF) hpF.value = hpFrom;
+    if (hpT) hpT.value = hpTo;
+    var hpEmpty = q('[data-hook="homePeriodEmpty"]');
+    if (hpEmpty) hpEmpty.hidden = inRangeH.length > 0;
+    var homeDates = inRangeH.map(function (x) { return x.date; });
+    chart(q('[data-hook="chart"]'), inRangeH.map(function (x) { return Number(x.weightKg) || 0; }),
+      { labels: homeDates, onPick: function (d) { location.hash = "day/" + d; route(); } });
     setText(q('[data-hook="inWater"]'), state.water);
     var si = q('[data-hook="inSleep"]');
     if (si && todayRow) si.value = todayRow.sleepHours;
@@ -1501,7 +1528,7 @@
     }
 
     /* ترند الماء والنوم */
-    var recent = state.checkins.slice(-7);
+    var recent = inRangeH;
     setText(q('[data-hook="waterTrendTitle"]'), S["trend.water"]);
     setText(q('[data-hook="sleepTrendTitle"]'), S["trend.sleep"]);
     var recentDates = recent.map(function (x) { return x.date; });
@@ -2843,6 +2870,29 @@
         dayPeriod[pair[1]] = inp.value || "";
         dayPeriod.mode = "custom";
         renderDay(dayDate);
+      });
+    });
+    qa('[data-hook="homePeriodSeg"] .dseg__btn').forEach(function (b) {
+      if (b.getAttribute("data-bound") === "1") return;
+      b.setAttribute("data-bound", "1");
+      b.addEventListener("click", function () {
+        homePeriod.mode = b.getAttribute("data-period") || "week";
+        if (homePeriod.mode === "custom") {
+          var f = q('[data-hook="homeFrom"]'), t3 = q('[data-hook="homeTo"]');
+          if (f && f.value) homePeriod.from = f.value;
+          if (t3 && t3.value) homePeriod.to = t3.value;
+        }
+        renderHome();
+      });
+    });
+    [["homeFrom", "from"], ["homeTo", "to"]].forEach(function (pair) {
+      var inp = q('[data-hook="' + pair[0] + '"]');
+      if (!inp || inp.getAttribute("data-bound") === "1") return;
+      inp.setAttribute("data-bound", "1");
+      inp.addEventListener("change", function () {
+        homePeriod[pair[1]] = inp.value || "";
+        homePeriod.mode = "custom";
+        renderHome();
       });
     });
     var aBtn = q('[data-hook="cAssessBtn"]');
