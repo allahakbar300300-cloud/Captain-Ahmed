@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AY Nutrition — صلاحيات المسح</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../assets/logo.png" type="image/png">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  body { background: var(--bg); color: var(--ink); }
+  .sqlwrap { max-width: 820px; margin: 0 auto; padding: 18px 16px 40px; }
+  .sqlhead { display: flex; align-items: center; gap: 10px; margin: 6px 0 18px; }
+  .sqlhead img { width: 38px; height: 38px; object-fit: contain; }
+  .sqlhead b { font-size: 1.05rem; }
+  .sqlwrap h1 { font-size: 1.35rem; margin: 0 0 8px; line-height: 1.5; }
+  .sqlwrap p { line-height: 1.9; margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .small { font-size: .86rem; }
+  .copybar { position: sticky; top: 0; z-index: 5; padding: 10px 0; background: var(--bg); }
+  .copybar .btn { width: 100%; }
+  #copy { font-size: 1.05rem; padding: 16px 18px; }
+  #copymsg { margin: 8px 0 0; min-height: 1.4em; font-size: .9rem; }
+  #copymsg.ok { color: var(--green); }
+  #copymsg.bad { color: #d9534f; }
+  textarea#sql {
+    width: 100%; height: 44vh; min-height: 240px; box-sizing: border-box; display: block;
+    direction: ltr; text-align: left; unicode-bidi: plaintext;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.65; white-space: pre; overflow: auto;
+    padding: 14px; border: 1px solid var(--line); border-radius: 12px;
+    background: #fff; color: #1c1c1c; resize: vertical;
+  }
+  [data-theme="dark"] textarea#sql { background: #111; color: #e8e8e8; border-color: #333; }
+  .sqlsteps { display: block; margin: 0 0 16px; padding: 0 22px 0 0; line-height: 2; }
+  .sqlsteps li { display: list-item; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<div class="sqlwrap">
+  <div class="sqlhead">
+    <img src="../../assets/logo.png" alt="">
+    <b>AY Nutrition</b>
+  </div>
+
+  <h1>تنضيف العملاء التجريبية + تصليح زرار المسح</h1>
+  <p>الأمر ده بيمسح كل العملاء التجريبية بكل اللي ليها (سجلات، صور، خطة، تقييم)، وبيسيب العميل الحقيقي <b>Eslam Elmekawy</b> زي ما هو. وبعدها بيظبط صلاحيات المسح عشان الزرار الأحمر يشتغل بعد كده.</p>
+  <p class="small muted">لو مش لاقي الاسم الحقيقي، مش بيمسح أي حاجة خالص — أمان.</p>
+
+  <div class="copybar">
+    <button class="btn" id="copy" type="button">انسخ الأمر</button>
+  </div>
+  <p id="copymsg" role="status"></p>
+
+  <ol class="sqlsteps small muted">
+    <li>اضغط "انسخ الأمر".</li>
+    <li>Supabase ← SQL Editor ← New query ← الصق ← Run.</li>
+    <li>في الآخر هتلاقي جدول: <b>clients left</b> لازم يكون فيه Eslam بس، و<b>clients delete policy</b> مش MISSING.</li>
+    <li>ارجع للموقع واعمل Refresh.</li>
+  </ol>
+
+  <textarea id="sql" readonly spellcheck="false" aria-label="SQL">-- AY Nutrition - clean up the test clients and fix the red bin.
+-- Paste the whole thing in Supabase SQL Editor and press Run. One time.
+-- Keeps the client whose name contains "mekawy" (Eslam Elmekawy) with all his data.
+-- If it cannot find him, it deletes nothing.
+
+-- (1) children first: photos, entries, plan, assessments of the clients being removed
+delete from public.progress_photos
+ where client_id in (select c.id from public.clients c
+                      where coalesce(c.name, '') not ilike '%mekawy%'
+                        and coalesce(c.name, '') not like '%المكاوي%')
+   and exists (select 1 from public.clients k
+                where coalesce(k.name, '') ilike '%mekawy%'
+                   or coalesce(k.name, '') like '%المكاوي%');
+
+delete from public.checkins
+ where client_id in (select c.id from public.clients c
+                      where coalesce(c.name, '') not ilike '%mekawy%'
+                        and coalesce(c.name, '') not like '%المكاوي%')
+   and exists (select 1 from public.clients k
+                where coalesce(k.name, '') ilike '%mekawy%'
+                   or coalesce(k.name, '') like '%المكاوي%');
+
+delete from public.plans
+ where client_id in (select c.id from public.clients c
+                      where coalesce(c.name, '') not ilike '%mekawy%'
+                        and coalesce(c.name, '') not like '%المكاوي%')
+   and exists (select 1 from public.clients k
+                where coalesce(k.name, '') ilike '%mekawy%'
+                   or coalesce(k.name, '') like '%المكاوي%');
+
+delete from public.submissions
+ where client_id in (select c.id from public.clients c
+                      where coalesce(c.name, '') not ilike '%mekawy%'
+                        and coalesce(c.name, '') not like '%المكاوي%')
+   and exists (select 1 from public.clients k
+                where coalesce(k.name, '') ilike '%mekawy%'
+                   or coalesce(k.name, '') like '%المكاوي%');
+
+-- (2) the client rows themselves
+delete from public.clients c
+ where coalesce(c.name, '') not ilike '%mekawy%'
+   and coalesce(c.name, '') not like '%المكاوي%'
+   and exists (select 1 from public.clients k
+                where coalesce(k.name, '') ilike '%mekawy%'
+                   or coalesce(k.name, '') like '%المكاوي%');
+
+-- (3) the red bin works from now on
+drop policy if exists clients_delete on public.clients;
+create policy clients_delete on public.clients for delete to authenticated
+  using (public.is_coach());
+
+drop policy if exists checkins_delete on public.checkins;
+create policy checkins_delete on public.checkins for delete to authenticated
+  using (public.is_coach() or client_id = auth.uid());
+
+drop policy if exists photos_delete on public.progress_photos;
+create policy photos_delete on public.progress_photos for delete to authenticated
+  using (public.is_coach() or client_id = auth.uid());
+
+drop policy if exists plans_delete on public.plans;
+create policy plans_delete on public.plans for delete to authenticated
+  using (public.is_coach());
+
+drop policy if exists submissions_delete_coach on public.submissions;
+create policy submissions_delete_coach on public.submissions for delete to authenticated
+  using (public.is_coach());
+
+drop policy if exists photos_obj_delete on storage.objects;
+create policy photos_obj_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'progress-photos'
+         and ((storage.foldername(name))[1] = auth.uid()::text or public.is_coach()));
+
+drop policy if exists assess_obj_delete_coach on storage.objects;
+create policy assess_obj_delete_coach on storage.objects for delete to authenticated
+  using (bucket_id = 'assessment-photos' and public.is_coach());
+
+-- (4) photo files whose client no longer exists
+delete from storage.objects
+ where bucket_id = 'progress-photos'
+   and (storage.foldername(name))[1] not in (select c.id::text from public.clients c);
+
+-- (5) result
+select 'clients left' as item,
+       coalesce((select string_agg(coalesce(name, '?') || ' (' || id::text || ')', ' | ' order by name)
+                 from public.clients), 'none') as value
+union all
+select 'clients count', (select count(*)::text from public.clients)
+union all
+select 'clients delete policy',
+       coalesce((select qual from pg_policies
+                 where schemaname = 'public' and tablename = 'clients' and cmd = 'DELETE'), 'MISSING')
+union all
+select 'all delete policies',
+       coalesce((select string_agg(tablename || ':' || policyname, ', ' order by tablename)
+                 from pg_policies where schemaname = 'public' and cmd = 'DELETE'), 'MISSING')
+union all
+select 'entries left', (select count(*)::text from public.checkins)
+union all
+select 'photos left', (select count(*)::text from public.progress_photos);</textarea>
+</div>
+<script>
+(function () {
+  var box = document.getElementById("sql");
+  var btn = document.getElementById("copy");
+  var msg = document.getElementById("copymsg");
+  function say(t, ok) { msg.textContent = t; msg.className = ok ? "ok" : "bad"; }
+  function legacyCopy() {
+    box.removeAttribute("readonly"); box.focus(); box.select(); box.setSelectionRange(0, box.value.length);
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (e) { done = false; }
+    box.setAttribute("readonly", "readonly"); box.blur();
+    return done;
+  }
+  function done(ok) {
+    if (ok) say("اتنسخ ✓ — افتح SQL Editor والصقه واضغط Run.", true);
+    else say("مقدرتش أنسخ تلقائي. اضغط جوه المربع واختار الكل ثم نسخ.", false);
+  }
+  btn.addEventListener("click", function () {
+    var text = box.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy()); });
+    } else { done(legacyCopy()); }
+  });
+})();
+</script>
+</body>
+</html>
