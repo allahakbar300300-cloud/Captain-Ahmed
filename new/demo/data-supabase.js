@@ -347,8 +347,8 @@ window.AYDataLive = (function () {
       return sb.from("client_progress").select("data,updated_at").eq("client_id", clientId).maybeSingle()
         .then(function (r) { check(r); return (r && r.data && r.data.data) || {}; })
         .catch(function (e) {
-          var msg = (e && (e.message || e.error_description)) || "";
-          if ((e && e.code === "42P01") || /does not exist|relation/i.test(msg)) {
+          var _m = (e && (e.message || e.error_description)) || "";
+          if ((e && (e.code === "42P01" || e.code === "PGRST205")) || /does not exist|relation|could not find the table/i.test(_m)) {
             var er = new Error("no_progress_table");
             er.code = "no_progress_table";
             throw er;
@@ -361,8 +361,8 @@ window.AYDataLive = (function () {
         .upsert({ client_id: clientId, data: data || {}, updated_at: new Date().toISOString() }, { onConflict: "client_id" })
         .then(function (r) { check(r); return true; })
         .catch(function (e) {
-          var msg = (e && (e.message || e.error_description)) || "";
-          if ((e && e.code === "42P01") || /does not exist|relation/i.test(msg)) {
+          var _m = (e && (e.message || e.error_description)) || "";
+          if ((e && (e.code === "42P01" || e.code === "PGRST205")) || /does not exist|relation|could not find the table/i.test(_m)) {
             var er = new Error("no_progress_table");
             er.code = "no_progress_table";
             throw er;
