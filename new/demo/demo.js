@@ -146,6 +146,25 @@
       "sub.photoMissing": "الصورة مش موجودة",
       "sub.open": "افتح بالحجم الكامل",
       "coach.last": "آخر تسجيل",
+      "coach.edit": "عدّل البيانات",
+      "coach.delete": "امسح خالص",
+      "coach.deleteAsk": "متأكد إنك عايز تمسح {name} خالص؟ ده بيمسح سجلاته وصوره.",
+      "coach.deleteYes": "امسح خالص",
+      "coach.editShort": "عدّل",
+      "cancel": "إلغاء",
+      "client.date": "التاريخ",
+      "client.waterMl": "الماء (مل)",
+      "client.note": "ملاحظة",
+      "client.entryEdit": "عدّل اليوم",
+      "client.entrySaved": "اتحفظ ✓",
+      "photos.zoomIn": "كبّر",
+      "photos.zoomOut": "صغّر",
+      "photos.close": "اقفل",
+      "photos.open": "افتح الصورة كبيرة",
+      "coach.invDel": "امسح",
+      "coach.invEdit": "عدّل",
+      "coach.invNameShort": "الاسم",
+      "coach.invPhoneShort": "الرقم",
       "coach.tabClients": "العملاء",
       "coach.tabPending": "قايمة الانتظار",
       "coach.tabInvites": "الدعوات",
@@ -349,6 +368,25 @@
       "sub.photoMissing": "Photo missing",
       "sub.open": "Open full size",
       "coach.last": "Last check-in",
+      "coach.edit": "Edit details",
+      "coach.delete": "Delete",
+      "coach.deleteAsk": "Delete {name} completely? This removes their entries and photos.",
+      "coach.deleteYes": "Delete",
+      "coach.editShort": "Edit",
+      "cancel": "Cancel",
+      "client.date": "Date",
+      "client.waterMl": "Water (ml)",
+      "client.note": "Note",
+      "client.entryEdit": "Edit this day",
+      "client.entrySaved": "Saved ✓",
+      "photos.zoomIn": "Zoom in",
+      "photos.zoomOut": "Zoom out",
+      "photos.close": "Close",
+      "photos.open": "Open the photo full size",
+      "coach.invDel": "Delete",
+      "coach.invEdit": "Edit",
+      "coach.invNameShort": "Name",
+      "coach.invPhoneShort": "Number",
       "coach.tabClients": "Clients",
       "coach.tabPending": "Waiting list",
       "coach.tabInvites": "Invites",
@@ -457,6 +495,7 @@
 
   var state = { client: null, checkins: [], photos: [], plan: null, clients: [], summary: { totalClients: 0, checkinsToday: 0 }, cur: null, water: 0, waterMl: 0, dayWaterMl: 0, cmpA: null, cmpB: null, subs: [], sub: null, invite: null, inviteState: "", approved: true, mode: "demo", session: null, coach: false };
   var selectedClientId = null;
+  var editFocus = false;
 
   /* الماء بأي وحدة: بنحسبه بالملي جوه، وبينعرض بالوحدة اللي هو اختارها */
   /* إعدادات الماء اللي أحمد كتبها بنفسه — المدى والخطوة والتحذير */
@@ -767,6 +806,17 @@
         row.innerHTML = '<div class="invmeta"><b>' + (r.label || "—") + '</b><span class="dm">' + (r.phone || "") + " · " + stt + "</span></div>";
         var acts = document.createElement("div");
         acts.className = "invacts";
+        acts.appendChild(rowActions(
+          function () { editInviteRow(row, r); },
+          function () {
+            askDelete(row, (r.label || r.phone || ""), function (box) {
+              window.AYDataLive.deleteInvite(r.token).then(function () {
+                if (box.parentNode) box.parentNode.removeChild(box);
+                renderInvites();
+              }, function () { box.parentNode && box.parentNode.removeChild(box); });
+            });
+          }
+        ));
         if (!used && !r.revoked) {
           var cp = document.createElement("button");
           cp.type = "button"; cp.className = "btn btn--ghost"; cp.textContent = S["coach.invCopy"];
@@ -811,6 +861,18 @@
         row.innerHTML = '<span><span class="dn">' + (r.name || "—") + '</span><br><span class="dm">' + (r.phone || "") + " · " + dmy(r.created_at) + "</span></span>";
         var acts = document.createElement("span");
         acts.className = "invacts";
+        acts.appendChild(rowActions(
+          function () { editPendingRow(row, r); },
+          function () {
+            askDelete(row, r.name, function (box) {
+              window.AYDataLive.deleteClient(r.id).then(function (res) {
+                if (box.parentNode) box.parentNode.removeChild(box);
+                coachNotice(S["client.deletedLine"].replace("{photos}", res.photos || 0).replace("{checkins}", res.checkins || 0));
+                renderPendingList(); renderCoach();
+              }, function () { box.parentNode && box.parentNode.removeChild(box); });
+            });
+          }
+        ));
         var ok = document.createElement("button");
         ok.type = "button"; ok.className = "btn"; ok.textContent = S["coach.approve"];
         ok.addEventListener("click", function () { ok.disabled = true; window.AYDataLive.setApproved(r.id, true).then(function () { renderPendingList(); renderCoach(); }); });
@@ -1029,9 +1091,12 @@
       fig.className = "dphoto" + (onDelete ? " dphoto--acts" : "");
       var img = document.createElement("img");
       img.src = p.storagePath; img.alt = labelOf(p.label); img.loading = "lazy";
+      img.style.cursor = "zoom-in";
+      img.setAttribute("title", S["photos.open"]);
       var cap = document.createElement("figcaption");
       var dt = p.takenAt ? dmy(p.takenAt) : "";
       cap.textContent = (dt ? dt + " · " : "") + labelOf(p.label);
+      img.addEventListener("click", function () { openLightbox(p.storagePath, (cap.textContent || "")); });
       fig.appendChild(img); fig.appendChild(cap);
       if (onDelete) {
         var del = document.createElement("button");
@@ -1307,6 +1372,106 @@
     }
   }
 
+  /* أزرار صغيرة جوه أي صف: تعديل ومسح */
+  function rowActions(onEdit, onDelete) {
+    var box = document.createElement("div");
+    box.className = "drowacts";
+    if (onEdit) {
+      var e = document.createElement("button");
+      e.type = "button"; e.className = "diconbtn";
+      e.title = S["coach.editShort"]; e.setAttribute("aria-label", S["coach.editShort"]);
+      e.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+      e.addEventListener("click", onEdit);
+      box.appendChild(e);
+    }
+    if (onDelete) {
+      var d = document.createElement("button");
+      d.type = "button"; d.className = "diconbtn diconbtn--danger";
+      d.title = S["coach.delete"]; d.setAttribute("aria-label", S["coach.delete"]);
+      d.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+      d.addEventListener("click", onDelete);
+      box.appendChild(d);
+    }
+    return box;
+  }
+
+  /* تأكيد المسح جوه القايمة نفسها */
+  function askDelete(host, name, onYes) {
+    var old = q(".dconfirm--row");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = document.createElement("div");
+    box.className = "dconfirm dconfirm--row";
+    var p2 = document.createElement("p");
+    p2.className = "small";
+    p2.textContent = S["coach.deleteAsk"].replace("{name}", name || "");
+    var yes = document.createElement("button");
+    yes.type = "button"; yes.className = "btn ddanger__go"; yes.textContent = S["coach.deleteYes"];
+    var no = document.createElement("button");
+    no.type = "button"; no.className = "btn btn--ghost"; no.textContent = S.cancel;
+    no.addEventListener("click", function () { if (box.parentNode) box.parentNode.removeChild(box); });
+    yes.addEventListener("click", function () { yes.disabled = true; no.disabled = true; onYes(box); });
+    var acts = document.createElement("div");
+    acts.className = "invacts";
+    acts.appendChild(yes); acts.appendChild(no);
+    box.appendChild(p2); box.appendChild(acts);
+    host.parentNode.insertBefore(box, host.nextSibling);
+    return box;
+  }
+
+  /* صورة كبيرة: تتكبّر وتتصغّر وتتسحب */
+  function openLightbox(src, caption) {
+    var ov = document.createElement("div");
+    ov.className = "dlb";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<div class="dlb__bar"><span class="dlb__cap"></span>' +
+      '<button type="button" class="dlb__btn" data-lb="out" aria-label="' + S["photos.zoomOut"] + '">−</button>' +
+      '<button type="button" class="dlb__btn" data-lb="in" aria-label="' + S["photos.zoomIn"] + '">+</button>' +
+      '<button type="button" class="dlb__btn" data-lb="close" aria-label="' + S["photos.close"] + '">×</button></div>' +
+      '<div class="dlb__stage"><img class="dlb__img" alt=""></div>';
+    var img = ov.querySelector(".dlb__img");
+    img.src = src;
+    setText(ov.querySelector(".dlb__cap"), caption || "");
+    var scale = 1, tx = 0, ty = 0, pinch = null, drag = null;
+    function apply() { img.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale + ")"; }
+    function zoom(d) { scale = Math.min(6, Math.max(1, scale + d)); if (scale === 1) { tx = 0; ty = 0; } apply(); }
+    function dist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.max(1, Math.sqrt(dx * dx + dy * dy)); }
+    function close() {
+      if (ov.parentNode) ov.parentNode.removeChild(ov);
+      document.removeEventListener("keydown", onKey);
+    }
+    function onKey(ev) { if (ev.key === "Escape") close(); }
+    ov.querySelector('[data-lb="in"]').addEventListener("click", function () { zoom(0.5); });
+    ov.querySelector('[data-lb="out"]').addEventListener("click", function () { zoom(-0.5); });
+    ov.querySelector('[data-lb="close"]').addEventListener("click", close);
+    ov.addEventListener("click", function (ev) { if (ev.target === ov || ev.target.className === "dlb__stage") close(); });
+    document.addEventListener("keydown", onKey);
+    img.addEventListener("pointerdown", function (ev) {
+      if (scale <= 1) return;
+      drag = { x: ev.clientX, y: ev.clientY, tx: tx, ty: ty };
+      try { img.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    img.addEventListener("pointermove", function (ev) {
+      if (!drag) return;
+      tx = drag.tx + (ev.clientX - drag.x); ty = drag.ty + (ev.clientY - drag.y); apply();
+    });
+    img.addEventListener("pointerup", function () { drag = null; });
+    img.addEventListener("pointercancel", function () { drag = null; });
+    ov.addEventListener("wheel", function (ev) { ev.preventDefault(); zoom(ev.deltaY < 0 ? 0.3 : -0.3); }, { passive: false });
+    ov.addEventListener("touchstart", function (ev) { if (ev.touches.length === 2) pinch = { d: dist(ev.touches), s: scale }; }, { passive: true });
+    ov.addEventListener("touchmove", function (ev) {
+      if (ev.touches.length === 2 && pinch) {
+        ev.preventDefault();
+        scale = Math.min(6, Math.max(1, pinch.s * (dist(ev.touches) / pinch.d)));
+        if (scale === 1) { tx = 0; ty = 0; }
+        apply();
+      }
+    }, { passive: false });
+    ov.addEventListener("touchend", function () { pinch = null; }, { passive: true });
+    document.body.appendChild(ov);
+    apply();
+  }
+
   /* بحث في عملاء المدرب: بيفلتر القايمة وبيفتح ملف العميل */
   function applyClientSearch() {
     var inp = q('[data-hook="coachSearch"]');
@@ -1346,6 +1511,122 @@
     applyClientSearch();
   }
 
+  /* رسالة تفضل ظاهرة فوق لوحة المدرب (زي نتيجة المسح) */
+  function coachNotice(text) {
+    var n = q('[data-hook="coachNotice"]');
+    if (!n) return;
+    n.hidden = false;
+    n.textContent = text;
+    try { n.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+  }
+
+  /* تعديل صف في قايمة الانتظار: الاسم والرقم */
+  function editPendingRow(row, r) {
+    var old = q(".dedit--pending");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = document.createElement("div");
+    box.className = "dedit dedit--pending";
+    box.innerHTML = '<label class="dlabel">' + S["client.name"] + '</label>' +
+      '<input class="dinput" type="text" data-e="name">' +
+      '<label class="dlabel">' + S["client.phone"] + '</label>' +
+      '<input class="dinput" type="tel" inputmode="tel" data-e="phone">' +
+      '<div class="invacts"><button type="button" class="btn" data-e="save">' + S["client.save"] + '</button>' +
+      '<button type="button" class="btn btn--ghost" data-e="cancel">' + S.cancel + '</button></div>';
+    row.parentNode.insertBefore(box, row.nextSibling);
+    box.querySelector('[data-e="name"]').value = r.name || "";
+    box.querySelector('[data-e="phone"]').value = r.phone || "";
+    box.querySelector('[data-e="cancel"]').addEventListener("click", function () { box.parentNode && box.parentNode.removeChild(box); });
+    box.querySelector('[data-e="save"]').addEventListener("click", function (ev) {
+      ev.currentTarget.disabled = true;
+      window.AYDataLive.updateClient(r.id, {
+        name: (box.querySelector('[data-e="name"]').value || "").trim(),
+        phone: (box.querySelector('[data-e="phone"]').value || "").trim()
+      }).then(function () {
+        box.parentNode && box.parentNode.removeChild(box);
+        renderPendingList(); renderCoach();
+      }, function () { ev.currentTarget.disabled = false; });
+    });
+  }
+
+  /* تعديل دعوة: الاسم والرقم */
+  function editInviteRow(row, r) {
+    var old = q(".dedit--invite");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = document.createElement("div");
+    box.className = "dedit dedit--invite";
+    box.innerHTML = '<label class="dlabel">' + S["coach.invNameShort"] + '</label>' +
+      '<input class="dinput" type="text" data-e="label">' +
+      '<label class="dlabel">' + S["coach.invPhoneShort"] + '</label>' +
+      '<input class="dinput" type="tel" inputmode="tel" data-e="phone">' +
+      '<div class="invacts"><button type="button" class="btn" data-e="save">' + S["client.save"] + '</button>' +
+      '<button type="button" class="btn btn--ghost" data-e="cancel">' + S.cancel + '</button></div>';
+    row.parentNode.insertBefore(box, row.nextSibling);
+    box.querySelector('[data-e="label"]').value = r.label || "";
+    box.querySelector('[data-e="phone"]').value = r.phone || "";
+    box.querySelector('[data-e="cancel"]').addEventListener("click", function () { box.parentNode && box.parentNode.removeChild(box); });
+    box.querySelector('[data-e="save"]').addEventListener("click", function (ev) {
+      ev.currentTarget.disabled = true;
+      window.AYDataLive.updateInvite(r.token, {
+        label: (box.querySelector('[data-e="label"]').value || "").trim(),
+        phone: (box.querySelector('[data-e="phone"]').value || "").trim()
+      }).then(function () {
+        box.parentNode && box.parentNode.removeChild(box);
+        renderInvites();
+      }, function () { ev.currentTarget.disabled = false; });
+    });
+  }
+
+  /* تعديل يوم من أيام العميل: التاريخ والوزن والماء والنوم والملاحظة */
+  function openEntryEditor(host, x, clientId) {
+    var old = q(".dedit--entry");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = document.createElement("div");
+    box.className = "dedit dedit--entry";
+    box.innerHTML =
+      '<label class="dlabel">' + S["client.date"] + '</label>' +
+      '<input class="dinput" type="date" data-e="date">' +
+      '<label class="dlabel">' + S["log.weight"] + '</label>' +
+      '<input class="dinput" type="number" step="0.1" inputmode="decimal" data-e="weight">' +
+      '<label class="dlabel">' + S["client.waterMl"] + '</label>' +
+      '<input class="dinput" type="number" step="50" inputmode="numeric" data-e="water">' +
+      '<label class="dlabel">' + S["log.sleep"] + '</label>' +
+      '<input class="dinput" type="number" step="0.5" inputmode="decimal" data-e="sleep">' +
+      '<label class="dlabel">' + S["client.note"] + '</label>' +
+      '<input class="dinput" type="text" data-e="note">' +
+      '<div class="invacts"><button type="button" class="btn" data-e="save">' + S["client.save"] + '</button>' +
+      '<button type="button" class="btn btn--ghost" data-e="cancel">' + S.cancel + '</button></div>';
+    host.parentNode.insertBefore(box, host.nextSibling);
+    var rowMl = x.waterMl != null ? x.waterMl : (Number(x.waterCups) || 0) * 250;
+    box.querySelector('[data-e="date"]').value = x.date || "";
+    box.querySelector('[data-e="weight"]').value = x.weightKg != null ? x.weightKg : "";
+    box.querySelector('[data-e="water"]').value = rowMl;
+    box.querySelector('[data-e="sleep"]').value = x.sleepHours != null ? x.sleepHours : "";
+    box.querySelector('[data-e="note"]').value = x.note || "";
+    box.querySelector('[data-e="cancel"]').addEventListener("click", function () { box.parentNode && box.parentNode.removeChild(box); });
+    box.querySelector('[data-e="save"]').addEventListener("click", function (ev) {
+      var btn = ev.currentTarget;
+      btn.disabled = true;
+      var newDate = box.querySelector('[data-e="date"]').value || x.date;
+      var data = {
+        date: newDate,
+        weightKg: parseFloat(box.querySelector('[data-e="weight"]').value),
+        waterMl: Math.max(0, Math.round(Number(box.querySelector('[data-e="water"]').value) || 0)),
+        sleepHours: parseFloat(box.querySelector('[data-e="sleep"]').value) || 0,
+        note: (box.querySelector('[data-e="note"]').value || "").trim()
+      };
+      window.AYData.addCheckin(clientId, data).then(function () {
+        /* لو التاريخ اتغير، السجل القديم بيتشال عشان ميبقاش فيه يومين */
+        if (newDate !== x.date && x.id && window.AYDataLive && window.AYDataLive.deleteCheckin) {
+          return window.AYDataLive.deleteCheckin(x.id);
+        }
+        return null;
+      }).then(function () {
+        box.parentNode && box.parentNode.removeChild(box);
+        renderClient();
+      }, function () { btn.disabled = false; });
+    });
+  }
+
   function renderCoach() {
     /* لوحة المدرب لل مدرب بس: أي حد تاني يشوف سطر واحد يقول له سجّل دخول */
     if (state.mode === "live" && !state.coach) {
@@ -1383,6 +1664,18 @@
           '<span class="dd">' + S["coach.last"] + ": " + relDate(c.lastCheckinDate) + "</span>";
         b.addEventListener("click", function () { selectedClientId = c.id; location.hash = "client"; });
         wrap.appendChild(b);
+        wrap.appendChild(rowActions(
+          function () { selectedClientId = c.id; editFocus = true; location.hash = "client"; route(); },
+          function () {
+            askDelete(wrap, c.name, function (box) {
+              window.AYDataLive.deleteClient(c.id).then(function (res) {
+                if (box.parentNode) box.parentNode.removeChild(box);
+                coachNotice(S["client.deletedLine"].replace("{photos}", res.photos || 0).replace("{checkins}", res.checkins || 0));
+                renderCoach();
+              }, function () { box.parentNode && box.parentNode.removeChild(box); });
+            });
+          }
+        ));
         if (pending) wrap.appendChild(approveButton(c.id, function () { renderCoach(); renderPendingList(); }));
         list.appendChild(wrap);
       });
@@ -1584,11 +1877,23 @@
             '<span class="dday__m">' + fmt(x.weightKg) + " " + S.kg + " · " + fmtWater(rowMl) +
             " · " + fmt(x.sleepHours) + " " + S["home.sleepUnit"] + "</span>";
           eb.addEventListener("click", function () { location.hash = "day/" + x.date; route(); });
-          ent.appendChild(eb);
+          var wrapE = document.createElement("div");
+          wrapE.className = "dclientrow";
+          wrapE.appendChild(eb);
+          wrapE.appendChild(rowActions(function () { openEntryEditor(wrapE, x, id); }, null));
+          ent.appendChild(wrapE);
         });
       }
       var pm = q('[data-hook="cPhotoMsg"]');
       if (pm) pm.hidden = true;
+      if (editFocus) {
+        editFocus = false;
+        setTimeout(function () {
+          var ec = q('[data-hook="ceName"]');
+          var card = ec && ec.closest ? ec.closest(".card") : null;
+          if (card) { try { card.scrollIntoView({ block: "start" }); } catch (e) {} }
+        }, 90);
+      }
       renderClientPending(c);
       var w = cks.map(function (x) { return x.weightKg; });
       var last = w[w.length - 1], first = w[0];

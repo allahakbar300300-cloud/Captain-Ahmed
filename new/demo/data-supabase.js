@@ -194,6 +194,12 @@ window.AYDataLive = (function () {
       }).catch(function (e) { throw fail(e); });
     },
 
+    deleteCheckin: function (checkinId) {
+      if (!checkinId) return Promise.resolve(false);
+      return sb.from("checkins").delete().eq("id", checkinId).then(function (r) { check(r); return true; })
+        .catch(function (e) { throw fail(e); });
+    },
+
     listPhotos: function (clientId) {
       var id = clientId || userId;
       return sb.from("progress_photos").select("*").eq("client_id", id).order("taken_at", { ascending: true })
@@ -310,6 +316,14 @@ window.AYDataLive = (function () {
         .order("created_at", { ascending: false }).limit(60)
         .then(function (r) { check(r); return r.data || []; })
         .catch(function (e) { throw fail(e); });
+    },
+    deleteInvite: function (token) {
+      return sb.from("invites").delete().eq("token", token).then(function (r) { check(r); return true; })
+        .catch(function (e) { throw fail(e); });
+    },
+    updateInvite: function (token, patch) {
+      return sb.from("invites").update({ label: patch.label, phone: patch.phone }).eq("token", token)
+        .then(function (r) { check(r); return true; }).catch(function (e) { throw fail(e); });
     },
     revokeInvite: function (token) {
       return sb.from("invites").update({ revoked: true }).eq("token", token)
