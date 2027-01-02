@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ay-build" content="20270107a">
+<script>(function(){try{document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-skin","dark");}catch(e){}})();</script>
+<script>
+/* GitHub Pages بيخزن الصفحه عشر دقايق، فالمتصفح ممكن يفضل على نسخه قديمه.
+   السكربت ده بيسأل السيرفر عن رقم النسخه الحالي، ولو مختلف بيعيد التحميل بعنوان جديد
+   عشان يجيب الصفحه والملفات الجديده — مرة واحدة لكل نسخه، عشان ميعملش لوب. */
+(function () {
+  var BUILD = "20270107a";
+  window.AY_BUILD = BUILD;
+  try {
+    var url = "index.html?_=" + Date.now();
+    fetch(url, { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = t.match(/<meta name="ay-build" content="([^"]+)">/);
+      if (!m || m[1] === BUILD) return;
+      try { if (sessionStorage.getItem("ay-reloaded-for") === m[1]) return; sessionStorage.setItem("ay-reloaded-for", m[1]); } catch (e) {}
+      var parts = location.search.replace(/^\?/, "").split("&").filter(function (x) { return x && x.indexOf("_b=") !== 0; });
+      parts.push("_b=" + Date.now());
+      location.replace(location.pathname + "?" + parts.join("&") + (location.hash || ""));
+    }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
+<title>AY Nutrition — الوضع الليلي</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/logo.png" type="image/png">
+<link rel="stylesheet" href="../assets/style.css?v=20270107a">
+<link rel="stylesheet" href="demo.css?v=20270107a">
+<script>try{localStorage.setItem('ay-theme','dark');document.documentElement.setAttribute('data-theme','dark');
+var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
+</head>
+<body class="dbody">
+<header class="dtop">
+  <a class="dbrand" href="#home"><img src="../assets/logo.png" alt="" width="34" height="34"><span>AY Nutrition</span></a>
+  <span class="dbadge" data-t="badge"></span>
+  <div class="dtools">
+    <div class="dacct" data-hook="acct" hidden>
+      <button class="acct-btn" type="button" data-hook="acctBtn" aria-haspopup="menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        <span class="acct-btn__t" data-hook="acctLabel"></span>
+      </button>
+      <div class="acct-menu" data-hook="acctMenu" role="menu" hidden>
+        <p class="acct-menu__who" data-hook="acctWho"></p>
+        <p class="acct-menu__role" data-hook="acctRole"></p>
+        <button class="acct-item" type="button" data-hook="acctSwitch" role="menuitem">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+          <span data-t="acct.switch"></span>
+        </button>
+        <button class="acct-item acct-item--out" type="button" data-hook="acctOut" role="menuitem">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg>
+          <span data-t="acct.out"></span>
+        </button>
+      </div>
+    </div>
+    <button class="acct-btn acct-btn--in" type="button" data-hook="acctIn" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      <span data-t="acct.in"></span>
+    </button>
+    <button class="icon-btn dcoach" type="button" data-hook="coachBtn" hidden aria-label="لوحة المدرب">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21a6 6 0 0 1 12 0"/><path d="M17 11a3 3 0 1 0 0-6"/><path d="M21 21a5 5 0 0 0-4-4.9"/></svg>
+      <span class="dcoach__n" data-hook="coachN" hidden>0</span>
+    </button>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="theme">
+      <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>
+    </button>
+    <button class="icon-btn dlang" type="button" data-lang-toggle aria-label="Language">EN</button>
+  </div>
+</header>
+
+<main class="dmain" id="main">
+
+  <section class="screen" data-screen="signin">
+    <p class="dnotice" data-hook="modeNotice" hidden></p>
+    <div class="dlogin card" data-demo-only>
+      <h1 data-t="signin.h1"></h1>
+      <p class="muted small" data-t="signin.lead"></p>
+      <label class="dlabel" data-t="signin.email"></label>
+      <input class="dinput" type="email" value="sample@example.com" data-t-attr="signin.email" autocomplete="off">
+      <label class="dlabel" data-t="signin.pass"></label>
+      <input class="dinput" type="password" value="sample123" data-t-attr="signin.pass" autocomplete="off">
+      <button class="btn btn--block" type="button" data-go="home" data-signin data-t="signin.btn"></button>
+      <p class="note" data-t="signin.note"></p>
+      <button class="btn btn--ghost btn--block" type="button" data-go="coach" data-t="signin.coach"></button>
+    </div>
+
+    <div class="dlogin card" data-live-only hidden>
+      <h1 data-t="auth.h1"></h1>
+      <p class="muted small" data-t="auth.lead"></p>
+      <label class="dlabel" data-t="auth.email"></label>
+      <input class="dinput" type="email" inputmode="email" autocomplete="username" data-hook="authEmail">
+      <label class="dlabel" data-t="auth.pass"></label>
+      <input class="dinput" type="password" autocomplete="current-password" data-hook="authPass">
+      <button class="btn btn--block" type="button" data-hook="authSignIn" data-t="auth.signin"></button>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="authSignUp" data-t="auth.signup"></button>
+      <div class="authmsg" data-hook="authMsg" role="alert" hidden></div>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="authResend" data-t="auth.resend" hidden></button>
+      <p class="note" data-t="auth.note"></p>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="authDemo" data-t="auth.demo"></button>
+    </div>
+
+    <div class="dlogin card" data-invite-only hidden>
+      <h1 data-t="invite.h1"></h1>
+      <p class="muted small" data-t="invite.lead"></p>
+      <p class="note" data-hook="inviteName"></p>
+      <label class="dlabel" data-t="invite.phone"></label>
+      <input class="dinput" type="tel" inputmode="tel" data-hook="invPhone" autocomplete="tel">
+      <label class="dlabel" data-t="auth.email"></label>
+      <input class="dinput" type="email" inputmode="email" data-hook="invEmail" autocomplete="username">
+      <label class="dlabel" data-t="auth.pass"></label>
+      <input class="dinput" type="password" data-hook="invPass" autocomplete="new-password">
+      <button class="btn btn--block" type="button" data-hook="invGo" data-t="invite.btn"></button>
+      <div class="authmsg" data-hook="invMsg" role="alert" hidden></div>
+    </div>
+
+    <div class="dlogin card" data-live-session hidden>
+      <h1 data-t="auth.signedH1"></h1>
+      <p class="muted small" data-hook="authWho"></p>
+      <button class="btn btn--block" type="button" data-go="home" data-t="auth.continue"></button>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="authOut" data-t="auth.out"></button>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="pending">
+    <div class="dlogin card">
+      <p class="muted small" data-hook="buildStamp"></p>
+      <h1 data-t="pending.h1"></h1>
+      <p class="muted small" data-t="pending.lead"></p>
+      <p class="note" data-hook="pendingWho"></p>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="pendingOut" data-t="auth.out"></button>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="home">
+    <div class="card dassess" data-hook="assessCard" hidden>
+      <b data-hook="assessTitle"></b>
+      <p class="muted small" data-hook="assessLead"></p>
+      <a class="btn btn--block" data-hook="assessBtn" href="../assessment.html"></a>
+      <p class="note" data-hook="assessHint"></p>
+      <p class="note dassess__done" data-hook="assessDone" hidden></p>
+    </div>
+    <div class="dhello card">
+      <img class="davatar" src="../img/ahmed-hero.jpg" alt="" width="64" height="64">
+      <div>
+        <b data-hook="homeName"></b>
+        <div class="muted small" data-hook="homeSub"></div>
+      </div>
+    </div>
+    <div class="dstats">
+      <div class="card dstat"><span data-t="home.weight"></span><b data-hook="curWeight" dir="ltr">—</b><em data-hook="weightDelta" dir="ltr">—</em></div>
+      <div class="card dstat"><span data-t="home.water"></span><b data-hook="water">—</b><em data-t="home.waterUnit"></em></div>
+      <div class="card dstat"><span data-t="home.sleep"></span><b data-hook="sleep">—</b><em data-t="home.sleepUnit"></em></div>
+    </div>
+    <div class="dtoday" data-hook="todayBar" hidden>
+      <span data-hook="todayText"></span>
+      <button class="dgear" type="button" data-hook="editToday" aria-label="تعديل سجل النهاردة" title="تعديل سجل النهاردة">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+    <div class="card">
+      <div class="dseg" role="tablist" data-hook="homePeriodSeg">
+        <button class="dseg__btn is-on" type="button" role="tab" aria-selected="true" data-period="week" data-t="period.week"></button>
+        <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-period="month" data-t="period.month"></button>
+        <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-period="year" data-t="period.year"></button>
+        <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-period="custom" data-t="period.custom"></button>
+      </div>
+      <div class="dperiod__custom" data-hook="homePeriodCustom" hidden>
+        <label class="dperiod__f"><span data-t="period.from"></span><input class="dinput" type="date" data-hook="homeFrom"></label>
+        <label class="dperiod__f"><span data-t="period.to"></span><input class="dinput" type="date" data-hook="homeTo"></label>
+      </div>
+      <p class="muted small" data-hook="homePeriodEmpty" hidden data-t="period.empty"></p>
+    </div>
+    <div class="card dchartcard">
+      <div class="drow"><b data-hook="homeChartTitle" data-t="home.chart"></b><span class="muted small" data-t="home.chartHint"></span></div>
+      <div class="dchart" data-hook="chart"></div>
+    </div>
+    <div class="card dchartcard">
+      <div class="drow"><b data-hook="waterTrendTitle"></b></div>
+      <div class="dchart" data-hook="waterChart"></div>
+    </div>
+    <div class="card dchartcard">
+      <div class="drow"><b data-hook="sleepTrendTitle"></b></div>
+      <div class="dchart" data-hook="sleepChart"></div>
+    </div>
+    <div class="card" data-hook="dayListCard" hidden>
+      <b data-t="days.title"></b>
+      <div class="ddays" data-hook="dayList"></div>
+    </div>
+    <button class="btn btn--block" type="button" data-go="log" data-t="home.cta"></button>
+  </section>
+
+  <section class="screen" data-screen="log">
+    <h1 class="dtitle" data-t="log.h1"></h1>
+    <p class="muted small" data-t="log.lead"></p>
+    <div class="card">
+      <label class="dlabel" data-t="log.weight"></label>
+      <input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="inWeight" placeholder="82.0">
+      <label class="dlabel" data-t="log.water"></label>
+      <div class="dwater">
+        <input class="dinput dwater__val" type="number" step="0.1" min="0" inputmode="decimal" data-hook="inWaterVal">
+        <div class="dwater__units" data-hook="waterUnits"></div>
+      </div>
+      <p class="dwater__err" data-hook="waterErr" role="alert" hidden></p>
+      <label class="dlabel" data-t="log.sleep"></label>
+      <input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="inSleep" placeholder="7">
+      <label class="dlabel" data-t="log.note"></label>
+      <textarea class="dinput" rows="2" data-hook="inNote"></textarea>
+      <label class="dlabel" data-t="log.photo"></label>
+      <input class="dfile" type="file" accept="image/*" data-hook="inPhoto">
+      <div class="dpreview" data-hook="preview"></div>
+      <button class="btn btn--block" type="button" data-hook="saveLog" data-t="log.save"></button>
+      <p class="note" data-hook="saved" hidden data-t="log.saved"></p>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="photos">
+    <h1 class="dtitle" data-t="photos.h1"></h1>
+    <p class="muted small" data-t="photos.lead"></p>
+    <div class="card" data-hook="photoStripCard" hidden>
+      <b data-t="photos.strip"></b>
+      <p class="muted small" data-t="photos.stripHint"></p>
+      <div class="dstrip" data-hook="photoStrip"></div>
+    </div>
+    <div class="card dcompare" data-hook="photosCompare" hidden>
+      <b data-t="photos.compare"></b>
+      <p class="muted small" data-hook="photosCompareHint"></p>
+      <div class="dgrid" data-hook="photosCompareGrid"></div>
+    </div>
+    <div class="dgrid" data-hook="photos"></div>
+    <div class="card">
+      <label class="dlabel" data-t="days.addPhoto"></label>
+      <input class="dfile" type="file" accept="image/*" data-hook="photoAdd">
+    </div>
+  </section>
+
+  <section class="screen" data-screen="plan">
+    <h1 class="dtitle" data-t="plan.h1"></h1>
+    <div class="card">
+      <span class="kicker" data-t="plan.kicker"></span>
+      <h2 data-hook="planName"></h2>
+      <p class="muted small" data-t="plan.note"></p>
+      <ul class="dlist" data-hook="planList"></ul>
+    </div>
+    <div class="card">
+      <b data-t="plan.meals"></b>
+      <ul class="dlist" data-hook="planMeals"></ul>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="coach">
+    <h1 class="dtitle" data-t="coach.h1"></h1>
+    <p class="note" data-hook="coachNotice" hidden></p>
+    <div class="dseg" role="tablist">
+      <button class="dseg__btn is-on" type="button" role="tab" aria-selected="true" data-coach-tab="clients" data-t="coach.tabClients"></button>
+      <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-coach-tab="pending"><span data-t="coach.tabPending"></span><span class="dbadge" data-hook="coachN" hidden></span></button>
+      <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-coach-tab="invites" data-t="coach.tabInvites"></button>
+    </div>
+
+    <div data-coach-panel="clients">
+      <div class="dstats">
+        <div class="card dstat"><span data-t="coach.total"></span><b data-hook="coachTotal">—</b></div>
+        <div class="card dstat"><span data-t="coach.today"></span><b data-hook="coachToday">—</b></div>
+      </div>
+      <div class="card dsearch">
+        <label class="dlabel" data-t="coach.search"></label>
+        <input class="dinput" type="search" data-hook="coachSearch" autocomplete="off" placeholder="">
+        <div class="dsearch__res" data-hook="coachSearchRes"></div>
+      </div>
+      <div class="card">
+        <b data-t="coach.list"></b>
+        <div class="dclients" data-hook="clients"></div>
+        <p class="muted small" style="margin-top:10px"><button class="dlink dlinkbtn" type="button" data-hook="hiddenToggle" hidden></button></p>
+      </div>
+      <div class="card">
+        <b data-t="coach.subs"></b>
+        <p class="muted small" data-t="coach.subsHint"></p>
+        <div class="dsubs" data-hook="subs"></div>
+      </div>
+      <p class="muted small"><a class="dlink" href="../demo/sql/delete-now.html" data-t="del.fix"></a></p>
+    <p class="muted small" data-hook="buildStamp"></p>
+    </div>
+
+    <div data-coach-panel="pending" hidden>
+      <div class="card dsearch">
+        <label class="dlabel" data-t="coach.searchPending"></label>
+        <input class="dinput" type="search" data-hook="pendingSearch" autocomplete="off" placeholder="">
+      </div>
+      <div class="card">
+        <b data-t="coach.pending"></b>
+        <div class="dsubs" data-hook="pendingList"></div>
+        <p class="muted small" data-hook="pendingNoMatch" hidden></p>
+      </div>
+    </div>
+
+    <div data-coach-panel="invites" hidden>
+      <div class="card dsearch">
+        <label class="dlabel" data-t="coach.searchInvites"></label>
+        <input class="dinput" type="search" data-hook="inviteSearch" autocomplete="off" placeholder="">
+      </div>
+      <div class="card">
+        <b data-t="coach.invites"></b>
+        <p class="muted small" data-t="coach.invitesHint"></p>
+        <label class="dlabel" data-t="coach.invName"></label>
+        <input class="dinput" type="text" data-hook="invNewName">
+        <label class="dlabel" data-t="coach.invPhone"></label>
+        <input class="dinput" type="tel" inputmode="tel" data-hook="invNewPhone">
+        <button class="btn btn--block" type="button" data-hook="invCreate" data-t="coach.invCreate"></button>
+        <div class="invlist" data-hook="invList"></div>
+        <p class="muted small" style="margin-top:10px"><button class="dlink dlinkbtn" type="button" data-hook="hiddenInvToggle" hidden></button></p>
+        <p class="muted small" data-hook="inviteNoMatch" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen screen--dash dk" data-screen="coach-dark">
+    <div class="dkapp">
+
+      <aside class="dkrail">
+        <div class="dkmark">AY<i>.</i></div>
+        <div class="dkic on" title=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><path d="M16 5.5a3 3 0 0 1 0 5.6"/><path d="M18 20c0-2.6-.9-4.6-2.4-5.7"/></svg></div>
+        <div class="dkic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg></div>
+        <div class="dkic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3M19 8v3"/></svg></div>
+        <div class="dkic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c0-3 2-5 5-5 0 3-2 5-5 5Z"/><path d="M12 8C9 6 6 7 5 10c-2 4 1 9 7 9s9-5 7-9c-1-3-4-4-7-2Z"/></svg></div>
+        <div class="dkic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="dkic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div>
+        <div class="dksp"></div>
+        <div class="dkwho" data-hook="dkWhoAv">أح</div>
+      </aside>
+
+      <main class="dkmain">
+        <div class="dktop">
+          <div>
+            <div class="dkkick">Coach Console</div>
+            <h1 data-t="dk.title"></h1>
+            <div class="dksub" data-hook="dkSub">—</div>
+          </div>
+          <div class="dktools">
+            <div class="dktbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span data-hook="dkDate">—</span></div>
+            <div class="dktbtn dktbtn--gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 8l8 5 8-5"/></svg><span data-hook="dkSubsPill">—</span></div>
+            <div class="dkbell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><i></i></div>
+            <button class="dback dksmall" type="button" data-go="home">‹ <span data-t="client.back"></span></button>
+          </div>
+        </div>
+
+        <div class="dkstrip">
+          <div class="dkst"><div class="k"><em></em><span data-t="coach.total"></span></div><div class="v" data-hook="dkTotal">—</div><div class="n" data-hook="dkTotalLine">—</div></div>
+          <div class="dkst"><div class="k"><em></em><span data-t="coach.today"></span></div><div class="v" data-hook="dkToday">—</div><div class="n" data-hook="dkTodayLine">—</div></div>
+          <div class="dkst"><div class="k"><em class="d"></em><span data-t="dk.wait"></span></div><div class="v" data-hook="dkWait">—</div><div class="n" data-hook="dkWaitLine">—</div></div>
+          <div class="dkst"><div class="k"><em class="d"></em><span data-t="dk.invites"></span></div><div class="v" data-hook="dkInv">—</div><div class="n" data-hook="dkInvLine">—</div></div>
+        </div>
+
+        <div class="dkgrid">
+          <section class="dkpanel">
+            <div class="dkphead">
+              <b data-t="dk.ledger"></b>
+              <div class="dktabs">
+                <button class="on" type="button" data-dk-tab="clients"><span data-t="coach.tabClients"></span><i data-hook="dkTabClients">—</i></button>
+                <button type="button" data-dk-tab="pending"><span data-t="coach.tabPending"></span><i data-hook="dkTabPending">—</i></button>
+                <button type="button" data-dk-tab="invites"><span data-t="coach.tabInvites"></span><i data-hook="dkTabInvites">—</i></button>
+              </div>
+            </div>
+
+            <div class="dksearch">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+              <input type="search" data-hook="dkSearch" autocomplete="off" placeholder="">
+              <kbd>/</kbd>
+            </div>
+
+            <div class="dkth"><span data-t="dk.colWho"></span><span data-t="dk.colWhen"></span><span data-t="dk.colActs"></span></div>
+
+            <div class="dkrows" data-hook="dkClients"></div>
+            <div class="dkrows" data-hook="dkPending" hidden></div>
+            <div class="dkrows" data-hook="dkInvites" hidden></div>
+
+            <div class="dkfoot">
+              <span data-hook="dkShown">—</span>
+              <button class="dklink" type="button" data-hook="dkHiddenToggle" hidden></button>
+            </div>
+          </section>
+
+          <div class="dkside">
+            <section class="dkpanel dkh">
+              <div class="dkphead"><b data-t="coach.subs"></b><span class="dkchip" data-hook="dkSubsChip">—</span></div>
+              <div class="dkslist" data-hook="dkSubs"></div>
+            </section>
+            <section class="dknote">
+              <div class="dkq" data-t="dk.noteTitle"></div>
+              <div class="dknline"></div>
+              <p data-hook="dkNoteSub">—</p>
+            </section>
+          </div>
+        </div>
+
+        <p class="dkbz" data-hook="dkBuild"></p>
+      </main>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="client">
+    <button class="dback" type="button" data-go="coach">‹ <span data-t="client.back"></span></button>
+    <div class="card dpending" data-hook="clientPending" hidden>
+      <b data-hook="clientPendingTitle"></b>
+      <p class="muted small" data-hook="clientPendingLead"></p>
+      <div class="dpending__acts">
+        <button class="btn" type="button" data-hook="clientApprove"></button>
+        <button class="btn btn--ghost" type="button" data-hook="clientReject"></button>
+      </div>
+    </div>
+    <div class="dhello card">
+      <div class="davatar__wrap">
+        <img class="davatar" data-hook="cAvatar" alt="" width="64" height="64" hidden>
+        <span class="davatar__ini" data-hook="cAvatarIni"></span>
+        <button class="davatar__edit" type="button" data-hook="cAvatarBtn" aria-label="تغيير صورة العميل">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.2"/></svg>
+        </button>
+        <input class="davatar__file" type="file" accept="image/*" data-hook="cAvatarFile">
+      </div>
+      <div class="dhello__id"><b data-hook="cName"></b><div class="muted small" data-hook="cMeta"></div></div>
+      <div class="dhello__acts">
+        <button class="dhello__assess" type="button" data-hook="cAssessBtn" title="">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1Z"/><path d="M8 11h8M8 15h5"/></svg>
+          <span data-t="client.assessShort"></span>
+        </button>
+        <button class="dhello__assess dhello__prog" type="button" data-hook="cProgBtn" title="">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16l3.5-4 3 2.5L20 8"/></svg>
+          <span data-t="pg.short"></span>
+        </button>
+      </div>
+    </div>
+    <p class="note" data-hook="cAvatarMsg" hidden></p>
+    <p class="note" data-hook="cAssessNote" hidden></p>
+    <div class="card ddetails">
+      <b data-t="client.detailsTitle"></b>
+      <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span data-t="client.name"></span></span><b data-hook="cdName">—</b></div>
+      <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/><path d="M8 3v4M16 3v4M5 10h14"/></svg><span data-t="client.age"></span></span><b data-hook="cdAge">—</b></div>
+      <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="M8 6h8M8 18h8M9.5 9h5M9.5 15h5"/></svg><span data-t="client.height"></span></span><b data-hook="cdHeight">—</b></div>
+      <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg><span data-t="client.phone"></span></span><b data-hook="cdPhone" dir="ltr">—</b></div>
+      <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg><span data-t="client.email"></span></span><b data-hook="cdEmail" dir="ltr">—</b></div>
+    </div>
+    <div class="card dlinkcard">
+      <b data-t="client.linkTitle"></b>
+      <p class="muted small" data-t="client.linkHint"></p>
+      <input class="dinput dlink__in" type="text" readonly data-hook="clLink" dir="ltr" autocomplete="off" spellcheck="false">
+      <p class="note dlink__st" data-hook="clStatus"></p>
+      <div class="dlink__acts" data-hook="clActs">
+        <button class="btn btn--ghost" type="button" data-hook="clCopy" data-t="client.linkCopy" hidden></button>
+        <button class="btn btn--ghost" type="button" data-hook="clEdit" data-t="client.linkEdit" hidden></button>
+        <button class="btn btn--ghost dlink__del" type="button" data-hook="clDel" data-t="client.linkDel" hidden></button>
+      </div>
+      <div class="dlink__edit" data-hook="clEditBox" hidden>
+        <p class="muted small" data-t="client.linkEditHint"></p>
+        <label class="dlabel" data-t="client.name"></label>
+        <input class="dinput" type="text" data-hook="clName">
+        <label class="dlabel" data-t="client.phone"></label>
+        <input class="dinput" type="tel" inputmode="tel" data-hook="clPhone">
+        <button class="btn btn--block" type="button" data-hook="clSave" data-t="client.save"></button>
+      </div>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="clNew" data-t="client.linkNew" hidden></button>
+      <p class="note" data-hook="clMsg" hidden></p>
+      <div class="dsep"></div>
+      <b data-t="client.assessTitle"></b>
+      <div class="dsubs" data-hook="cAssess"></div>
+    </div>
+    <div class="dstats">
+      <div class="card dstat"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 16 0v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M12 13l3-3"/></svg><span data-t="home.weight"></span></span><b data-hook="cWeight" dir="ltr">—</b><em data-hook="cDelta" dir="ltr">—</em></div>
+      <div class="card dstat"><span data-t="coach.last"></span><b data-hook="cLast">—</b></div>
+    </div>
+    <div class="card dchartcard"><b data-t="home.chart"></b><div class="dchart" data-hook="cChart"></div></div>
+    <div class="card">
+      <b data-t="client.entries"></b>
+      <p class="muted small" data-t="client.entriesHint"></p>
+      <div class="ddays" data-hook="cEntries"></div>
+    </div>
+    <div class="card">
+      <b data-t="photos.h1"></b>
+      <div class="dgrid" data-hook="cPhotos"></div>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="cPhotoBtn" data-t="client.addPhoto" style="margin-top:12px"></button>
+      <input class="dfile" type="file" accept="image/*" data-hook="cPhotoAdd" hidden>
+      <p class="note" data-hook="cPhotoMsg" hidden></p>
+    </div>
+    <div class="card">
+      <b data-t="client.editTitle"></b>
+      <span class="dwho" data-hook="ceWho"></span>
+      <label class="dlabel" data-t="client.name"></label>
+      <input class="dinput" type="text" data-hook="ceName">
+      <label class="dlabel" data-t="client.age"></label>
+      <input class="dinput" type="number" inputmode="numeric" data-hook="ceAge">
+      <label class="dlabel" data-t="client.height"></label>
+      <input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="ceHeight">
+      <label class="dlabel" data-t="client.phone"></label>
+      <input class="dinput" type="tel" inputmode="tel" data-hook="cePhone">
+      <button class="btn btn--block" type="button" data-hook="ceSave" data-t="client.save"></button>
+      <p class="note" data-hook="ceMsg" hidden></p>
+    </div>
+    <div class="card ddanger">
+      <b data-t="client.dangerTitle"></b>
+      <p class="muted small" data-t="client.dangerLead"></p>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="ceDeleteStart" data-t="client.deleteStart"></button>
+      <div class="ddanger__conf" data-hook="ceDeleteConfirm" hidden>
+        <p class="small" data-t="client.deleteAsk"></p>
+        <div class="ddanger__acts">
+          <button class="btn ddanger__go" type="button" data-hook="ceDeleteGo" data-t="client.deleteGo"></button>
+          <button class="btn btn--ghost" type="button" data-hook="ceDeleteCancel" data-t="cancel"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen screen--dash" data-screen="progress">
+    <div class="pgshell">
+
+      <aside class="pgside">
+        <div class="pgside__logo">
+          <div class="pgmark"><b>AY<i>.</i></b>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c0-9 6-15 16-16 0 11-6 16-16 16Z" fill="#8BCB35" opacity=".9"/><path d="M6 18c4-5 8-8 12-10" stroke="#0c3520" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+          </div>
+          <span>Nutrition</span>
+          <small data-t="pg.tagline"></small>
+        </div>
+        <nav class="pgmenu">
+          <a class="is-on" href="#" data-go="client"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg><span data-t="pg.menuOverview"></span></a>
+          <a class="pgjump" href="#" data-pg-jump="pgNutBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c0-3 2-5 5-5 0 3-2 5-5 5Z"/><path d="M12 8C9 6 6 7 5 10c-2 4 1 9 7 9s9-5 7-9c-1-3-4-4-7-2Z"/></svg><span data-t="pg.menuNutrition"></span></a>
+          <a class="pgjump" href="#" data-pg-jump="pgMeasBox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3M19 8v3"/></svg><span data-t="pg.menuMeas"></span></a>
+          <a class="pgjump" href="#" data-pg-jump="pgChart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg><span data-t="pg.menuProgress"></span></a>
+          <a class="pgjump" href="#" data-pg-jump="pgGoalBox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span data-t="pg.menuGoals"></span></a>
+          <a class="pgjump" href="#" data-pg-jump="pgSetup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span data-t="pg.menuSettings"></span></a>
+        </nav>
+        <div class="pgside__script">
+          <p data-t="pg.script"></p>
+          <svg viewBox="0 0 90 14" aria-hidden="true"><path d="M2 9c22-7 44-7 62-3 8 2 16 3 24 1" stroke="#8BCB35" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <div class="pgside__user">
+          <div class="pgav" data-hook="pgSideAv">—</div>
+          <div><b data-hook="pgSideName">—</b><span data-t="pg.sideMeta"></span></div>
+        </div>
+      </aside>
+
+      <main class="pgmain">
+        <header class="pghead">
+          <div class="pghello">
+            <b><span data-t="pg.hello"></span> <span data-hook="pgWho">—</span></b>
+            <p data-t="pg.helloSub"></p>
+            <div class="pghint"><i></i><span data-t="pg.hint"></span></div>
+          </div>
+          <div class="pgtools">
+            <div class="pgpill" data-hook="pgStreakPill" hidden></div>
+            <div class="pgpill" data-hook="pgGoalPill" hidden></div>
+            <div class="pgpill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span data-hook="pgPeriod">—</span></div>
+            <button class="dback pgsmall" type="button" data-go="client">‹ <span data-t="client.back"></span></button>
+          </div>
+        </header>
+
+        <p class="note pgnote" data-hook="pgSetup" hidden>
+          <span data-t="pg.setupLead"></span>
+          <a class="btn btn--block" href="../demo/sql/progress-setup.html" data-t="pg.setupBtn" style="margin-top:10px"></a>
+        </p>
+        <p class="note pgnote" data-hook="pgMsg" hidden></p>
+
+        <div class="pgstats">
+          <div class="pgstat">
+            <div class="pgstat__top"><span class="pgico pgico--green"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M9 10a3 3 0 0 1 6 0"/></svg></span><span data-t="pg.weight"></span></div>
+            <b class="pgval" data-hook="pgWeight" dir="ltr">—</b>
+            <em class="pgchg" data-hook="pgDelta" dir="ltr">—</em>
+          </div>
+          <div class="pgstat">
+            <div class="pgstat__top"><span class="pgico pgico--lime"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3"/></svg></span><span data-t="pg.waist"></span></div>
+            <b class="pgval" data-hook="pgWaist" dir="ltr">—</b>
+            <em class="pgchg" data-hook="pgWaistChg">—</em>
+          </div>
+          <div class="pgstat">
+            <div class="pgstat__top"><span class="pgico pgico--blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.4 6 10.4A6 6 0 0 1 6 13.4C6 9.4 12 3 12 3Z"/></svg></span><span data-t="pg.waterToday"></span></div>
+            <b class="pgval" data-hook="pgWater">—</b>
+            <div class="pgbar"><i data-hook="pgWaterBar" style="width:0%;background:linear-gradient(90deg,#1276a0,#5fc8ef)"></i></div>
+            <span class="pgpct" data-hook="pgWaterStatPct">—</span>
+          </div>
+          <div class="pgstat">
+            <div class="pgstat__top"><span class="pgico pgico--purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span><span data-t="pg.sleepToday"></span></div>
+            <b class="pgval" data-hook="pgSleep">—</b>
+            <div class="pgbar"><i data-hook="pgSleepBar" style="width:0%;background:linear-gradient(90deg,#5c3fbb,#a68bea)"></i></div>
+            <span class="pgpct" data-hook="pgSleepStatPct">—</span>
+          </div>
+          <div class="pgstat">
+            <div class="pgstat__top"><span class="pgico pgico--orange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4.5 5 6.5 5 9.5a5 5 0 0 1-10 0C7 9.5 9 7.5 12 3Z"/></svg></span><span data-t="pg.calToday"></span></div>
+            <b class="pgval" data-hook="pgCal">—</b>
+            <div class="pgbar"><i data-hook="pgCalBarTop" style="width:0%;background:linear-gradient(90deg,#e07d12,#f8c873)"></i></div>
+            <span class="pgpct" data-hook="pgCalStatPct">—</span>
+          </div>
+        </div>
+
+        <div class="pggrid">
+
+          <section class="pgcard pgcal">
+            <div class="pgch"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8a3 3 0 0 0 6 0V3"/><path d="M10 11v10"/><path d="M17 3c-1.5 3-1.5 6 0 8v10"/></svg><span data-t="pg.calTitle"></span></b>
+              <button class="pgmore" type="button" data-edit="nut" data-t="pg.addIntake"></button></div>
+            <div class="pgcal__body">
+              <div class="pgdonut">
+                <svg viewBox="0 0 132 132" aria-hidden="true">
+                  <defs><linearGradient id="pgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8d95f"/><stop offset=".5" stop-color="#3fb15f"/><stop offset="1" stop-color="#1a6b34"/></linearGradient></defs>
+                  <circle cx="66" cy="66" r="52" fill="none" stroke="#eef3ea" stroke-width="15"/>
+                  <circle data-hook="pgCalArc" cx="66" cy="66" r="52" fill="none" stroke="url(#pgd)" stroke-width="15" stroke-linecap="round" stroke-dasharray="326" stroke-dashoffset="326" transform="rotate(-90 66 66)"/>
+                </svg>
+                <div class="pgdonut__mid"><b data-hook="pgCalPct">0%</b><span data-t="pg.onTarget"></span></div>
+              </div>
+              <div class="pgmacros">
+                <div class="pgmacro">
+                  <svg class="pgmacro__i" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8a06a"/><stop offset="1" stop-color="#a9552a"/></linearGradient></defs><path d="M16 4c3 0 4 2 4 4 0 3-3 5-6 7l-3 5-3-2 3-6c-1-3 0-8 5-8Z" fill="url(#pgm1)"/><path d="M8 18l-3 2 1-4Z" fill="#f3e3cf"/></svg>
+                  <span data-t="pg.protein"></span><em data-hook="pgProteinTxt" dir="ltr">—</em>
+                  <div class="pgbar pgbar--sm"><i data-hook="pgProteinBar" style="width:0%;background:linear-gradient(90deg,#1e9ad0,#5fc8ef)"></i></div>
+                </div>
+                <div class="pgmacro">
+                  <svg class="pgmacro__i" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8d074"/><stop offset="1" stop-color="#c58a12"/></linearGradient></defs><path d="M12 21V10" stroke="#c58a12" stroke-width="2" stroke-linecap="round"/><path d="M12 10c0-4 2-6 5-7-1 4-2 6-5 7Zm0 0c0-4-2-6-5-7 1 4 2 6 5 7Z" fill="url(#pgm2)"/></svg>
+                  <span data-t="pg.carbs"></span><em data-hook="pgCarbsTxt" dir="ltr">—</em>
+                  <div class="pgbar pgbar--sm"><i data-hook="pgCarbsBar" style="width:0%;background:linear-gradient(90deg,#e07d12,#f8c873)"></i></div>
+                </div>
+                <div class="pgmacro">
+                  <svg class="pgmacro__i" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pgm3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8d95f"/><stop offset="1" stop-color="#3d7a1c"/></linearGradient></defs><path d="M12 3c4 2 6 5 6 9a6 6 0 0 1-12 0c0-4 2-7 6-9Z" fill="url(#pgm3)"/><circle cx="12" cy="13" r="2.6" fill="#7a4a1c"/></svg>
+                  <span data-t="pg.fats"></span><em data-hook="pgFatsTxt" dir="ltr">—</em>
+                  <div class="pgbar pgbar--sm"><i data-hook="pgFatsBar" style="width:0%;background:linear-gradient(90deg,#5c3fbb,#a68bea)"></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="pgcal__foot"><span data-hook="pgCalTxt" dir="ltr">—</span></div>
+          </section>
+
+          <section class="pgcard pgbody">
+            <div class="pgch"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v4l-2 2v10h-2V10L9 8Z"/></svg><span data-t="pg.measTitle"></span></b>
+              <button class="pgmore" type="button" data-edit="meas" data-t="pg.editMeas"></button></div>
+
+            <div class="pgfigwrap">
+              <svg class="pgfig" viewBox="0 0 120 300" aria-hidden="true">
+                <defs>
+                  <linearGradient id="pgSil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d7ded8"/><stop offset=".45" stop-color="#b7c2b9"/><stop offset="1" stop-color="#93a298"/></linearGradient>
+                  <filter id="pgSilSh" x="-30%" y="-10%" width="160%" height="130%"><feDropShadow dx="2" dy="6" stdDeviation="6" flood-color="#2b3f31" flood-opacity=".20"/></filter>
+                </defs>
+                <ellipse cx="60" cy="296" rx="30" ry="6" fill="#2b3f31" opacity=".10"/>
+                <g fill="url(#pgSil)" filter="url(#pgSilSh)">
+                  <ellipse cx="60" cy="28" rx="15" ry="20"/>
+                  <path d="M53 44h14v10c0 4-3 7-7 7s-7-3-7-7Z"/>
+                  <path d="M60 58c-10 0-18 2-24 6-4 4-4 10-2 16l4 20c2 12 4 24 6 36 1 8 2 18 2 28h28c0-10 1-20 2-28 2-12 4-24 6-36l4-20c2-6 2-12-2-16-6-4-14-6-24-6Z"/>
+                  <path d="M37 64c-6 4-9 12-11 24l-4 52c-1 16-2 30-2 44 0 10 1 16 4 18 3 2 6-2 6-9 1-15 2-31 3-45l5-48Z"/>
+                  <path d="M83 64c6 4 9 12 11 24l4 52c1 16 2 30 2 44 0 10-1 16-4 18-3 2-6-2-6-9-1-15-2-31-3-45l-5-48Z"/>
+                  <path d="M47 162c-2 10-3 24-3 38 0 16 1 40 2 62 0 12 1 20 3 26h8c1-6 1-14 1-26v-62c0-14 0-28 0-38Z"/>
+                  <path d="M73 162c2 10 3 24 3 38 0 16-1 40-2 62 0 12-1 20-3 26h-8c-1-6-1-14-1-26v-62c0-14 0-28 0-38Z"/>
+                  <ellipse cx="52" cy="290" rx="8" ry="4"/>
+                  <ellipse cx="68" cy="290" rx="8" ry="4"/>
+                </g>
+              </svg>
+
+              <button class="pgm pgm--chest" type="button" data-edit="meas" data-field="pgChest"><span data-t="pg.chestShort"></span><span class="pged" data-hook="pgMChest" dir="ltr">—</span><i></i></button>
+              <button class="pgm pgm--waist" type="button" data-edit="meas" data-field="pgWaistIn"><span data-t="pg.waist"></span><span class="pged" data-hook="pgMWaist" dir="ltr">—</span><i></i></button>
+              <button class="pgm pgm--hips" type="button" data-edit="meas" data-field="pgHips"><span data-t="pg.hipsShort"></span><span class="pged" data-hook="pgMHips" dir="ltr">—</span><i></i></button>
+              <button class="pgm pgm--arms" type="button" data-edit="meas" data-field="pgArms"><i></i><span data-t="pg.armsShort"></span><span class="pged" data-hook="pgMArms" dir="ltr">—</span></button>
+              <button class="pgm pgm--thighs" type="button" data-edit="meas" data-field="pgThighs"><i></i><span data-t="pg.thighsShort"></span><span class="pged" data-hook="pgMThighs" dir="ltr">—</span></button>
+            </div>
+
+            <div class="pgchips">
+              <button class="pgchip" type="button" data-edit="meas" data-field="pgChest"><span class="pgchip__k" data-t="pg.bmi"></span><b data-hook="pgBmi" dir="ltr">—</b><span class="pgchip__t" data-hook="pgBmiTag"></span></button>
+              <button class="pgchip" type="button" data-edit="meas" data-field="pgFatIn"><span class="pgchip__k" data-t="pg.fat"></span><b data-hook="pgFat" dir="ltr">—</b></button>
+              <div class="pgchip"><span class="pgchip__k" data-t="pg.height"></span><b data-hook="pgHeight" dir="ltr">—</b></div>
+            </div>
+          </section>
+
+          <section class="pgcard pgins">
+            <div class="pgch"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11Z"/><path d="M10 21h4"/></svg><span data-t="pg.insights"></span></b></div>
+            <div class="pgilist">
+              <p><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6 10-12"/></svg></i><span data-hook="pgInsWater">—</span></p>
+              <p><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6 10-12"/></svg></i><span data-hook="pgInsSleep">—</span></p>
+              <p><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6 10-12"/></svg></i><span data-hook="pgInsCal">—</span></p>
+              <p><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6 10-12"/></svg></i><span data-t="pg.keepGoing"></span></p>
+            </div>
+            <svg class="pgtgt" viewBox="0 0 80 80" aria-hidden="true">
+              <defs><radialGradient id="pgt" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#c7e88a"/><stop offset="1" stop-color="#3f9a44"/></radialGradient></defs>
+              <circle cx="40" cy="42" r="32" fill="#eef7e7"/><circle cx="40" cy="42" r="32" fill="none" stroke="#dcecd0" stroke-width="1.5"/>
+              <circle cx="40" cy="42" r="23" fill="url(#pgt)" opacity=".25"/><circle cx="40" cy="42" r="23" fill="none" stroke="#3f9a44" stroke-width="2"/>
+              <circle cx="40" cy="42" r="14" fill="url(#pgt)" opacity=".45"/><circle cx="40" cy="42" r="14" fill="none" stroke="#3f9a44" stroke-width="2"/>
+              <circle cx="40" cy="42" r="6" fill="#238b45"/>
+              <rect x="38" y="8" width="3" height="30" rx="1.5" fill="#4a5a50"/><path d="M41 10l12 5-12 5Z" fill="#ef9f2e"/>
+            </svg>
+          </section>
+
+          <section class="pgcard pgwater">
+            <div class="pgring" data-hook="pgWaterRing"><span data-hook="pgWaterPct">0%</span></div>
+            <div class="pgring__side">
+              <div class="pgch"><b><span data-t="pg.waterTitle"></span></b></div>
+              <div class="pgring__val" data-hook="pgWaterVal" dir="ltr">—</div>
+              <div class="pginline">
+                <button class="btn" type="button" data-hook="pgWaterAdd" data-add="250">+250</button>
+                <button class="btn" type="button" data-hook="pgWaterAdd" data-add="500">+500</button>
+              </div>
+            </div>
+            <svg class="pgglass" viewBox="0 0 96 132" aria-hidden="true">
+              <defs>
+                <linearGradient id="pggl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dff1fa"/><stop offset=".35" stop-color="#ffffff"/><stop offset=".7" stop-color="#cfe8f6"/><stop offset="1" stop-color="#b7dcef"/></linearGradient>
+                <linearGradient id="pglq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3f2"/><stop offset=".5" stop-color="#1e9ad0"/><stop offset="1" stop-color="#0f6f96"/></linearGradient>
+              </defs>
+              <ellipse cx="48" cy="124" rx="30" ry="7" fill="#1e9ad0" opacity=".14"/>
+              <path d="M22 18h52l-6 96a10 10 0 0 1-10 9H38a10 10 0 0 1-10-9Z" fill="url(#pggl)" stroke="#a9d4e8" stroke-width="1.4"/>
+              <path d="M25 44h46l-4 70a8 8 0 0 1-8 7H37a8 8 0 0 1-8-7Z" fill="url(#pglq)" opacity=".93"/>
+              <ellipse cx="48" cy="44" rx="23" ry="5.4" fill="#8fdcf6"/><ellipse cx="48" cy="44" rx="23" ry="5.4" fill="none" stroke="#eafaff" stroke-width="1.2"/>
+              <path d="M31 52l3 62" stroke="#ffffff" stroke-width="4" opacity=".5" stroke-linecap="round"/>
+              <ellipse cx="48" cy="18" rx="26" ry="6" fill="#eaf7ff" opacity=".9"/><ellipse cx="48" cy="18" rx="26" ry="6" fill="none" stroke="#b7dcef" stroke-width="1.3"/>
+            </svg>
+          </section>
+
+          <section class="pgcard pgsleep">
+            <div class="pgring pgring--sleep" data-hook="pgSleepRing"><span data-hook="pgSleepPct">0%</span></div>
+            <div class="pgring__side">
+              <div class="pgch"><b><span data-t="pg.sleepTitle"></span></b></div>
+              <div class="pgring__val" data-hook="pgSleepVal" dir="ltr">—</div>
+              <div class="pginline">
+                <input class="dinput pgsleepin" type="number" min="0" max="24" step="0.5" inputmode="decimal" data-hook="pgSleepIn" placeholder="7">
+                <button class="btn" type="button" data-hook="pgSleepSave" data-t="pg.save"></button>
+              </div>
+            </div>
+            <svg class="pgbed" viewBox="0 0 130 112" aria-hidden="true">
+              <defs>
+                <linearGradient id="pgmt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe7ee"/></linearGradient>
+                <linearGradient id="pgbl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a68bea"/><stop offset="1" stop-color="#5c3fbb"/></linearGradient>
+                <linearGradient id="pghb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c5cd6"/><stop offset="1" stop-color="#4a2f9e"/></linearGradient>
+              </defs>
+              <ellipse cx="65" cy="100" rx="44" ry="7" fill="#3d2a7a" opacity=".12"/>
+              <rect x="14" y="30" width="10" height="56" rx="4" fill="#c9d4dd"/>
+              <rect x="106" y="18" width="12" height="68" rx="5" fill="url(#pghb)"/>
+              <rect x="16" y="52" width="96" height="26" rx="9" fill="url(#pgmt)" stroke="#cfd9e2"/>
+              <path d="M62 52h50v26H62c0-8 0-18 0-26Z" fill="url(#pgbl)" opacity=".95"/>
+              <path d="M66 52h44v6H66Z" fill="#ffffff" opacity=".25"/>
+              <rect x="22" y="42" width="34" height="15" rx="7" fill="#fff" stroke="#d7e0e8"/>
+              <rect x="20" y="78" width="7" height="12" rx="3" fill="#b9c6d0"/><rect x="100" y="78" width="7" height="12" rx="3" fill="#b9c6d0"/>
+            </svg>
+          </section>
+
+          <section class="pgcard pgchart">
+            <div class="pgch"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/></svg><span data-t="pg.weightChart"></span></b>
+              <button class="btn pgbtn-ghost" type="button" data-go="log" data-t="pg.addWeight"></button></div>
+            <div class="pgchart__box" data-hook="pgChart"></div>
+          </section>
+
+          <section class="pgcard pgphoto">
+            <img src="img/pg-habits.jpg" alt="">
+            <div class="pgphoto__ov"></div>
+            <div class="pgphoto__in">
+              <b data-t="pg.photoTitle"></b>
+              <p data-hook="pgPhotoSub"></p>
+              <button class="btn pgbtn-light" type="button" data-go="log" data-t="pg.keepGoingBtn"></button>
+            </div>
+          </section>
+
+        </div>
+
+        <div class="pgeditors">
+          <div class="pgcard" data-hook="pgMeasBox" hidden>
+            <div class="pgch"><b data-t="pg.editMeas"></b><button class="pgmore" type="button" data-close="pgMeasBox" data-t="cancel"></button></div>
+            <div class="dpgform">
+              <label class="dlabel" data-t="pg.chest"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgChest">
+              <label class="dlabel" data-t="pg.waist"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgWaistIn">
+              <label class="dlabel" data-t="pg.hips"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgHips">
+              <label class="dlabel" data-t="pg.arms"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgArms">
+              <label class="dlabel" data-t="pg.thighs"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgThighs">
+              <label class="dlabel" data-t="pg.fat"></label><input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="pgFatIn">
+              <button class="btn btn--block" type="button" data-hook="pgMeasSave" data-t="pg.save" style="margin-top:12px"></button>
+            </div>
+          </div>
+
+          <div class="pgcard" data-hook="pgNutBox" hidden>
+            <div class="pgch"><b data-t="pg.addIntake"></b><button class="pgmore" type="button" data-close="pgNutBox" data-t="cancel"></button></div>
+            <div class="dpgform">
+              <label class="dlabel" data-t="pg.calories"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCalIn">
+              <label class="dlabel" data-t="pg.protein"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgProteinIn">
+              <label class="dlabel" data-t="pg.carbs"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCarbsIn">
+              <label class="dlabel" data-t="pg.fats"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgFatsIn">
+              <button class="btn btn--block" type="button" data-hook="pgNutSave" data-t="pg.save" style="margin-top:12px"></button>
+            </div>
+          </div>
+
+          <div class="pgcard" data-hook="pgGoalBox" hidden>
+            <div class="pgch"><b data-t="pg.goals"></b><button class="pgmore" type="button" data-close="pgGoalBox" data-t="cancel"></button></div>
+            <div class="dpgform">
+              <label class="dlabel" data-t="pg.calGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCalGoalIn">
+              <label class="dlabel" data-t="pg.proteinGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgProteinGoalIn">
+              <label class="dlabel" data-t="pg.carbsGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgCarbsGoalIn">
+              <label class="dlabel" data-t="pg.fatsGoal"></label><input class="dinput" type="number" inputmode="numeric" data-hook="pgFatsGoalIn">
+              <label class="dlabel" data-t="pg.waterGoal"></label><input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="pgWaterGoalIn">
+              <label class="dlabel" data-t="pg.sleepGoal"></label><input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="pgSleepGoalIn">
+              <button class="btn btn--block" type="button" data-hook="pgGoalSave" data-t="pg.save" style="margin-top:12px"></button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="sub">
+    <button class="dback" type="button" data-go="coach">‹ <span data-t="client.back"></span></button>
+    <div class="card">
+      <b data-hook="subName"></b>
+      <div class="muted small" data-hook="subMeta"></div>
+    </div>
+    <div class="card" data-hook="subPhotosCard" hidden>
+      <b data-t="sub.photos"></b>
+      <div class="dgrid" data-hook="subPhotos"></div>
+    </div>
+    <div class="card">
+      <b data-t="sub.result"></b>
+      <div class="danswers" data-hook="subAnswers"></div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="day">
+    <button class="dback" type="button" data-hook="dayBack">‹ <span data-t="days.back"></span></button>
+    <div class="ddaynav">
+      <button class="ddaynav__b" type="button" data-hook="dayPrev" aria-label="اليوم السابق">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <h1 class="dtitle" data-hook="dayTitle"></h1>
+      <button class="ddaynav__b" type="button" data-hook="dayNext" aria-label="اليوم التالي">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <p class="muted small" data-hook="dayWho" hidden style="margin:0 0 8px;text-align:center"></p>
+    <div class="card" data-hook="dayReadCard" hidden>
+      <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 16 0v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M12 13l3-3"/></svg><span data-t="log.weight"></span></span><b data-hook="drWeight" dir="ltr">—</b></div>
+      <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 10.5A6 6 0 0 1 6 13.5C6 9.5 12 3 12 3Z"/></svg><span data-t="log.water"></span></span><b data-hook="drWater">—</b></div>
+      <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><span data-t="log.sleep"></span></span><b data-hook="drSleep">—</b></div>
+      <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h6"/></svg><span data-t="log.note"></span></span><b data-hook="drNote">—</b></div>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="dayEditBtn" hidden style="margin-top:12px">
+        <svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 6l4 4"/></svg>
+        <span data-t="day.edit"></span>
+      </button>
+    </div>
+    <div class="card">
+      <div class="dseg" role="tablist" data-hook="dayPeriodSeg">
+        <button class="dseg__btn is-on" type="button" role="tab" aria-selected="true" data-period="week" data-t="period.week"></button>
+        <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-period="month" data-t="period.month"></button>
+        <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-period="year" data-t="period.year"></button>
+        <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-period="custom" data-t="period.custom"></button>
+      </div>
+      <div class="dperiod__custom" data-hook="dayPeriodCustom" hidden>
+        <label class="dperiod__f"><span data-t="period.from"></span><input class="dinput" type="date" data-hook="dayFrom"></label>
+        <label class="dperiod__f"><span data-t="period.to"></span><input class="dinput" type="date" data-hook="dayTo"></label>
+      </div>
+      <p class="muted small" data-hook="dayPeriodEmpty" hidden data-t="period.empty"></p>
+    </div>
+    <div class="card dchartcard"><b data-hook="dayWTitle"></b><div class="dchart" data-hook="dayWChart"></div></div>
+    <div class="card dchartcard"><b data-hook="dayWaTitle"></b><div class="dchart" data-hook="dayWaChart"></div></div>
+    <div class="card dchartcard"><b data-hook="daySlTitle"></b><div class="dchart" data-hook="daySlChart"></div></div>
+    <div class="card" data-hook="dayEditCard">
+      <label class="dlabel" data-t="log.weight"></label>
+      <input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="dayWeight">
+      <label class="dlabel" data-t="log.water"></label>
+      <div class="dwater">
+        <input class="dinput dwater__val" type="number" step="0.1" min="0" inputmode="decimal" data-hook="dayWaterVal">
+        <div class="dwater__units" data-hook="dayWaterUnits"></div>
+      </div>
+      <p class="dwater__err" data-hook="dayWaterErr" role="alert" hidden></p>
+      <label class="dlabel" data-t="log.sleep"></label>
+      <input class="dinput" type="number" step="0.5" inputmode="decimal" data-hook="daySleep">
+      <label class="dlabel" data-t="log.note"></label>
+      <textarea class="dinput" rows="2" data-hook="dayNote"></textarea>
+      <button class="btn btn--block" type="button" data-hook="daySave" data-t="log.editBtn"></button>
+      <p class="note" data-hook="daySaved" hidden></p>
+    </div>
+    <div class="card">
+      <b data-t="days.photos"></b>
+      <div class="dgrid" data-hook="dayPhotos"></div>
+      <div data-hook="dayAddWrap">
+        <label class="dlabel" data-t="days.addPhoto"></label>
+        <input class="dfile" type="file" accept="image/*" data-hook="dayPhotoIn">
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="how">
+    <h1 class="dtitle" data-t="how.h1"></h1>
+    <p class="muted small" data-t="how.lead"></p>
+    <div class="card"><ul class="dlist dlist--num" data-hook="howList"></ul></div>
+    <div class="card"><b data-t="how.screens"></b><ul class="dlist dlist--num" data-hook="howScreens"></ul></div>
+    <p class="note" data-t="how.note"></p>
+  </section>
+
+</main>
+
+<nav class="dtab" data-hook="tabs">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span data-t="tab.home"></span></a>
+  <a href="#log" data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-t="tab.log"></span></a>
+  <a href="#photos" data-tab="photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg><span data-t="tab.photos"></span></a>
+  <a href="#plan" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg><span data-t="tab.plan"></span></a>
+  <a href="#coach" data-tab="coach"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21a6 6 0 0 1 12 0"/><path d="M17 11a3 3 0 1 0 0-6"/><path d="M21 21a5 5 0 0 0-4-4.9"/></svg><span data-t="tab.coach"></span></a>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="../demo/supabase-config.js?v=20270107a"></script>
+<script src="../assets/assessment.js?v=20270107a"></script>
+<script src="../demo/data.js?v=20270107a"></script>
+<script src="../demo/data-supabase.js?v=20270107a"></script>
+<script src="demo.js?v=20270107a"></script>
+</body>
+</html>
