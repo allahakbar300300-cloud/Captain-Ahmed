@@ -3,11 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ay-build" content="20270102r">
+<script>
+/* GitHub Pages بيخزن الصفحه عشر دقايق، فالمتصفح ممكن يفضل على نسخه قديمه.
+   السكربت ده بيسأل السيرفر عن رقم النسخه الحالي، ولو مختلف بيعيد التحميل بعنوان جديد
+   عشان يجيب الصفحه والملفات الجديده — مرة واحدة لكل نسخه، عشان ميعملش لوب. */
+(function () {
+  var BUILD = "20270102r";
+  window.AY_BUILD = BUILD;
+  try {
+    var url = "index.html?_=" + Date.now();
+    fetch(url, { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = t.match(/<meta name="ay-build" content="([^"]+)">/);
+      if (!m || m[1] === BUILD) return;
+      try { if (sessionStorage.getItem("ay-reloaded-for") === m[1]) return; sessionStorage.setItem("ay-reloaded-for", m[1]); } catch (e) {}
+      var parts = location.search.replace(/^\?/, "").split("&").filter(function (x) { return x && x.indexOf("_b=") !== 0; });
+      parts.push("_b=" + Date.now());
+      location.replace(location.pathname + "?" + parts.join("&") + (location.hash || ""));
+    }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=20270102q">
-<link rel="stylesheet" href="demo.css?v=20270102q">
+<link rel="stylesheet" href="../assets/style.css?v=20270102r">
+<link rel="stylesheet" href="demo.css?v=20270102r">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -387,10 +408,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20270102q"></script>
-<script src="../assets/assessment.js?v=20270102q"></script>
-<script src="data.js?v=20270102q"></script>
-<script src="data-supabase.js?v=20270102q"></script>
-<script src="demo.js?v=20270102q"></script>
+<script src="supabase-config.js?v=20270102r"></script>
+<script src="../assets/assessment.js?v=20270102r"></script>
+<script src="data.js?v=20270102r"></script>
+<script src="data-supabase.js?v=20270102r"></script>
+<script src="demo.js?v=20270102r"></script>
 </body>
 </html>
