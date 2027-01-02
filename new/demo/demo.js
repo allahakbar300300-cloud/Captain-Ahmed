@@ -126,6 +126,7 @@
       "pg.sleepDone": "وصلت لهدف النوم.",
       "pg.calLeft": "فاضل {x} كالوري في هدف النهاردة.",
       "pg.calDone": "وصلت لهدف الكالوري النهاردة.",
+      "pg.calNoGoal": "لسه محددناش هدف الكالوري — حدده من التفاصيل.",
       "pg.noWeight": "لسه مفيش وزن مسجل.",
       "pg.tagline": "كُل صح · عيش أحسن",
       "pg.script": "صحتك.\nتقدمك.\nرحلتك.",
@@ -1436,7 +1437,7 @@
     var onPick = opts.onPick || null;
     if (!arr || !arr.length) { host.innerHTML = ""; return; }
 
-    var W = 340, H = 190, padL = 34, padR = 10, padT = 14, padB = 46;
+    var W = opts.w || 340, H = opts.h || 190, padL = 34, padR = 10, padT = 14, padB = 46;
     var min = Math.min.apply(null, arr), max = Math.max.apply(null, arr);
     if (max - min < 1) { var mid = (max + min) / 2; min = mid - 0.5; max = mid + 0.5; }
     var span = max - min;
@@ -2539,7 +2540,7 @@
       var leftMl = Math.max(0, waterGoalMl - todayMl);
       setText(q('[data-hook="pgInsWater"]'), wp >= 100 ? S["pg.waterDone"] : S["pg.waterLeft"].replace("{x}", fmtWater(leftMl)));
       setText(q('[data-hook="pgInsSleep"]'), sp >= 100 ? S["pg.sleepDone"] : S["pg.sleepLeft"].replace("{x}", fmt(Math.max(0, sleepGoal - todaySleep))));
-      setText(q('[data-hook="pgInsCal"]'), calGoal && cal >= calGoal ? S["pg.calDone"] : S["pg.calLeft"].replace("{x}", fmt(Math.max(0, calGoal - cal))));
+      setText(q('[data-hook="pgInsCal"]'), !calGoal ? S["pg.calNoGoal"] : (cal >= calGoal ? S["pg.calDone"] : S["pg.calLeft"].replace("{x}", fmt(Math.max(0, calGoal - cal)))));
 
       /* سطر الصورة */
       var lost = (last != null && first != null) ? (first - last) : 0;
@@ -2547,7 +2548,7 @@
 
       /* الرسم */
       chart(q('[data-hook="pgChart"]'), cks.map(function (x) { return Number(x.weightKg) || 0; }),
-        { labels: cks.map(function (x) { return x.date; }), onPick: function (d) { location.hash = "day/" + d; route(); } });
+        { labels: cks.map(function (x) { return x.date; }), w: 700, h: 176, onPick: function (d) { location.hash = "day/" + d; route(); } });
 
       /* الفورمات */
       var setV = function (sel, v) { var el = q(sel); if (el) el.value = (v == null || v === "") ? "" : v; };
