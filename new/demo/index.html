@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ay-build" content="20270103k">
+<meta name="ay-build" content="20270103l">
 <script>
 /* GitHub Pages بيخزن الصفحه عشر دقايق، فالمتصفح ممكن يفضل على نسخه قديمه.
    السكربت ده بيسأل السيرفر عن رقم النسخه الحالي، ولو مختلف بيعيد التحميل بعنوان جديد
    عشان يجيب الصفحه والملفات الجديده — مرة واحدة لكل نسخه، عشان ميعملش لوب. */
 (function () {
-  var BUILD = "20270103k";
+  var BUILD = "20270103l";
   window.AY_BUILD = BUILD;
   try {
     var url = "index.html?_=" + Date.now();
@@ -27,8 +27,8 @@
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=20270103k">
-<link rel="stylesheet" href="demo.css?v=20270103k">
+<link rel="stylesheet" href="../assets/style.css?v=20270103l">
+<link rel="stylesheet" href="demo.css?v=20270103l">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -414,6 +414,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
       <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 10.5A6 6 0 0 1 6 13.5C6 9.5 12 3 12 3Z"/></svg><span data-t="log.water"></span></span><b data-hook="drWater">—</b></div>
       <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><span data-t="log.sleep"></span></span><b data-hook="drSleep">—</b></div>
       <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h6"/></svg><span data-t="log.note"></span></span><b data-hook="drNote">—</b></div>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="dayEditBtn" hidden style="margin-top:12px">
+        <svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 6l4 4"/></svg>
+        <span data-t="day.edit"></span>
+      </button>
     </div>
     <div class="card" data-hook="dayEditCard">
       <label class="dlabel" data-t="log.weight"></label>
@@ -460,10 +464,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20270103k"></script>
-<script src="../assets/assessment.js?v=20270103k"></script>
-<script src="data.js?v=20270103k"></script>
-<script src="data-supabase.js?v=20270103k"></script>
-<script src="demo.js?v=20270103k"></script>
+<script src="supabase-config.js?v=20270103l"></script>
+<script src="../assets/assessment.js?v=20270103l"></script>
+<script src="data.js?v=20270103l"></script>
+<script src="data-supabase.js?v=20270103l"></script>
+<script src="demo.js?v=20270103l"></script>
 </body>
 </html>

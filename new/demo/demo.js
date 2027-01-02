@@ -79,6 +79,7 @@
       "client.height": "الطول (سم)",
       "client.phone": "الموبايل",
       "client.email": "الإيميل",
+      "day.edit": "تعديل بيانات اليوم",
       "client.save": "احفظ البيانات",
       "client.saved": "اتحفظت ✓",
       "client.dangerTitle": "حذف العميل",
@@ -328,6 +329,7 @@
       "client.height": "Height (cm)",
       "client.phone": "Phone",
       "client.email": "Email",
+      "day.edit": "Edit this day",
       "client.save": "Save details",
       "client.saved": "Saved ✓",
       "client.dangerTitle": "Delete client",
@@ -1845,7 +1847,7 @@
   }
 
   /* تعديل يوم من أيام العميل: التاريخ والوزن والماء والنوم والملاحظة */
-  function openEntryEditor(host, x, clientId) {
+  function openEntryEditor(host, x, clientId, after) {
     var old = q(".dedit--entry");
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var box = document.createElement("div");
@@ -1927,7 +1929,8 @@
         return null;
       }).then(function () {
         box.parentNode && box.parentNode.removeChild(box);
-        renderClient();
+        if (typeof after === "function") after();
+        else renderClient();
       }, function (err) {
         btn.disabled = false;
         var m2 = box.querySelector('[data-e="msg"]');
@@ -2399,6 +2402,10 @@
       nb.disabled = !nextD;
       nb.setAttribute("data-day", nextD || "");
     }
+    state.dayRow = row || { date: dayDate, weightKg: null, waterMl: 0, sleepHours: null, note: "" };
+    state.dayClientId = selectedClientId;
+    var dEdit = q('[data-hook="dayEditBtn"]');
+    if (dEdit) dEdit.hidden = !readOnly;
     var who = q('[data-hook="dayWho"]');
     if (who) {
       var cl = null;
@@ -2565,6 +2572,16 @@
         route();
       });
     });
+    var dEditBtn = q('[data-hook="dayEditBtn"]');
+    if (dEditBtn && dEditBtn.getAttribute("data-bound") !== "1") {
+      dEditBtn.setAttribute("data-bound", "1");
+      dEditBtn.addEventListener("click", function () {
+        if (!state.dayClientId) return;
+        openEntryEditor(dEditBtn, state.dayRow || { date: dayDate }, state.dayClientId, function () {
+          loadClient().then(function () { renderDay(dayDate); renderCoach(); }, function () { renderDay(dayDate); });
+        });
+      });
+    }
     var dback = q('[data-hook="dayBack"]');
     if (dback && dback.getAttribute("data-bound") !== "1") {
       dback.setAttribute("data-bound", "1");
