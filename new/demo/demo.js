@@ -2309,6 +2309,7 @@
           group.appendChild(head);
           var grid = document.createElement("div");
           grid.className = "dsubslots";
+          if (total <= 2) grid.style.gridTemplateColumns = "repeat(2,1fr)";
           for (var si = 0; si < total; si++) {
             var p = mine.filter(function (x) { return (x.slot || 0) === si; })[0];
             var cell = document.createElement(p && p.url ? "a" : "div");
