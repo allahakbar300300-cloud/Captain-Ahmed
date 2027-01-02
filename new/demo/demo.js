@@ -1209,7 +1209,7 @@
     var baseY = (padT + plotH).toFixed(1);
     var area = "M" + pts[0][0].toFixed(1) + "," + baseY + " L" + line.replace(/ /g, " L") + " L" + pts[pts.length - 1][0].toFixed(1) + "," + baseY + " Z";
 
-    var grid = "", dots = "", xlab = "";
+    var grid = "", dots = "", xlab = "", vlab = "", lastLabX = -999;
     [max, (max + min) / 2, min].forEach(function (v) {
       var y = yOf(v).toFixed(1);
       grid += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="currentColor" stroke-opacity=".12" stroke-width="1"/>' +
@@ -1218,6 +1218,13 @@
 
     pts.forEach(function (p, i) {
       dots += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.2" fill="#8BCB35" stroke="#fff" stroke-width="1.6"/>';
+      /* الرقم مكتوب جنب النقطة نفسها */
+      var flip = (p[0] - lastLabX) < 26;
+      var vy = flip ? p[1] + 15 : p[1] - 9;
+      if (vy < padT + 9) vy = p[1] + 15;
+      if (vy > padT + plotH + 6) vy = p[1] - 9;
+      lastLabX = p[0];
+      vlab += '<text class="cval" x="' + p[0].toFixed(1) + '" y="' + vy.toFixed(1) + '" font-size="9.5" font-weight="800" fill="currentColor" fill-opacity=".9" text-anchor="middle">' + fmt(arr[i]) + "</text>";
       if (onPick) {
         dots += '<circle class="cpt" data-i="' + i + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) +
           '" r="14" fill="transparent" style="cursor:pointer"><title>' + (labels[i] || "") + " · " + fmt(arr[i]) + "</title></circle>";
@@ -1239,7 +1246,7 @@
     host.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + (opts.title || S["home.chart"]) + '">' +
       grid + '<path d="' + area + '" fill="rgba(139,203,53,.16)"/>' +
       '<polyline points="' + line + '" fill="none" stroke="#285A32" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
-      dots + xlab + "</svg>";
+      dots + vlab + xlab + "</svg>";
 
     /* كل تاريخ تحت الرسم زرار لوحده */
     if (onPick) {

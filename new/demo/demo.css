@@ -370,3 +370,6 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 .clabel.is-press .clabel__hit{fill:rgba(139,203,53,.38)}
 .clabel.is-press text{fill-opacity:1}
 .clabel:focus-visible .clabel__hit{stroke:var(--green);stroke-width:1.5;fill:rgba(139,203,53,.18)}
+
+/* رقم النقطة على الرسم */
+.cval{paint-order:stroke;stroke:var(--bg);stroke-width:2.8px;stroke-linejoin:round;pointer-events:none}
