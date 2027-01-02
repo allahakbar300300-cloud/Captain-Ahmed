@@ -381,10 +381,12 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 
 /* زرار تقييم العميل في كارت العميل */
 .dhello{position:relative}
-.dhello__assess{position:absolute;top:10px;inset-inline-end:10px;width:42px;height:42px;border-radius:13px;
-  border:1px solid var(--line);background:var(--green-soft);color:var(--forest);display:grid;place-items:center;
-  cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
-.dhello__assess svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dhello__assess{position:absolute;top:10px;inset-inline-end:10px;width:48px;height:38px;border-radius:12px;
+  border:1px solid rgba(139,203,53,.55);background:var(--green-soft);color:var(--forest);display:grid;place-items:center;
+  cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 2px 8px rgba(40,90,50,.14);transition:transform .1s ease, box-shadow .15s ease}
+.dhello__assess:hover{box-shadow:0 4px 12px rgba(40,90,50,.22)}
+.dhello__assess svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dhello__assess:disabled{opacity:.4;cursor:default}
 .dhello__assess:active:not(:disabled){transform:scale(.96)}
 [data-theme="dark"] .dhello__assess{color:var(--green)}
