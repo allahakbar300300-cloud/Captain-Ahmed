@@ -400,4 +400,6 @@ html[dir="ltr"] .dhello__id{padding-inline-end:146px}
 .dlink__acts .btn{flex:1 1 auto;margin:0}
 .dlink__del{color:#b3261e;border-color:#b3261e}
 .dlink__edit{margin-top:10px}
+.dlinkcard [data-hook="clMsg"]{margin-top:10px}
+.dlinkcard [data-hook="clNew"]{margin-top:10px}
 .dsep{height:1px;background:var(--line);margin:16px 0}
