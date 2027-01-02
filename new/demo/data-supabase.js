@@ -270,12 +270,14 @@ window.AYDataLive = (function () {
       }).then(function (r) {
         check(r);
         out.client = ((r && r.data) || []).length;
-        if (!out.client) {
+        if (out.client) return out;
+        /* الصف ماترجعش في الرد: نتأكد إنه اتمسح فعلا ولا لسه موجود */
+        return sb.from("clients").select("id").eq("id", id).maybeSingle().then(function (chk) {
+          if (chk && !chk.error && !chk.data) { out.client = 1; return out; }
           var e2 = new Error("delete_blocked");
           e2.code = "delete_blocked";
           throw e2;
-        }
-        return out;
+        });
       }).catch(function (e) {
         if (e && e.code === "delete_blocked") throw e;
         throw fail(e);
