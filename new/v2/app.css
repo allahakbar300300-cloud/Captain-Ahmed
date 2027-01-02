@@ -497,8 +497,7 @@ tr:hover .row-act,.row:hover .row-act{opacity:1}
   .ledger__head{display:none!important}
   .ledger .card__h{flex-wrap:wrap;gap:8px 10px;padding:10px 12px}
   .ledger .card__h h3{font-size:12px}
-  .tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;margin-inline-start:0!important}
-  .tabs::-webkit-scrollbar{display:none}
+  .tabs{flex-wrap:wrap;overflow:visible;margin-inline-start:0!important;gap:2px}
   .tabs button{flex:0 0 auto;padding:8px 9px;font-size:11px}
   .search{flex:1 1 100%;order:3}
   .search input{width:100%}

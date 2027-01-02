@@ -401,6 +401,8 @@
       "how.note":"Everything runs on Supabase: accounts, check-ins and photos. No sample data."
     }
   };
+  S2.ar = Object.assign(S2.ar, { "coach.search": "دوّر بالاسم أو الرقم" });
+  S2.en = Object.assign(S2.en, { "coach.search": "Search by name or number" });
   S2.ar = Object.assign(S2.ar, {
     "invite.h1":"سجل بياناتك","invite.lead":"الكوتش بعتلك لينك، اكتب بياناتك عشان يفعّل حسابك.",
     "invite.phone":"الموبايل","invite.btn":"سجّل","invite.bad":"اللينك مش شغال أو اتستخدم.",
