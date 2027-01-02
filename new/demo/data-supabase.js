@@ -144,11 +144,15 @@ window.AYDataLive = (function () {
 
     /* ---------- العميل ---------- */
     getClient: function (clientId) {
-      var id = clientId || userId;
+      /* العميل بيشوف سجله هو بس: لو مش مدرب، أي id تاني بيتجاهل وبنقرا حساب نفسه */
+      var id = coach ? (clientId || userId) : userId;
       if (!id) return Promise.resolve(null);
       return sb.from("clients").select("*").eq("id", id).maybeSingle().then(function (r) {
         check(r);
-        return mapClient(r.data);
+        var c = mapClient(r.data);
+        /* تأكيد أخير: سجل مش بتاع الحساب ده ميرجعش لعميل */
+        if (c && !coach && userId && c.id !== userId) return null;
+        return c;
       }).catch(function (e) { throw fail(e); });
     },
 

@@ -772,8 +772,18 @@
         }
         state.approved = false;
         say(S["invite.done"], false);
-        location.hash = "pending";
-        route();
+        /* نقرا بيانات الحساب الجديد نفسه وبعدها على شاشته */
+        selectedClientId = null;
+        state.clients = [];
+        return window.AYDataLive.refreshRole().then(function () {
+          state.coach = false;
+          return loadClient();
+        }).then(function () {
+          var who = q('[data-hook="pendingWho"]');
+          if (who) who.textContent = em.trim();
+          location.hash = "pending";
+          route();
+        }, function () { location.hash = "pending"; route(); });
       });
     }).catch(function () { say(S.authErr, true); });
   }
@@ -1013,6 +1023,16 @@
       setMode("live");
       showNotice(state.session ? "" : S.noticeSignin);
       return checkInvite().then(function () {
+        /* لينك دعوة جديد وانت داخل بحساب عميل تاني: بنخرج من الحساب القديم
+           عشان اللينك ميفتحش على بيانات حد تاني خالص */
+        if (state.session && !state.coach && state.inviteState === "valid") {
+          return window.AYDataLive.signOut().then(function () {
+            state.session = null; state.coach = false; state.approved = true;
+            selectedClientId = null; state.clients = []; state.client = null;
+            applyMode();
+            return true;
+          }, function () { return true; });
+        }
         return state.session ? gateApproval() : true;
       }).then(function () { return "live"; });
     }).catch(function () { setMode("live"); showNotice(S.noticeFallback); return "live"; });
@@ -1132,6 +1152,8 @@
   /* ---------- loading + rendering ---------- */
   function loadClient() {
     return window.AYData.getClient().then(function (c) {
+      /* أي سجل مش بتاع الحساب المفتوح بيترمي */
+      if (c && state.session && state.session.user && !state.coach && c.id && c.id !== state.session.user.id) c = null;
       state.client = c;
       /* حساب المدرب مالوش سجل عميل، فمفيش داعي نطلب تسجيلات وهو مش موجود */
       if (!c) return null;
@@ -1848,7 +1870,9 @@
   }
 
   function renderClient() {
-    var id = selectedClientId || (state.clients[0] && state.clients[0].id);
+    /* أمان: الشاشة دي بتعرض ملف عميل، فمش بتترسم غير للمدرب */
+    if (state.mode === "live" && !state.coach) { location.hash = "home"; return Promise.resolve(); }
+    var id = selectedClientId || (state.coach && state.clients[0] && state.clients[0].id);
     if (!id) return Promise.resolve();
     return Promise.all([window.AYData.getClient(id), window.AYData.listCheckins(id), window.AYData.listPhotos(id)]).then(function (res) {
       var c = res[0] || {}, cks = res[1] || [], ph = res[2] || [];
@@ -1919,6 +1943,11 @@
   /* شاشة يوم واحد: الوزن والماء والنوم والملاحظة وصور اليوم */
   var dayDate = "";
   function renderDay(date) {
+    /* العميل بيفتح يوم من أيامه هو بس */
+    if (state.mode === "live" && !state.coach) {
+      var mine = (state.checkins || []).some(function (x) { return x.date === date; });
+      if (!mine) { location.hash = "home"; return; }
+    }
     dayDate = date || todayLocal();
     var row = state.checkins.filter(function (x) { return x.date === dayDate; })[0];
     setText(q('[data-hook="dayTitle"]'), dmy(dayDate));
@@ -2123,6 +2152,8 @@
     if (state.mode === "live" && !state.session) h = "signin";
     if (state.mode === "live" && state.session && !state.approved) h = "pending";
     if (h === "coach" && state.mode === "live" && !state.coach) h = "home";
+    /* ملف أي عميل للمدرب بس — العميل العادي مستحيل يفتح ملف حد تاني */
+    if ((h === "client" || h === "sub") && state.mode === "live" && !state.coach) h = "home";
     qa(".screen").forEach(function (s) { s.classList.toggle("is-on", s.getAttribute("data-screen") === h); });
     qa(".dtab a").forEach(function (a) { a.classList.toggle("is-on", a.getAttribute("data-tab") === h); });
     var tabs = q(".dtab");
@@ -2192,6 +2223,7 @@
     if (cBtn) cBtn.addEventListener("click", function () { location.hash = "coach"; route(); });
     var pOut = q('[data-hook="pendingOut"]');
     if (pOut) pOut.addEventListener("click", function () {
+      selectedClientId = null; state.clients = []; state.client = null;
       window.AYDataLive.signOut().then(function () { location.reload(); });
     });
     var bRes = q('[data-hook="authResend"]');
@@ -2209,6 +2241,7 @@
     });
     if (bOut) bOut.addEventListener("click", function () {
       window.AYDataLive.signOut().then(function () {
+        selectedClientId = null; state.clients = []; state.client = null;
         state.session = null; state.coach = false;
         applyMode(); location.hash = "signin"; route();
       });
