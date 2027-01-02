@@ -362,3 +362,11 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 .ddaynav__b:disabled{opacity:.35;cursor:default}
 .ddaynav__b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ddaynav .dtitle{margin:0;flex:1;text-align:center}
+
+/* تواريخ الرسم البياني كزراير */
+.clabel{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.clabel text{pointer-events:none}
+.clabel__hit{transition:fill .12s ease}
+.clabel.is-press .clabel__hit{fill:rgba(139,203,53,.38)}
+.clabel.is-press text{fill-opacity:1}
+.clabel:focus-visible .clabel__hit{stroke:var(--green);stroke-width:1.5;fill:rgba(139,203,53,.18)}

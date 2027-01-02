@@ -1223,8 +1223,15 @@
           '" r="14" fill="transparent" style="cursor:pointer"><title>' + (labels[i] || "") + " · " + fmt(arr[i]) + "</title></circle>";
       }
       if (labels[i]) {
-        xlab += '<text x="' + p[0].toFixed(1) + '" y="' + (H - 20) + '" font-size="10" font-weight="700" fill="currentColor" fill-opacity=".75" text-anchor="middle">' + dm(labels[i]) + "</text>" +
-          '<text x="' + p[0].toFixed(1) + '" y="' + (H - 8) + '" font-size="8" fill="currentColor" fill-opacity=".45" text-anchor="middle">' + yr(labels[i]) + "</text>";
+        var lx = p[0].toFixed(1);
+        var lab = '<text x="' + lx + '" y="' + (H - 20) + '" font-size="10" font-weight="700" fill="currentColor" fill-opacity=".75" text-anchor="middle">' + dm(labels[i]) + "</text>" +
+          '<text x="' + lx + '" y="' + (H - 8) + '" font-size="8" fill="currentColor" fill-opacity=".45" text-anchor="middle">' + yr(labels[i]) + "</text>";
+        /* التاريخ نفسه زرار: مساحة دوس كبيرة حواليه وحالة ضغط واضحة */
+        xlab += onPick
+          ? '<g class="clabel" data-i="' + i + '" role="button" tabindex="0" aria-label="' + dmy(labels[i]) + '">' +
+            '<rect class="clabel__hit" x="' + (p[0] - 24).toFixed(1) + '" y="' + (H - 40) + '" width="48" height="36" rx="10" fill="transparent"/>' +
+            lab + "</g>"
+          : lab;
       }
     });
 
@@ -1233,7 +1240,26 @@
       '<polyline points="' + line + '" fill="none" stroke="#285A32" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
       dots + xlab + "</svg>";
 
-    /* الدوس في أي حتة في الرسم بيفتح أقرب يوم — النقطة والتاريخ والخط كله */
+    /* كل تاريخ تحت الرسم زرار لوحده */
+    if (onPick) {
+      host.querySelectorAll(".clabel").forEach(function (g) {
+        var idx = parseInt(g.getAttribute("data-i"), 10);
+        var fire = function (ev) {
+          if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+          if (labels[idx]) onPick(labels[idx], idx);
+        };
+        g.addEventListener("click", fire);
+        g.addEventListener("pointerdown", function () { g.classList.add("is-press"); });
+        ["pointerup", "pointercancel", "pointerleave"].forEach(function (t) {
+          g.addEventListener(t, function () { g.classList.remove("is-press"); });
+        });
+        g.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") fire(ev);
+        });
+      });
+    }
+
+    /* الدوس في أي حتة تانية في الرسم بيفتح أقرب يوم */
     if (onPick) {
       var svgEl = host.querySelector("svg");
       if (svgEl) {
@@ -2221,7 +2247,10 @@
       setText(q('[data-hook="cWeight"]'), last != null ? fmt(last) + " " + S.kg : "—");
       setText(q('[data-hook="cDelta"]'), (last != null && first != null) ? (last - first > 0 ? "+" : "") + fmt(last - first) + " " + S.kg : "—");
       setText(q('[data-hook="cLast"]'), relDate(cks.length ? cks[cks.length - 1].date : null));
-      chart(q('[data-hook="cChart"]'), w, { labels: cks.map(function (x) { return x.date; }) });
+      chart(q('[data-hook="cChart"]'), w, {
+        labels: cks.map(function (x) { return x.date; }),
+        onPick: function (d) { location.hash = "day/" + d; route(); }
+      });
       photoGrid(q('[data-hook="cPhotos"]'), ph, state.mode === "live" ? deletePhotoHandler : null);
 
       /* بيانات العميل قابلة للتعديل من هنا */
