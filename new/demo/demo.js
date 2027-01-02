@@ -2336,6 +2336,9 @@
 
     function paint(inv) {
       state.clientInvite = inv || null;
+      inp.value = ""; inp.placeholder = S["client.linkNone"];
+      setText(st, "");
+      [copyB, editB, delB, newB].forEach(function (b) { if (b) b.hidden = true; });
       if (!inv) {
         inp.value = ""; inp.placeholder = S["client.linkNone"];
         if (newB) newB.hidden = false;
