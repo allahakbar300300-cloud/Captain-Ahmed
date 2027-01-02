@@ -245,31 +245,41 @@ window.AYDataLive = (function () {
         .catch(function (e) { throw fail(e); });
     },
 
-    /* حذف عميل بكل اللي يخصه. بيرجع عدد اللي اتمسح من كل نوع. */
+    /* حذف عميل بكل اللي يخصه. بيرجع عدد اللي اتمسح من كل نوع.
+       كل خطوة لوحدها: لو صلاحية نوع واحد ناقصة، الباقي بيكمل،
+       ولو صف العميل نفسه ماتمسحش بنقول للمستخدم بصراحة. */
     deleteClient: function (id) {
       var out = { photos: 0, checkins: 0, submissions: 0, client: 0 };
-      return sb.from("progress_photos").select("storage_path").eq("client_id", id).then(function (r) {
-        var paths = ((r && r.data) || []).map(function (x) { return x.storage_path; });
+      var soft = function (p) { return p.catch(function () { return null; }); };
+      return soft(sb.from("progress_photos").select("storage_path").eq("client_id", id)).then(function (r) {
+        var paths = ((r && r.data) || []).map(function (x) { return x.storage_path; }).filter(Boolean);
         out.photos = paths.length;
-        return paths.length ? sb.storage.from(bucket).remove(paths).catch(function () { return null; }) : null;
+        return paths.length ? soft(sb.storage.from(bucket).remove(paths)) : null;
       }).then(function () {
-        return sb.from("progress_photos").delete().eq("client_id", id);
+        return soft(sb.from("progress_photos").delete().eq("client_id", id));
       }).then(function () {
-        return sb.from("checkins").delete().eq("client_id", id).select();
+        return soft(sb.from("checkins").delete().eq("client_id", id).select());
       }).then(function (r) {
         out.checkins = ((r && r.data) || []).length;
-        return sb.from("plans").delete().eq("client_id", id).catch(function () { return null; });
+        return soft(sb.from("plans").delete().eq("client_id", id));
       }).then(function () {
-        /* التقييمات: العمود ممكن يكون لسه متضافش، فبنكمل لو الخطوة دي فشلت */
-        return sb.from("submissions").delete().eq("client_id", id).select()
-          .then(function (r) { out.submissions = ((r && r.data) || []).length; })
-          .catch(function () { return null; });
-      }).then(function () {
+        return soft(sb.from("submissions").delete().eq("client_id", id).select());
+      }).then(function (r) {
+        out.submissions = ((r && r.data) || []).length;
         return sb.from("clients").delete().eq("id", id).select();
       }).then(function (r) {
+        check(r);
         out.client = ((r && r.data) || []).length;
+        if (!out.client) {
+          var e2 = new Error("delete_blocked");
+          e2.code = "delete_blocked";
+          throw e2;
+        }
         return out;
-      }).catch(function (e) { throw fail(e); });
+      }).catch(function (e) {
+        if (e && e.code === "delete_blocked") throw e;
+        throw fail(e);
+      });
     },
 
     addPhoto: function (clientId, file, label) {
@@ -322,8 +332,18 @@ window.AYDataLive = (function () {
         .catch(function (e) { throw fail(e); });
     },
     deleteInvite: function (token) {
-      return sb.from("invites").delete().eq("token", token).then(function (r) { check(r); return true; })
-        .catch(function (e) { throw fail(e); });
+      return sb.from("invites").delete().eq("token", token).select().then(function (r) {
+        check(r);
+        if (!((r && r.data) || []).length) {
+          var e2 = new Error("delete_blocked");
+          e2.code = "delete_blocked";
+          throw e2;
+        }
+        return true;
+      }).catch(function (e) {
+        if (e && e.code === "delete_blocked") throw e;
+        throw fail(e);
+      });
     },
     updateInvite: function (token, patch) {
       return sb.from("invites").update({ label: patch.label, phone: patch.phone }).eq("token", token)
@@ -374,9 +394,18 @@ window.AYDataLive = (function () {
       }).then(function () {
         return sb.from("submissions").delete().eq("id", id).select();
       }).then(function (r) {
+        check(r);
         out.submission = ((r && r.data) || []).length;
+        if (!out.submission) {
+          var e2 = new Error("delete_blocked");
+          e2.code = "delete_blocked";
+          throw e2;
+        }
         return out;
-      }).catch(function (e) { throw fail(e); });
+      }).catch(function (e) {
+        if (e && e.code === "delete_blocked") throw e;
+        throw fail(e);
+      });
     },
 
     listSubmissions: function () {

@@ -296,3 +296,7 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
   border-radius:10px;background:var(--green-soft);color:var(--forest)}
 [data-theme="dark"] .dassess__ico{color:var(--green)}
 .dassess__ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* لينك صفحة الصلاحيات */
+.dlink{color:var(--forest);font-weight:800;text-decoration:underline}
+[data-theme="dark"] .dlink{color:var(--green)}

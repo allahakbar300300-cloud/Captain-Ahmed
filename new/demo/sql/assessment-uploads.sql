@@ -215,7 +215,7 @@ create policy checkins_update on public.checkins for update to authenticated
   using (client_id = auth.uid() and public.i_am_approved())
   with check (client_id = auth.uid() and public.i_am_approved());
 create policy checkins_delete on public.checkins for delete to authenticated
-  using (client_id = auth.uid() and public.i_am_approved());
+  using (public.is_coach() or (client_id = auth.uid() and public.i_am_approved()));
 
 drop policy if exists photos_read   on public.progress_photos;
 drop policy if exists photos_insert on public.progress_photos;
@@ -227,6 +227,10 @@ create policy photos_insert on public.progress_photos for insert to authenticate
 create policy photos_update on public.progress_photos for update to authenticated
   using (client_id = auth.uid() and public.i_am_approved())
   with check (client_id = auth.uid() and public.i_am_approved());
+
+drop policy if exists photos_delete on public.progress_photos;
+create policy photos_delete on public.progress_photos for delete to authenticated
+  using (public.is_coach() or client_id = auth.uid());
 
 drop policy if exists plans_read on public.plans;
 create policy plans_read on public.plans for select to authenticated

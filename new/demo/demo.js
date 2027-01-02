@@ -155,6 +155,9 @@
       "coach.delete": "امسح خالص",
       "coach.deleteAsk": "متأكد إنك عايز تمسح {name} خالص؟ ده بيمسح سجلاته وصوره.",
       "coach.deleteYes": "امسح خالص",
+      "del.blocked": "قاعدة البيانات رفضت المسح، فمفيش حاجة اتشالت. شغّل صفحة صلاحيات المسح مرة واحدة وجرب تاني.",
+      "del.fix": "افتح صفحة صلاحيات المسح",
+      "del.blockedShort": "مفيش حاجة اتشالت — صلاحية المسح ناقصة.",
       "coach.editShort": "عدّل",
       "cancel": "إلغاء",
       "client.date": "التاريخ",
@@ -382,6 +385,9 @@
       "coach.delete": "Delete",
       "coach.deleteAsk": "Delete {name} completely? This removes their entries and photos.",
       "coach.deleteYes": "Delete",
+      "del.blocked": "The database refused the delete, so nothing was removed. Run the delete-permissions page once and try again.",
+      "del.fix": "Open the delete-permissions page",
+      "del.blockedShort": "Nothing was deleted - the delete permission is missing.",
       "coach.editShort": "Edit",
       "cancel": "Cancel",
       "client.date": "Date",
@@ -833,7 +839,7 @@
               window.AYDataLive.deleteInvite(r.token).then(function () {
                 if (box.parentNode) box.parentNode.removeChild(box);
                 renderInvites();
-              }, function () { box.parentNode && box.parentNode.removeChild(box); });
+              }, function () { deleteFailed(box); });
             });
           }
         ));
@@ -889,7 +895,7 @@
                 if (box.parentNode) box.parentNode.removeChild(box);
                 coachNotice(S["client.deletedLine"].replace("{photos}", res.photos || 0).replace("{checkins}", res.checkins || 0));
                 renderPendingList(); renderCoach();
-              }, function () { box.parentNode && box.parentNode.removeChild(box); });
+              }, function () { deleteFailed(box); });
             });
           }
         ));
@@ -1450,6 +1456,26 @@
     return box;
   }
 
+  /* المسح فشل: بنقول له ليه وبنوديه على صفحة الصلاحيات، مش بنسكت */
+  function deleteFailed(box) {
+    if (!box || !box.parentNode) return;
+    var old = box.querySelector(".dconfirm__err");
+    if (old) return;
+    var p3 = document.createElement("p");
+    p3.className = "small dconfirm__err";
+    p3.textContent = S["del.blocked"];
+    box.appendChild(p3);
+    var a2 = document.createElement("a");
+    a2.className = "btn btn--ghost";
+    a2.href = "sql/coach-delete.html";
+    a2.textContent = S["del.fix"];
+    box.appendChild(a2);
+    var yes = box.querySelector(".ddanger__go");
+    if (yes) yes.disabled = false;
+    var no = box.querySelector(".btn--ghost");
+    if (no) no.disabled = false;
+  }
+
   /* صورة كبيرة: تتكبّر وتتصغّر وتتسحب */
   function openLightbox(src, caption) {
     var ov = document.createElement("div");
@@ -1704,7 +1730,7 @@
                 if (box.parentNode) box.parentNode.removeChild(box);
                 coachNotice(S["client.deletedLine"].replace("{photos}", res.photos || 0).replace("{checkins}", res.checkins || 0));
                 renderCoach();
-              }, function () { box.parentNode && box.parentNode.removeChild(box); });
+              }, function () { deleteFailed(box); });
             });
           }
         ));
@@ -1771,7 +1797,7 @@
               if (box.parentNode) box.parentNode.removeChild(box);
               coachNotice(S["sub.deletedLine"].replace("{photos}", (res && res.photos) || 0));
               renderSubs();
-            }, function () { if (box.parentNode) box.parentNode.removeChild(box); });
+            }, function () { deleteFailed(box); });
           });
         }));
         host.appendChild(wrap);
@@ -1967,7 +1993,7 @@
                   if (box.parentNode) box.parentNode.removeChild(box);
                   coachNotice(S["sub.deletedLine"].replace("{photos}", (r2 && r2.photos) || 0));
                   renderClient();
-                }, function () { if (box.parentNode) box.parentNode.removeChild(box); });
+                }, function () { deleteFailed(box); });
               });
             }));
             ahost.appendChild(wrapA);
