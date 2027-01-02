@@ -2309,7 +2309,8 @@
           group.appendChild(head);
           var grid = document.createElement("div");
           grid.className = "dsubslots";
-          if (total <= 2) grid.style.gridTemplateColumns = "repeat(2,1fr)";
+          if (total === 1) grid.style.gridTemplateColumns = "minmax(0,58%)";
+          else if (total === 2) grid.style.gridTemplateColumns = "repeat(2,1fr)";
           for (var si = 0; si < total; si++) {
             var p = mine.filter(function (x) { return (x.slot || 0) === si; })[0];
             var cell = document.createElement(p && p.url ? "a" : "div");
@@ -2317,7 +2318,10 @@
             if (p && p.url) { cell.href = p.url; cell.target = "_blank"; cell.rel = "noopener"; cell.setAttribute("title", S["sub.open"]); }
             var cap = document.createElement("span");
             cap.className = "dslot__tag";
-            cap.textContent = slots[si] || (S["sub.photosFor"] + " " + (si + 1));
+            var tagTxt = slots[si] || (S["sub.photosFor"] + " " + (si + 1));
+            cap.setAttribute("title", tagTxt);
+            if (tagTxt.length > 34) tagTxt = tagTxt.slice(0, 31).trim() + "…";
+            cap.textContent = tagTxt;
             if (p && p.url) {
               var im = document.createElement("img");
               im.src = p.url;

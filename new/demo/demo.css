@@ -411,7 +411,7 @@ html[dir="ltr"] .dhello__id{padding-inline-end:146px}
 @media(max-width:360px){.dsubslots{grid-template-columns:repeat(2,1fr)}}
 .dslot{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);text-decoration:none;color:inherit}
 .dslot img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
-.dslot__tag{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:6px 6px;font-size:.68rem;font-weight:800;line-height:1.35;text-align:center;background:rgba(139,203,53,.14);color:#285A32}
+.dslot__tag{display:block;padding:6px 6px;font-size:.68rem;font-weight:800;line-height:1.35;text-align:center;background:rgba(139,203,53,.14);color:#285A32}
 .dslot--empty{border-style:dashed;background:transparent}
 .dslot--empty .dslot__none{display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;font-size:.72rem;color:var(--muted);padding:6px;text-align:center}
 .danswers__t{font-size:.86rem;font-weight:800;margin:14px 0 6px}
