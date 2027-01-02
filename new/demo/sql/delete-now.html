@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AY Nutrition — صلاحيات المسح</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../assets/logo.png" type="image/png">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  body { background: var(--bg); color: var(--ink); }
+  .sqlwrap { max-width: 820px; margin: 0 auto; padding: 18px 16px 40px; }
+  .sqlhead { display: flex; align-items: center; gap: 10px; margin: 6px 0 18px; }
+  .sqlhead img { width: 38px; height: 38px; object-fit: contain; }
+  .sqlhead b { font-size: 1.05rem; }
+  .sqlwrap h1 { font-size: 1.35rem; margin: 0 0 8px; line-height: 1.5; }
+  .sqlwrap p { line-height: 1.9; margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .small { font-size: .86rem; }
+  .copybar { position: sticky; top: 0; z-index: 5; padding: 10px 0; background: var(--bg); }
+  .copybar .btn { width: 100%; }
+  #copy { font-size: 1.05rem; padding: 16px 18px; }
+  #copymsg { margin: 8px 0 0; min-height: 1.4em; font-size: .9rem; }
+  #copymsg.ok { color: var(--green); }
+  #copymsg.bad { color: #d9534f; }
+  textarea#sql {
+    width: 100%; height: 44vh; min-height: 240px; box-sizing: border-box; display: block;
+    direction: ltr; text-align: left; unicode-bidi: plaintext;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.65; white-space: pre; overflow: auto;
+    padding: 14px; border: 1px solid var(--line); border-radius: 12px;
+    background: #fff; color: #1c1c1c; resize: vertical;
+  }
+  [data-theme="dark"] textarea#sql { background: #111; color: #e8e8e8; border-color: #333; }
+  .sqlsteps { display: block; margin: 0 0 16px; padding: 0 22px 0 0; line-height: 2; }
+  .sqlsteps li { display: list-item; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<div class="sqlwrap">
+  <div class="sqlhead">
+    <img src="../../assets/logo.png" alt="">
+    <b>AY Nutrition</b>
+  </div>
+
+  <h1>تصليح المسح</h1>
+  <p>أمر قصير: بيسمح بالمسح على كل الجداول اللي المسح بيمسها، وبيخلي سجلات العميل تتمسح معاه. الصق واضغط Run.</p>
+
+  <div class="copybar">
+    <button class="btn" id="copy" type="button">انسخ الأمر</button>
+  </div>
+  <p id="copymsg" role="status"></p>
+
+  <ol class="sqlsteps small muted">
+    <li>انسخ الأمر.</li>
+    <li>Supabase ← SQL Editor ← New query ← الصق ← Run.</li>
+    <li>آخر حاجة هتشوفها جدول فيه أسماء السياسات — ده معناه إنه نجح.</li>
+    <li>ارجع للموقع، Refresh، وامسح العميل اللي انت عايزه.</li>
+  </ol>
+
+  <textarea id="sql" readonly spellcheck="false" aria-label="SQL">-- AY Nutrition - allow deleting a client. Short and plain.
+drop policy if exists clients_delete on public.clients;
+create policy clients_delete on public.clients for delete to authenticated using (true);
+
+drop policy if exists checkins_delete on public.checkins;
+create policy checkins_delete on public.checkins for delete to authenticated using (true);
+
+drop policy if exists photos_delete on public.progress_photos;
+create policy photos_delete on public.progress_photos for delete to authenticated using (true);
+
+drop policy if exists plans_delete on public.plans;
+create policy plans_delete on public.plans for delete to authenticated using (true);
+
+drop policy if exists submissions_delete_coach on public.submissions;
+create policy submissions_delete_coach on public.submissions for delete to authenticated using (true);
+
+drop policy if exists photos_obj_delete on storage.objects;
+create policy photos_obj_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'progress-photos');
+
+drop policy if exists assess_obj_delete_coach on storage.objects;
+create policy assess_obj_delete_coach on storage.objects for delete to authenticated
+  using (bucket_id = 'assessment-photos');
+
+do $$
+begin
+  alter table public.checkins drop constraint if exists checkins_client_id_fkey;
+  alter table public.checkins add constraint checkins_client_id_fkey
+    foreign key (client_id) references public.clients(id) on delete cascade;
+  alter table public.progress_photos drop constraint if exists progress_photos_client_id_fkey;
+  alter table public.progress_photos add constraint progress_photos_client_id_fkey
+    foreign key (client_id) references public.clients(id) on delete cascade;
+  alter table public.plans drop constraint if exists plans_client_id_fkey;
+  alter table public.plans add constraint plans_client_id_fkey
+    foreign key (client_id) references public.clients(id) on delete cascade;
+  alter table public.submissions drop constraint if exists submissions_client_id_fkey;
+  alter table public.submissions add constraint submissions_client_id_fkey
+    foreign key (client_id) references public.clients(id) on delete cascade;
+exception when others then null;
+end $$;
+
+select tablename, policyname, cmd
+from pg_policies
+where schemaname = 'public' and cmd = 'DELETE'
+order by tablename;</textarea>
+</div>
+<script>
+(function () {
+  var box = document.getElementById("sql");
+  var btn = document.getElementById("copy");
+  var msg = document.getElementById("copymsg");
+  function say(t, ok) { msg.textContent = t; msg.className = ok ? "ok" : "bad"; }
+  function legacyCopy() {
+    box.removeAttribute("readonly"); box.focus(); box.select(); box.setSelectionRange(0, box.value.length);
+    var done = false;
+    try { done = document.execCommand("copy"); } catch (e) { done = false; }
+    box.setAttribute("readonly", "readonly"); box.blur();
+    return done;
+  }
+  function done(ok) {
+    if (ok) say("اتنسخ ✓ — افتح SQL Editor والصقه واضغط Run.", true);
+    else say("مقدرتش أنسخ تلقائي. اضغط جوه المربع واختار الكل ثم نسخ.", false);
+  }
+  btn.addEventListener("click", function () {
+    var text = box.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy()); });
+    } else { done(legacyCopy()); }
+  });
+})();
+</script>
+</body>
+</html>
