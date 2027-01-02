@@ -251,7 +251,8 @@ window.AYDataLive = (function () {
        ولو صف العميل نفسه ماتمسحش بنقول للمستخدم بصراحة. */
     deleteClient: function (id) {
       var out = { photos: 0, checkins: 0, submissions: 0, client: 0 };
-      var soft = function (p) { return p.catch(function () { return null; }); };
+      /* بعض نتائج supabase مش Promise حقيقي (مفيش فيها .catch)، فبنلفها الأول */
+      var soft = function (p) { return Promise.resolve(p).catch(function () { return null; }); };
       return soft(sb.from("progress_photos").select("storage_path").eq("client_id", id)).then(function (r) {
         var paths = ((r && r.data) || []).map(function (x) { return x.storage_path; }).filter(Boolean);
         out.photos = paths.length;
