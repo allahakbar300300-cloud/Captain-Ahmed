@@ -80,6 +80,13 @@
       "client.phone": "الموبايل",
       "client.email": "الإيميل",
       "day.edit": "تعديل بيانات اليوم",
+      "period.week": "أسبوع",
+      "period.month": "شهر",
+      "period.year": "سنة",
+      "period.custom": "مخصص",
+      "period.from": "من",
+      "period.to": "إلى",
+      "period.empty": "مفيش تسجيلات في الفترة دي.",
       "client.save": "احفظ البيانات",
       "client.saved": "اتحفظت ✓",
       "client.dangerTitle": "حذف العميل",
@@ -330,6 +337,13 @@
       "client.phone": "Phone",
       "client.email": "Email",
       "day.edit": "Edit this day",
+      "period.week": "Week",
+      "period.month": "Month",
+      "period.year": "Year",
+      "period.custom": "Custom",
+      "period.from": "From",
+      "period.to": "To",
+      "period.empty": "No entries in this period.",
       "client.save": "Save details",
       "client.saved": "Saved ✓",
       "client.dangerTitle": "Delete client",
@@ -570,6 +584,9 @@
     warningLimitMl: 8000
   };
   /* اللتر الأول، وبعده باقي الوحدات — واللتر هو الافتراضي */
+  /* الفترة اللي بتتحكم في رسومات شاشة اليوم */
+  var dayPeriod = { mode: "week", from: "", to: "" };
+
   var WATER_UNITS = [
     { k: "liter", ml: 1000, key: "photos.unitL" },
     { k: "ml", ml: 1, key: "photos.unitMl" },
@@ -605,6 +622,11 @@
     return WATER_UNITS[0];
   }
   function setWaterUnit(k) { try { localStorage.setItem("ay-water-unit", k); } catch (e) {} }
+  function addDaysISO(iso, days) {
+    var d = new Date(iso + "T00:00:00");
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
   function mlToUnit(ml, u) { return Math.round((Number(ml) || 0) / u.ml * 10) / 10; }
   function unitToMl(v, u) { return Math.max(0, Math.round((Number(v) || 0) * u.ml)); }
   function fmtWater(ml) {
@@ -2387,20 +2409,43 @@
     var mine = (photos || []).filter(function (x) { return String(x.takenAt || "").slice(0, 10) === dayDate; });
     photoGrid(q('[data-hook="dayPhotos"]'), mine, (readOnly || state.mode !== "live") ? null : deletePhotoHandler);
 
+    /* الفترة: أسبوع / شهر / سنة / مخصص */
+    var allDates = (cks || []).map(function (x) { return x.date; }).filter(Boolean).sort();
+    var anchor = todayLocal();
+    var from = "", to = anchor;
+    if (dayPeriod.mode === "week") { from = addDaysISO(anchor, -6); }
+    else if (dayPeriod.mode === "month") { from = addDaysISO(anchor, -29); }
+    else if (dayPeriod.mode === "year") { from = addDaysISO(anchor, -364); }
+    else { from = dayPeriod.from || (allDates[0] || addDaysISO(anchor, -29)); to = dayPeriod.to || anchor; }
+    if (from > to) { var tmp = from; from = to; to = tmp; }
+    var inRange = (cks || []).filter(function (x) { return x.date >= from && x.date <= to; });
+    qa('[data-hook="dayPeriodSeg"] .dseg__btn').forEach(function (b) {
+      var on = b.getAttribute("data-period") === dayPeriod.mode;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    var cust = q('[data-hook="dayPeriodCustom"]');
+    if (cust) cust.hidden = dayPeriod.mode !== "custom";
+    var fIn = q('[data-hook="dayFrom"]'), tIn = q('[data-hook="dayTo"]');
+    if (fIn) fIn.value = from;
+    if (tIn) tIn.value = to;
+    var emptyMsg = q('[data-hook="dayPeriodEmpty"]');
+    if (emptyMsg) emptyMsg.hidden = inRange.length > 0;
+
     /* تلات رسومات مع بعض: الوزن والماء والنوم */
-    var dDates = (cks || []).map(function (x) { return x.date; }).filter(Boolean);
+    var dDates = inRange.map(function (x) { return x.date; }).filter(Boolean);
     var dPick = function (d) { location.hash = "day/" + d; route(); };
     var dUnit = waterUnit();
     setText(q('[data-hook="dayWTitle"]'), S["home.chart"]);
     setText(q('[data-hook="dayWaTitle"]'), S["trend.water"] + " (" + S[dUnit.key] + ")");
     setText(q('[data-hook="daySlTitle"]'), S["trend.sleep"]);
-    chart(q('[data-hook="dayWChart"]'), (cks || []).map(function (x) { return Number(x.weightKg) || 0; }),
+    chart(q('[data-hook="dayWChart"]'), inRange.map(function (x) { return Number(x.weightKg) || 0; }),
       { labels: dDates, onPick: dPick, title: S["home.chart"] });
-    chart(q('[data-hook="dayWaChart"]'), (cks || []).map(function (x) {
+    chart(q('[data-hook="dayWaChart"]'), inRange.map(function (x) {
       var ml = x.waterMl != null ? x.waterMl : (Number(x.waterCups) || 0) * 250;
       return mlToUnit(ml, dUnit);
     }), { labels: dDates, onPick: dPick, title: S["trend.water"] });
-    chart(q('[data-hook="daySlChart"]'), (cks || []).map(function (x) { return Number(x.sleepHours) || 0; }),
+    chart(q('[data-hook="daySlChart"]'), inRange.map(function (x) { return Number(x.sleepHours) || 0; }),
       { labels: dDates, onPick: dPick, title: S["trend.sleep"] });
 
     /* تنقل بين الأيام المسجلة */
@@ -2586,6 +2631,29 @@
         if (!d) return;
         location.hash = "day/" + d;
         route();
+      });
+    });
+    qa('[data-hook="dayPeriodSeg"] .dseg__btn').forEach(function (b) {
+      if (b.getAttribute("data-bound") === "1") return;
+      b.setAttribute("data-bound", "1");
+      b.addEventListener("click", function () {
+        dayPeriod.mode = b.getAttribute("data-period") || "week";
+        if (dayPeriod.mode === "custom") {
+          var f = q('[data-hook="dayFrom"]'), t2 = q('[data-hook="dayTo"]');
+          if (f && f.value) dayPeriod.from = f.value;
+          if (t2 && t2.value) dayPeriod.to = t2.value;
+        }
+        renderDay(dayDate);
+      });
+    });
+    [["dayFrom", "from"], ["dayTo", "to"]].forEach(function (pair) {
+      var inp = q('[data-hook="' + pair[0] + '"]');
+      if (!inp || inp.getAttribute("data-bound") === "1") return;
+      inp.setAttribute("data-bound", "1");
+      inp.addEventListener("change", function () {
+        dayPeriod[pair[1]] = inp.value || "";
+        dayPeriod.mode = "custom";
+        renderDay(dayDate);
       });
     });
     var dEditBtn = q('[data-hook="dayEditBtn"]');

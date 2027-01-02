@@ -373,3 +373,8 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 
 /* رقم النقطة على الرسم */
 .cval{paint-order:stroke;stroke:var(--bg);stroke-width:2.8px;stroke-linejoin:round;pointer-events:none}
+
+/* اختيار فترة الرسومات */
+.dperiod__custom{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.dperiod__f{flex:1 1 140px;display:flex;flex-direction:column;gap:6px;font-size:.78rem;font-weight:700;color:var(--muted)}
+.dperiod__f .dinput{padding:9px 12px;font-size:.9rem}

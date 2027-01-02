@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ay-build" content="20270103n">
+<meta name="ay-build" content="20270103p">
 <script>
 /* GitHub Pages بيخزن الصفحه عشر دقايق، فالمتصفح ممكن يفضل على نسخه قديمه.
    السكربت ده بيسأل السيرفر عن رقم النسخه الحالي، ولو مختلف بيعيد التحميل بعنوان جديد
    عشان يجيب الصفحه والملفات الجديده — مرة واحدة لكل نسخه، عشان ميعملش لوب. */
 (function () {
-  var BUILD = "20270103n";
+  var BUILD = "20270103p";
   window.AY_BUILD = BUILD;
   try {
     var url = "index.html?_=" + Date.now();
@@ -27,8 +27,8 @@
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=20270103n">
-<link rel="stylesheet" href="demo.css?v=20270103n">
+<link rel="stylesheet" href="../assets/style.css?v=20270103p">
+<link rel="stylesheet" href="demo.css?v=20270103p">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -419,6 +419,19 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
         <span data-t="day.edit"></span>
       </button>
     </div>
+    <div class="card">
+      <div class="dseg" role="tablist" data-hook="dayPeriodSeg">
+        <button class="dseg__btn is-on" type="button" role="tab" aria-selected="true" data-period="week" data-t="period.week"></button>
+        <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-period="month" data-t="period.month"></button>
+        <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-period="year" data-t="period.year"></button>
+        <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-period="custom" data-t="period.custom"></button>
+      </div>
+      <div class="dperiod__custom" data-hook="dayPeriodCustom" hidden>
+        <label class="dperiod__f"><span data-t="period.from"></span><input class="dinput" type="date" data-hook="dayFrom"></label>
+        <label class="dperiod__f"><span data-t="period.to"></span><input class="dinput" type="date" data-hook="dayTo"></label>
+      </div>
+      <p class="muted small" data-hook="dayPeriodEmpty" hidden data-t="period.empty"></p>
+    </div>
     <div class="card dchartcard"><b data-hook="dayWTitle"></b><div class="dchart" data-hook="dayWChart"></div></div>
     <div class="card dchartcard"><b data-hook="dayWaTitle"></b><div class="dchart" data-hook="dayWaChart"></div></div>
     <div class="card dchartcard"><b data-hook="daySlTitle"></b><div class="dchart" data-hook="daySlChart"></div></div>
@@ -467,10 +480,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20270103n"></script>
-<script src="../assets/assessment.js?v=20270103n"></script>
-<script src="data.js?v=20270103n"></script>
-<script src="data-supabase.js?v=20270103n"></script>
-<script src="demo.js?v=20270103n"></script>
+<script src="supabase-config.js?v=20270103p"></script>
+<script src="../assets/assessment.js?v=20270103p"></script>
+<script src="data.js?v=20270103p"></script>
+<script src="data-supabase.js?v=20270103p"></script>
+<script src="demo.js?v=20270103p"></script>
 </body>
 </html>
