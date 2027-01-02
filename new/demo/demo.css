@@ -240,3 +240,6 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 .dstrip__item span{display:block;margin-top:6px;font-size:.72rem;color:var(--muted);font-weight:700}
 .dstrip__item.is-picked img{outline:3px solid var(--green);outline-offset:-3px}
 .dstrip__item.is-picked span{color:var(--ink)}
+
+.dwater__err.is-warn{color:#a86a00}
+[data-theme="dark"] .dwater__err.is-warn{color:#f2cf80}

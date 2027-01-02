@@ -55,8 +55,11 @@
       "photos.unitCup": "كوب",
       "photos.unitG": "جرام",
       "water.now": "الماء",
-      "water.err": "الرقم ده مش مناسب للوحدة اللي اخترتها — في {unit} اليوم من {min} لـ {max} بس",
       "water.pick": "اختار الوحدة",
+      "water.errInvalid": "اكتب رقم صح",
+      "water.errRange": "الرقم ده بره المدى المسموح — من {min} لـ {max} {unit}",
+      "water.errStep": "الرقم ده مش من مضاعفات {step} — أقرب رقم ينفع {nearest} {unit}",
+      "water.warnBig": "خد بالك: الكمية كبيرة أوي في يوم واحد، وشرب مية زيادة عن اللزوم ممكن يضر",
       "photos.compare": "المقارنة",
       "photos.first": "أول صورة",
       "photos.last": "آخر صورة",
@@ -239,8 +242,11 @@
       "photos.unitCup": "cup",
       "photos.unitG": "g",
       "water.now": "Water",
-      "water.err": "That number does not fit the unit you picked — a day is between {min} and {max} {unit}",
       "water.pick": "Choose the unit",
+      "water.errInvalid": "Type a valid number",
+      "water.errRange": "That is outside the allowed range — {min} to {max} {unit}",
+      "water.errStep": "That is not a step of {step} — the nearest allowed value is {nearest} {unit}",
+      "water.warnBig": "Careful: that is a very large amount for one day, and drinking far too much water can be harmful",
       "photos.compare": "Compare",
       "photos.first": "First photo",
       "photos.last": "Latest photo",
@@ -421,16 +427,49 @@
   var selectedClientId = null;
 
   /* الماء بأي وحدة: بنحسبه بالملي جوه، وبينعرض بالوحدة اللي هو اختارها */
+  /* إعدادات الماء اللي أحمد كتبها بنفسه — المدى والخطوة والتحذير */
+  var WATER_CONFIG = {
+    cupInMl: 250,
+    limits: {
+      liter: { min: 0.25, max: 12, step: 0.25 },
+      ml: { min: 50, max: 12000, step: 50 },
+      gram: { min: 50, max: 12000, step: 50 },
+      cup: { min: 1, max: 48, step: 1 }
+    },
+    warningLimitMl: 8000
+  };
   /* اللتر الأول، وبعده باقي الوحدات — واللتر هو الافتراضي */
   var WATER_UNITS = [
-    { k: "l", ml: 1000, key: "photos.unitL", min: 0.1, max: 6 },
-    { k: "ml", ml: 1, key: "photos.unitMl", min: 100, max: 6000 },
-    { k: "cup", ml: 250, key: "photos.unitCup", min: 0.5, max: 24 },
-    { k: "g", ml: 1, key: "photos.unitG", min: 100, max: 6000 }
+    { k: "liter", ml: 1000, key: "photos.unitL" },
+    { k: "ml", ml: 1, key: "photos.unitMl" },
+    { k: "cup", ml: WATER_CONFIG.cupInMl, key: "photos.unitCup" },
+    { k: "gram", ml: 1, key: "photos.unitG" }
   ];
+
+  /* نفس قواعد التحقق بتاعته، بس الرسايل بالمصري */
+  function validateWater(value, unit) {
+    var number = Number(value);
+    var rule = WATER_CONFIG.limits[unit];
+    if (value === "" || value == null || !rule || !isFinite(number)) {
+      return { valid: false, code: "invalid" };
+    }
+    if (number < rule.min || number > rule.max) {
+      return { valid: false, code: "range", min: rule.min, max: rule.max };
+    }
+    var steps = (number - rule.min) / rule.step;
+    if (Math.abs(steps - Math.round(steps)) > 0.000001) {
+      return { valid: false, code: "step", step: rule.step, nearest: Math.round((rule.min + Math.round(steps) * rule.step) * 100) / 100 };
+    }
+    var amountMl;
+    if (unit === "liter") amountMl = number * 1000;
+    else if (unit === "ml") amountMl = number;
+    else if (unit === "gram") amountMl = number;   /* تقريب للمية الصافية */
+    else amountMl = number * WATER_CONFIG.cupInMl;
+    return { valid: true, amountMl: amountMl, warning: amountMl > WATER_CONFIG.warningLimitMl };
+  }
   function waterUnit() {
-    var k = "l";
-    try { k = localStorage.getItem("ay-water-unit") || "l"; } catch (e) {}
+    var k = "liter";
+    try { k = localStorage.getItem("ay-water-unit") || "liter"; } catch (e) {}
     for (var i = 0; i < WATER_UNITS.length; i++) if (WATER_UNITS[i].k === k) return WATER_UNITS[i];
     return WATER_UNITS[0];
   }
@@ -497,26 +536,32 @@
     }
   }
 
-  /* الرقم لازم يناسب الوحدة: لو مش مناسب بنقول له ومبنحفظش */
-  function waterMlFromInput(hook) {
-    var raw = parseFloat((q('[data-hook="' + hook + '"]') || {}).value);
-    if (isNaN(raw) || raw <= 0) return 0;
-    return unitToMl(raw, waterUnit());
-  }
-  function waterCheck(hook, errHook) {
-    var raw = parseFloat((q('[data-hook="' + hook + '"]') || {}).value);
+  /* الرقم لازم يمشي على قواعد الوحدة: لو مش مناسب بنقول له ومبنحفظش.
+     لو الكمية كبيرة أوي بنحذّره بس ومنسيبلهش يحفظ لو عايز. */
+  function waterFieldCheck(hook, errHook) {
+    var inp = q('[data-hook="' + hook + '"]');
     var box = q('[data-hook="' + errHook + '"]');
     var u = waterUnit();
-    var bad = false;
-    if (!isNaN(raw) && raw > 0) {
-      var ml = unitToMl(raw, u);
-      bad = ml < 100 || ml > 6000;
+    var raw = inp ? String(inp.value || "").trim() : "";
+    if (raw === "") {
+      if (box) box.hidden = true;
+      return { ok: true, amountMl: 0 };
+    }
+    var r = validateWater(raw, u.k);
+    if (!r.valid) {
+      var msg = r.code === "range"
+        ? S["water.errRange"].replace("{min}", r.min).replace("{max}", r.max).replace("{unit}", S[u.key])
+        : r.code === "step"
+          ? S["water.errStep"].replace("{step}", r.step).replace("{nearest}", r.nearest).replace("{unit}", S[u.key])
+          : S["water.errInvalid"];
+      if (box) { box.hidden = false; box.className = "dwater__err"; box.textContent = msg; }
+      return { ok: false, amountMl: 0 };
     }
     if (box) {
-      box.hidden = !bad;
-      if (bad) box.textContent = S["water.err"].replace("{unit}", S[u.key]).replace("{min}", u.min).replace("{max}", u.max);
+      if (r.warning) { box.hidden = false; box.className = "dwater__err is-warn"; box.textContent = S["water.warnBig"]; }
+      else box.hidden = true;
     }
-    return !bad;
+    return { ok: true, amountMl: r.amountMl, warning: !!r.warning };
   }
 
   /* تاريخ النهاردة بتوقيت الجهاز نفسه — toISOString بيحسب UTC، وبعد نص الليل في مصر
@@ -1495,7 +1540,7 @@
       inp.setAttribute("data-vbound", "1");
       inp.addEventListener("input", function () {
         var box = q('[data-hook="' + pair[1] + '"]');
-        if (box) box.hidden = true;
+        if (box) { box.hidden = true; box.className = "dwater__err"; }
       });
     });
 
@@ -1507,15 +1552,22 @@
         var sl = parseFloat((q('[data-hook="daySleep"]') || {}).value);
         var nt = (q('[data-hook="dayNote"]') || {}).value || "";
         daySave.disabled = true;
-        if (!waterCheck("dayWaterVal", "dayWaterErr")) { daySave.disabled = false; return; }
-        var dMl = waterMlFromInput("dayWaterVal");
+        var dchk = waterFieldCheck("dayWaterVal", "dayWaterErr");
+        if (!dchk.ok) { daySave.disabled = false; return; }
+        var dMl = dchk.amountMl;
         window.AYData.addCheckin(null, {
           date: dayDate, weightKg: isNaN(w) ? 0 : w, waterMl: dMl, waterCups: Math.round(dMl / 250),
           sleepHours: isNaN(sl) ? 0 : sl, note: nt.trim()
         }).then(function () { return loadClient(); }).then(function () {
           renderDay(dayDate);
           var msg = q('[data-hook="daySaved"]');
-          if (msg) { msg.hidden = false; msg.textContent = S["day.saved"]; }
+          var wbox = q('[data-hook="dayWaterErr"]');
+          if (wbox) { wbox.hidden = true; wbox.className = "dwater__err"; }
+          if (msg) {
+            msg.hidden = false;
+            msg.textContent = dchk.warning ? S["water.warnBig"] : S["day.saved"];
+            try { msg.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { msg.scrollIntoView(); }
+          }
           daySave.disabled = false;
         }).catch(function () { daySave.disabled = false; });
       });
@@ -1746,11 +1798,22 @@
         var note = q('[data-hook="saved"]');
         var noteIn = q('[data-hook="inNote"]');
         var already = state.checkins.some(function (x) { return x.date === todayLocal(); });
+        var wchk = waterFieldCheck("inWaterVal", "waterErr");
+        if (!wchk.ok) { save.disabled = false; return; }
+        var mlNow = wchk.amountMl;
+        /* لو الكمية كبيرة بنسيب التحذير ظاهر جنب زرار الحفظ حتى بعد ما الحفظ يخلص */
         var done = function (okFlag) {
-          if (note) { note.hidden = false; note.textContent = okFlag ? (already ? S["log.savedEdit"] : S["log.saved"]) : S.notSaved; }
+          var el = q('[data-hook="saved"]') || note;
+          var box = q('[data-hook="waterErr"]');
+          if (okFlag && box) { box.hidden = true; box.className = "dwater__err"; }
+          if (!el) return;
+          el.hidden = false;
+          el.textContent = okFlag
+            ? (wchk.warning ? S["water.warnBig"] : (already ? S["log.savedEdit"] : S["log.saved"]))
+            : S.notSaved;
+          /* نازل بالشاشة لحد الرسالة عشان تبان مش مستخبية تحت الشريط */
+          try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { el.scrollIntoView(); }
         };
-        if (!waterCheck("inWaterVal", "waterErr")) { save.disabled = false; return; }
-        var mlNow = waterMlFromInput("inWaterVal");
         window.AYData.addCheckin(null, {
           weightKg: isNaN(wv) ? (state.checkins.length ? state.checkins[state.checkins.length - 1].weightKg : 0) : wv,
           waterMl: mlNow, waterCups: Math.round(mlNow / 250), sleepHours: isNaN(sv) ? 0 : sv,
