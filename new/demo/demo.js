@@ -188,6 +188,29 @@
       "plan.note": "ده شكل عرض الخطة جوه حساب العميل.",
       "plan.meals": "الأكل النهارده",
       "coach.h1": "لوحة المدرب",
+      "dk.title": "العملاء",
+      "dk.wait": "في انتظار الموافقة",
+      "dk.invites": "دعوات مفتوحة",
+      "dk.ledger": "سجل العملاء",
+      "dk.colWho": "العميل",
+      "dk.colWhen": "آخر تسجيل",
+      "dk.colActs": "أدوات",
+      "dk.today": "النهاردة",
+      "dk.yesterday": "امبارح",
+      "dk.daysAgo": "من {n} أيام",
+      "dk.totalLine": "{n} حساب على المنصة",
+      "dk.todayLine": "{p}% من العملاء سجّلوا",
+      "dk.waitLine": "محتاجين قرارك",
+      "dk.waitLineOk": "كله متفق عليه",
+      "dk.invLine": "{n} دعوة شغالة",
+      "dk.invLineNone": "لسه مفيش دعوات",
+      "dk.subLine": "{a} عميل على حساباتهم · {b} سجّلوا النهاردة · {c} مستنيين موافقتك",
+      "dk.shown": "بتشوف {n} من {m}",
+      "dk.subsPill": "{n} تقييمات",
+      "dk.chip": "{n} جديد",
+      "dk.empty": "لسه مفيش حاجة هنا.",
+      "dk.noteTitle": "رسالة واحدة في اليوم بتفرق أكتر من أي خطة.",
+      "dk.noteSub": "{n} عملاء ماجاش من 5 أيام. ابعت لللي محتاج متابعة.",
       "coach.total": "إجمالي العملاء",
       "coach.today": "تسجيلات النهارده",
       "coach.list": "العملاء",
@@ -551,6 +574,29 @@
       "plan.note": "This is how the plan would look inside the client's account.",
       "plan.meals": "Today's food",
       "coach.h1": "Coach side",
+      "dk.title": "Clients",
+      "dk.wait": "Awaiting approval",
+      "dk.invites": "Open invites",
+      "dk.ledger": "Client ledger",
+      "dk.colWho": "Client",
+      "dk.colWhen": "Last check-in",
+      "dk.colActs": "Actions",
+      "dk.today": "today",
+      "dk.yesterday": "yesterday",
+      "dk.daysAgo": "{n} days ago",
+      "dk.totalLine": "{n} accounts",
+      "dk.todayLine": "{p}% checked in",
+      "dk.waitLine": "need your decision",
+      "dk.waitLineOk": "all settled",
+      "dk.invLine": "{n} live invites",
+      "dk.invLineNone": "no invites yet",
+      "dk.subLine": "{a} clients · {b} checked in today · {c} awaiting approval",
+      "dk.shown": "Showing {n} of {m}",
+      "dk.subsPill": "{n} assessments",
+      "dk.chip": "{n} new",
+      "dk.empty": "Nothing here yet.",
+      "dk.noteTitle": "One message a day beats any plan.",
+      "dk.noteSub": "{n} clients haven't checked in for 5 days.",
       "coach.total": "Clients registered",
       "coach.today": "Check-ins today",
       "coach.list": "Clients",
@@ -1216,6 +1262,263 @@
         host.appendChild(row);
       });
     }).catch(function () {});
+  }
+
+  /* ---------- معاينة شاشة المدرب بالشكل الغامق (?skin=dark) ---------- */
+  var dkTab = "clients";
+  function dkEl(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function dkInit(name) {
+    var parts = String(name || "").trim().split(/\s+/).filter(function (x) { return x; });
+    return ((parts[0] || "?").charAt(0) + (parts[1] ? parts[1].charAt(0) : "")).toUpperCase();
+  }
+  function dkIcon(kind) {
+    var paths = {
+      edit: '<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/>',
+      hide: '<path d="M3 3l18 18"/><path d="M10.6 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.3 4.1"/><path d="M6.2 6.4A16.6 16.6 0 0 0 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.3-.9"/>',
+      eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+      del: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>',
+      ok: '<path d="M4 12.5 9 17l11-11"/>',
+      no: '<path d="M5 5l14 14M19 5 5 19"/>',
+      doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>',
+      link: '<path d="M10 14a4 4 0 0 1 0-5.6l2.4-2.4a4 4 0 0 1 5.6 5.6L16.6 13"/><path d="M14 10a4 4 0 0 1 0 5.6L11.6 18a4 4 0 0 1-5.6-5.6L7.4 11"/>'
+    };
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (paths[kind] || "") + "</svg>";
+  }
+  function dkBtn(kind, title, fn, danger) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "dkib" + (danger ? " r" : "");
+    b.title = title; b.setAttribute("aria-label", title);
+    b.innerHTML = dkIcon(kind);
+    b.addEventListener("click", fn);
+    return b;
+  }
+  function dkAgo(iso) {
+    if (!iso) return "";
+    var d = new Date(String(iso).slice(0, 10) + "T00:00:00");
+    var t = new Date(todayLocal() + "T00:00:00");
+    var n = Math.round((t - d) / 86400000);
+    if (!isFinite(n)) return "";
+    if (n <= 0) return S["dk.today"];
+    if (n === 1) return S["dk.yesterday"];
+    return S["dk.daysAgo"].replace("{n}", n);
+  }
+  function dkRowBase(name, meta, when, whenSub) {
+    var row = dkEl("div", "dkrow");
+    row.innerHTML = '<div class="dkwho2"><div class="dkav">' + dkInit(name) + '</div><div><div class="dknm">' + name + '</div><div class="dkmt">' + meta + "</div></div></div>" +
+      '<div class="dkdate">' + when + (whenSub ? "<span>" + whenSub + "</span>" : "") + "</div>" +
+      '<div class="dkacts"></div>';
+    return row;
+  }
+
+  function dkPaintClients() {
+    var host = q('[data-hook="dkClients"]');
+    if (!host) return;
+    host.innerHTML = "";
+    var rows = showHiddenClients ? (state.hiddenClients || []) : (state.clients || []);
+    if (!rows.length) { host.innerHTML = '<p class="dkempty">' + (showHiddenClients ? S["coach.hiddenEmpty"] : S["dk.empty"]) + "</p>"; return; }
+    rows.forEach(function (c) {
+      var pending = c.approved === false;
+      var meta = (c.age || "—") + " " + S.years + " · " + (c.heightCm || "—") + " " + S.cm;
+      var row = dkRowBase(c.name || "—", meta, dmy(c.lastCheckinDate), dkAgo(c.lastCheckinDate));
+      if (pending) row.querySelector(".dknm").innerHTML = c.name + ' <em>' + S["coach.pendingBadge"] + "</em>";
+      row.querySelector(".dkwho2 .dkav").className = "dkav" + (pending ? "" : " g");
+      var acts = row.querySelector(".dkacts");
+      if (showHiddenClients) {
+        acts.appendChild(dkBtn("eye", S["coach.restore"], function () {
+          window.AYDataLive.updateClient(c.id, { status: "active" }).then(function () { showHiddenClients = false; renderCoachDark(); },
+            function (err) { coachNotice((err && err.message) || S["del.blockedShort"]); });
+        }));
+      } else {
+        acts.appendChild(dkBtn("edit", S["coach.editShort"], function () { selectedClientId = c.id; editFocus = true; location.hash = "client"; route(); }));
+        acts.appendChild(dkBtn("hide", S["coach.hide"], function () {
+          askHide(row, c.name, function (box) {
+            window.AYDataLive.updateClient(c.id, { status: "archived" }).then(function () {
+              if (box.parentNode) box.parentNode.removeChild(box);
+              renderCoachDark();
+            }, function (err) {
+              if (box.parentNode) box.parentNode.removeChild(box);
+              coachNotice((err && err.message) || S["del.blockedShort"]);
+            });
+          });
+        }));
+        acts.appendChild(dkBtn("del", S["coach.delete"], function () {
+          askDelete(row, c.name, function (box) {
+            window.AYDataLive.deleteClient(c.id).then(function (res) {
+              if (box.parentNode) box.parentNode.removeChild(box);
+              coachNotice(S["client.deletedLine"].replace("{photos}", res.photos || 0).replace("{checkins}", res.checkins || 0));
+              renderCoachDark();
+            }, function (err) { deleteFailed(box, err); });
+          });
+        }, true));
+      }
+      row.querySelector(".dkwho2").addEventListener("click", function () { selectedClientId = c.id; location.hash = "client"; });
+      host.appendChild(row);
+    });
+    var tog = q('[data-hook="dkHiddenToggle"]');
+    if (tog) {
+      tog.hidden = !(state.hiddenClients || []).length && !showHiddenClients;
+      tog.textContent = showHiddenClients ? S["coach.backList"] : (S["coach.hidden"] + " (" + (state.hiddenClients || []).length + ")");
+    }
+  }
+
+  function dkPaintSubs() {
+    var host = q('[data-hook="dkSubs"]');
+    if (!host) return Promise.resolve();
+    if (state.mode !== "live" || !state.coach || typeof window.AYData.listSubmissions !== "function") {
+      host.innerHTML = '<p class="dkempty">' + S["sub.empty"] + "</p>";
+      return Promise.resolve();
+    }
+    return window.AYData.listSubmissions().then(function (rows) {
+      state.subs = rows || [];
+      host.innerHTML = "";
+      if (!state.subs.length) { host.innerHTML = '<p class="dkempty">' + S["sub.empty"] + "</p>"; return; }
+      var byId = {};
+      (state.clients || []).forEach(function (c) { byId[c.id] = c; });
+      state.subs.forEach(function (r) {
+        var linked = (r.client_id && byId[r.client_id]) ? byId[r.client_id].name : "";
+        var row = dkEl("div", "dksrow",
+          '<div class="dksi">' + dkIcon("doc") + "</div>" +
+          '<div class="dksin"><b>' + (r.name || "—") + "</b><span>" + (r.phone || "") + (linked ? " · <i>" + S["coach.linked"] + ": " + linked + "</i>" : "") + "</span></div>" +
+          '<div class="dksd">' + dmy(r.created_at) + "</div>");
+        row.addEventListener("click", function () { location.hash = "sub/" + r.id; });
+        host.appendChild(row);
+      });
+    }).catch(function () { host.innerHTML = '<p class="dkempty">' + S["sub.empty"] + "</p>"; });
+  }
+
+  function dkPaintInvites() {
+    var host = q('[data-hook="dkInvites"]');
+    if (!host) return Promise.resolve();
+    if (state.mode !== "live" || !state.coach) { host.innerHTML = '<p class="dkempty">' + S["coach.noInvites"] + "</p>"; return Promise.resolve(); }
+    return window.AYDataLive.listInvites().then(function (rows) {
+      rows = (rows || []).filter(function (r) { return !r.revoked; });
+      host.innerHTML = "";
+      if (!rows.length) { host.innerHTML = '<p class="dkempty">' + S["coach.noInvites"] + "</p>"; return; }
+      rows.forEach(function (r) {
+        var used = !!r.used_at, exp = new Date(r.expires_at) < new Date();
+        var stt = used ? S["coach.invUsed"] : exp ? S["coach.invExpired"] : S["coach.invUnused"];
+        var row = dkRowBase(r.label || "—", (r.phone || "") + " · " + stt, dmy(r.created_at), "");
+        var acts = row.querySelector(".dkacts");
+        acts.appendChild(dkBtn("link", S["coach.invCopy"] || "copy", function () {
+          var url = location.origin + location.pathname + "?invite=" + r.token;
+          try { navigator.clipboard.writeText(url); } catch (e) {}
+          coachNotice(S["coach.invCopied"] || url);
+        }));
+        acts.appendChild(dkBtn("del", S["coach.delete"], function () {
+          askDelete(row, (r.label || r.phone || ""), function (box) {
+            window.AYDataLive.deleteInvite(r.token).then(function () {
+              if (box.parentNode) box.parentNode.removeChild(box);
+              renderCoachDark();
+            }, function (err) { deleteFailed(box, err); });
+          });
+        }, true));
+        host.appendChild(row);
+      });
+    }).catch(function () {});
+  }
+
+  function dkPaintPending() {
+    var host = q('[data-hook="dkPending"]');
+    if (!host) return Promise.resolve();
+    if (state.mode !== "live" || !state.coach) { host.innerHTML = '<p class="dkempty">' + S["coach.noPending"] + "</p>"; return Promise.resolve(); }
+    return window.AYDataLive.listPending().then(function (rows) {
+      rows = rows || [];
+      host.innerHTML = "";
+      if (!rows.length) { host.innerHTML = '<p class="dkempty">' + S["coach.noPending"] + "</p>"; return; }
+      rows.forEach(function (r) {
+        var row = dkRowBase(r.name || "—", (r.phone || "") + " · " + dmy(r.created_at), "", "");
+        var acts = row.querySelector(".dkacts");
+        acts.appendChild(dkBtn("ok", S["coach.approve"], function () {
+          window.AYDataLive.setApproved(r.id, true).then(function () { renderCoachDark(); });
+        }));
+        acts.appendChild(dkBtn("no", S["coach.reject"], function () {
+          window.AYDataLive.setApproved(r.id, false).then(function () { renderCoachDark(); });
+        }, true));
+        host.appendChild(row);
+      });
+    }).catch(function () {});
+  }
+
+  function dkCounts() {
+    var total = (state.clients || []).length;
+    var pend = (state.clients || []).filter(function (c) { return c.approved === false; }).length;
+    var invN = qa('[data-hook="dkInvites"] .dkrow').length;
+    var subsN = qa('[data-hook="dkSubs"] .dksrow').length;
+    var today = Number(state.summary && state.summary.checkinsToday) || 0;
+    var pct = total ? Math.round(today / total * 100) : 0;
+    setText(q('[data-hook="dkTotal"]'), total);
+    setText(q('[data-hook="dkToday"]'), today);
+    setText(q('[data-hook="dkWait"]'), pend);
+    setText(q('[data-hook="dkInv"]'), invN);
+    setText(q('[data-hook="dkTotalLine"]'), S["dk.totalLine"].replace("{n}", total));
+    setText(q('[data-hook="dkTodayLine"]'), S["dk.todayLine"].replace("{p}", pct));
+    setText(q('[data-hook="dkWaitLine"]'), pend ? S["dk.waitLine"] : S["dk.waitLineOk"]);
+    setText(q('[data-hook="dkInvLine"]'), invN ? S["dk.invLine"].replace("{n}", invN) : S["dk.invLineNone"]);
+    setText(q('[data-hook="dkTabClients"]'), total);
+    setText(q('[data-hook="dkTabPending"]'), pend);
+    setText(q('[data-hook="dkTabInvites"]'), invN);
+    setText(q('[data-hook="dkSubsChip"]'), S["dk.chip"].replace("{n}", subsN));
+    setText(q('[data-hook="dkSubsPill"]'), S["dk.subsPill"].replace("{n}", subsN));
+    setText(q('[data-hook="dkSub"]'), S["dk.subLine"].replace("{a}", total).replace("{b}", today).replace("{c}", pend));
+    setText(q('[data-hook="dkNoteSub"]'), S["dk.noteSub"].replace("{n}", 3));
+    setText(q('[data-hook="dkDate"]'), dmy(todayLocal()));
+    setText(q('[data-hook="dkShown"]'), S["dk.shown"].replace("{n}", qa('[data-hook="dkClients"] .dkrow').length).replace("{m}", total));
+    setText(q('[data-hook="dkBuild"]'), (S.build || "build") + " " + BUILD + " · dark preview");
+  }
+
+  function dkSetTab(name) {
+    dkTab = name;
+    try { localStorage.setItem("ay-dk-tab", name); } catch (e) {}
+    qa("[data-dk-tab]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-dk-tab") === name); });
+    [["clients", "dkClients"], ["pending", "dkPending"], ["invites", "dkInvites"]].forEach(function (pair) {
+      var el = q('[data-hook="' + pair[1] + '"]');
+      if (el) el.hidden = pair[0] !== name;
+    });
+  }
+
+  function dkBind() {
+    qa("[data-dk-tab]").forEach(function (b) {
+      if (b.getAttribute("data-bound") === "1") return;
+      b.setAttribute("data-bound", "1");
+      b.addEventListener("click", function () { dkSetTab(b.getAttribute("data-dk-tab")); });
+    });
+    var inp = q('[data-hook="dkSearch"]');
+    if (inp && inp.getAttribute("data-bound") !== "1") {
+      inp.setAttribute("data-bound", "1");
+      inp.placeholder = S["coach.search"];
+      inp.addEventListener("input", function () {
+        var term = (inp.value || "").trim().toLowerCase();
+        qa('[data-hook="dkClients"] .dkrow').forEach(function (row) {
+          row.hidden = term && row.textContent.toLowerCase().indexOf(term) < 0;
+        });
+      });
+    }
+    var tog = q('[data-hook="dkHiddenToggle"]');
+    if (tog && tog.getAttribute("data-bound") !== "1") {
+      tog.setAttribute("data-bound", "1");
+      tog.addEventListener("click", function () { showHiddenClients = !showHiddenClients; dkPaintClients(); dkCounts(); });
+    }
+  }
+
+  function renderCoachDark() {
+    if (state.mode === "live" && !state.coach) { location.hash = "home"; return Promise.resolve(); }
+    dkBind();
+    var tab = "clients";
+    try { tab = localStorage.getItem("ay-dk-tab") || "clients"; } catch (e) {}
+    if (["clients", "pending", "invites"].indexOf(tab) < 0) tab = "clients";
+    dkSetTab(tab);
+    var sumP = (window.AYData && window.AYData.coachSummary) ? window.AYData.coachSummary() : Promise.resolve({});
+    var clP = (window.AYData && window.AYData.listClients) ? window.AYData.listClients(true) : Promise.resolve([]);
+    return Promise.all([sumP.catch(function () { return {}; }), clP.catch(function () { return []; })]).then(function (res) {
+      state.summary = res[0] || {};
+      var all = res[1] || [];
+      state.hiddenClients = all.filter(function (c) { return c.status === "archived"; });
+      state.clients = all.filter(function (c) { return c.status !== "archived"; });
+      dkPaintClients();
+      dkCounts();
+      return Promise.all([dkPaintSubs(), dkPaintInvites(), dkPaintPending()]).then(dkCounts);
+    });
   }
 
   function applyMode() {
@@ -3227,7 +3530,9 @@
   }
 
   /* ---------- routing ---------- */
-  var SCREENS = ["signin", "home", "log", "photos", "plan", "coach", "client", "sub", "how", "day", "progress"];
+  var SCREENS = ["signin", "home", "log", "photos", "plan", "coach", "coach-dark", "client", "sub", "how", "day", "progress"];
+  /* معاينة الشكل الغامق: بتشتغل بس لما الرابط يكون فيه ?skin=dark */
+  var SKIN_DARK = /[?&]skin=dark(&|$)/.test(location.search);
   /* أزرار اليوم + إدارة صور العميل + تعديل/حذف العميل من لوحة المدرب */
   function bindDayAndAdmin() {
     qa("[data-daywater]").forEach(function (b) {
@@ -3650,10 +3955,12 @@
     var dayArg = "";
     if (h.indexOf("sub/") === 0) { subId = h.slice(4); h = "sub"; }
     if (h.indexOf("day/") === 0) { dayArg = h.slice(4); h = "day"; }
+    if (SKIN_DARK && h === "coach") h = "coach-dark";
+    if (!SKIN_DARK && h === "coach-dark") h = "coach";
     if (SCREENS.indexOf(h) < 0) h = "signin";
     if (state.mode === "live" && !state.session) h = "signin";
     if (state.mode === "live" && state.session && !state.approved) h = "pending";
-    if (h === "coach" && state.mode === "live" && !state.coach) h = "home";
+    if ((h === "coach" || h === "coach-dark") && state.mode === "live" && !state.coach) h = "home";
     /* ملف أي عميل للمدرب بس — العميل العادي مستحيل يفتح ملف حد تاني */
     if ((h === "client" || h === "sub" || h === "progress") && state.mode === "live" && !state.coach) h = "home";
     qa(".screen").forEach(function (s) { s.classList.toggle("is-on", s.getAttribute("data-screen") === h); });
@@ -3662,6 +3969,7 @@
     if (tabs) tabs.hidden = (h === "signin");
     window.scrollTo(0, 0);
     if (h === "coach") renderCoach();
+    if (h === "coach-dark") renderCoachDark();
     if (h === "client") renderClient();
     if (h === "sub") {
       if (state.mode === "live" && !state.coach) { location.hash = "home"; return; }

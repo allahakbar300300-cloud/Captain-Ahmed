@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ay-build" content="20270106b">
+<meta name="ay-build" content="20270106c">
 <script>
 /* GitHub Pages بيخزن الصفحه عشر دقايق، فالمتصفح ممكن يفضل على نسخه قديمه.
    السكربت ده بيسأل السيرفر عن رقم النسخه الحالي، ولو مختلف بيعيد التحميل بعنوان جديد
    عشان يجيب الصفحه والملفات الجديده — مرة واحدة لكل نسخه، عشان ميعملش لوب. */
 (function () {
-  var BUILD = "20270106b";
+  var BUILD = "20270106c";
   window.AY_BUILD = BUILD;
   try {
     var url = "index.html?_=" + Date.now();
@@ -27,8 +27,8 @@
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=20270106b">
-<link rel="stylesheet" href="demo.css?v=20270106b">
+<link rel="stylesheet" href="../assets/style.css?v=20270106c">
+<link rel="stylesheet" href="demo.css?v=20270106c">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -312,6 +312,90 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
         <p class="muted small" style="margin-top:10px"><button class="dlink dlinkbtn" type="button" data-hook="hiddenInvToggle" hidden></button></p>
         <p class="muted small" data-hook="inviteNoMatch" hidden></p>
       </div>
+    </div>
+  </section>
+
+  <section class="screen screen--dash dk" data-screen="coach-dark">
+    <div class="dkapp">
+
+      <aside class="dkrail">
+        <div class="dkmark">AY<i>.</i></div>
+        <div class="dkic on" title=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><path d="M16 5.5a3 3 0 0 1 0 5.6"/><path d="M18 20c0-2.6-.9-4.6-2.4-5.7"/></svg></div>
+        <div class="dkic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg></div>
+        <div class="dkic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3M19 8v3"/></svg></div>
+        <div class="dkic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c0-3 2-5 5-5 0 3-2 5-5 5Z"/><path d="M12 8C9 6 6 7 5 10c-2 4 1 9 7 9s9-5 7-9c-1-3-4-4-7-2Z"/></svg></div>
+        <div class="dkic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="dkic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div>
+        <div class="dksp"></div>
+        <div class="dkwho" data-hook="dkWhoAv">أح</div>
+      </aside>
+
+      <main class="dkmain">
+        <div class="dktop">
+          <div>
+            <div class="dkkick">Coach Console</div>
+            <h1 data-t="dk.title"></h1>
+            <div class="dksub" data-hook="dkSub">—</div>
+          </div>
+          <div class="dktools">
+            <div class="dktbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span data-hook="dkDate">—</span></div>
+            <div class="dktbtn dktbtn--gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 8l8 5 8-5"/></svg><span data-hook="dkSubsPill">—</span></div>
+            <div class="dkbell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><i></i></div>
+            <button class="dback dksmall" type="button" data-go="home">‹ <span data-t="client.back"></span></button>
+          </div>
+        </div>
+
+        <div class="dkstrip">
+          <div class="dkst"><div class="k"><em></em><span data-t="coach.total"></span></div><div class="v" data-hook="dkTotal">—</div><div class="n" data-hook="dkTotalLine">—</div></div>
+          <div class="dkst"><div class="k"><em></em><span data-t="coach.today"></span></div><div class="v" data-hook="dkToday">—</div><div class="n" data-hook="dkTodayLine">—</div></div>
+          <div class="dkst"><div class="k"><em class="d"></em><span data-t="dk.wait"></span></div><div class="v" data-hook="dkWait">—</div><div class="n" data-hook="dkWaitLine">—</div></div>
+          <div class="dkst"><div class="k"><em class="d"></em><span data-t="dk.invites"></span></div><div class="v" data-hook="dkInv">—</div><div class="n" data-hook="dkInvLine">—</div></div>
+        </div>
+
+        <div class="dkgrid">
+          <section class="dkpanel">
+            <div class="dkphead">
+              <b data-t="dk.ledger"></b>
+              <div class="dktabs">
+                <button class="on" type="button" data-dk-tab="clients"><span data-t="coach.tabClients"></span><i data-hook="dkTabClients">—</i></button>
+                <button type="button" data-dk-tab="pending"><span data-t="coach.tabPending"></span><i data-hook="dkTabPending">—</i></button>
+                <button type="button" data-dk-tab="invites"><span data-t="coach.tabInvites"></span><i data-hook="dkTabInvites">—</i></button>
+              </div>
+            </div>
+
+            <div class="dksearch">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+              <input type="search" data-hook="dkSearch" autocomplete="off" placeholder="">
+              <kbd>/</kbd>
+            </div>
+
+            <div class="dkth"><span data-t="dk.colWho"></span><span data-t="dk.colWhen"></span><span data-t="dk.colActs"></span></div>
+
+            <div class="dkrows" data-hook="dkClients"></div>
+            <div class="dkrows" data-hook="dkPending" hidden></div>
+            <div class="dkrows" data-hook="dkInvites" hidden></div>
+
+            <div class="dkfoot">
+              <span data-hook="dkShown">—</span>
+              <button class="dklink" type="button" data-hook="dkHiddenToggle" hidden></button>
+            </div>
+          </section>
+
+          <div class="dkside">
+            <section class="dkpanel dkh">
+              <div class="dkphead"><b data-t="coach.subs"></b><span class="dkchip" data-hook="dkSubsChip">—</span></div>
+              <div class="dkslist" data-hook="dkSubs"></div>
+            </section>
+            <section class="dknote">
+              <div class="dkq" data-t="dk.noteTitle"></div>
+              <div class="dknline"></div>
+              <p data-hook="dkNoteSub">—</p>
+            </section>
+          </div>
+        </div>
+
+        <p class="dkbz" data-hook="dkBuild"></p>
+      </main>
     </div>
   </section>
 
@@ -807,10 +891,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20270106b"></script>
-<script src="../assets/assessment.js?v=20270106b"></script>
-<script src="data.js?v=20270106b"></script>
-<script src="data-supabase.js?v=20270106b"></script>
-<script src="demo.js?v=20270106b"></script>
+<script src="supabase-config.js?v=20270106c"></script>
+<script src="../assets/assessment.js?v=20270106c"></script>
+<script src="data.js?v=20270106c"></script>
+<script src="data-supabase.js?v=20270106c"></script>
+<script src="demo.js?v=20270106c"></script>
 </body>
 </html>
