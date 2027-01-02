@@ -243,6 +243,9 @@
       authResent: "بعتناها تاني على {email}. شوف الإيميل (وكمان الـSpam).",
       "acct.in": "تسجيل الدخول",
       "acct.coach": "مدرب",
+      "avatar.saving": "بنرفع الصورة…",
+      "avatar.saved": "صورة العميل اتغيرت.",
+      "avatar.failed": "الصورة ماترفعتش:",
       "acct.client": "عميل",
       "acct.out": "تسجيل الخروج",
       "acct.switch": "تبديل الحساب",
@@ -487,6 +490,9 @@
       authResent: "Sent again to {email}. Check the inbox and the spam folder.",
       "acct.in": "Sign in",
       "acct.coach": "Coach",
+      "avatar.saving": "Uploading the photo…",
+      "avatar.saved": "Client photo updated.",
+      "avatar.failed": "The photo was not uploaded:",
       "acct.client": "Client",
       "acct.out": "Sign out",
       "acct.switch": "Switch account",
@@ -2133,6 +2139,7 @@
       /* ترتيب الأيام من الأقدم للأحدث عشان الرسم وآخر تسجيل يطلعوا صح */
       cks = cks.slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
       setText(q('[data-hook="cName"]'), c.name || "—");
+      renderAvatar(id, c);
       setText(q('[data-hook="cMeta"]'), (c.age || "—") + " " + S.years + " · " + (c.heightCm || "—") + " " + S.cm);
       /* بيانات العميل فوق خالص */
       setText(q('[data-hook="cdName"]'), c.name || "—");
@@ -2151,9 +2158,13 @@
           eb.type = "button";
           eb.className = "dday";
           eb.setAttribute("data-day", x.date);
-          eb.innerHTML = '<span class="dday__d">' + dmy(x.date) + "</span>" +
+          var dayPhoto = (ph || []).filter(function (p) {
+            return p && (p.storagePath || p.url) && String(p.takenAt || "").slice(0, 10) === String(x.date).slice(0, 10);
+          })[0];
+          eb.innerHTML = (dayPhoto ? '<img class="dday__thumb" src="' + (dayPhoto.storagePath || dayPhoto.url) + '" alt="">' : "") +
+            '<span class="dday__txt"><span class="dday__d">' + dmy(x.date) + "</span>" +
             '<span class="dday__m">' + fmt(x.weightKg) + " " + S.kg + " · " + fmtWater(rowMl) +
-            " · " + fmt(x.sleepHours) + " " + S["home.sleepUnit"] + "</span>";
+            " · " + fmt(x.sleepHours) + " " + S["home.sleepUnit"] + "</span></span>";
           eb.addEventListener("click", function () { location.hash = "day/" + x.date; route(); });
           var wrapE = document.createElement("div");
           wrapE.className = "dclientrow";
@@ -2234,19 +2245,105 @@
       if (!mine) { location.hash = "home"; return; }
     }
     dayDate = date || todayLocal();
-    var row = state.checkins.filter(function (x) { return x.date === dayDate; })[0];
+    /* المدرب بيفتح يوم من جوه ملف العميل: بنقرا سجلات العميل نفسه مش سجلات المدرب */
+    if (state.mode === "live" && state.coach && selectedClientId) {
+      return Promise.all([
+        window.AYData.listCheckins(selectedClientId).catch(function () { return []; }),
+        window.AYData.listPhotos(selectedClientId).catch(function () { return []; })
+      ]).then(function (res) { paintDay(dayDate, res[0] || [], res[1] || [], true); });
+    }
+    return Promise.resolve(paintDay(dayDate, state.checkins || [], state.photos || [], false));
+  }
+
+  /* يوم واحد: للمدرب بيتعرض للقراية بس، وللعميل بيتعدل ويتحفظ */
+  function paintDay(dayDate, cks, photos, readOnly) {
+    var row = (cks || []).filter(function (x) { return x.date === dayDate; })[0];
     setText(q('[data-hook="dayTitle"]'), dmy(dayDate));
-    var w = q('[data-hook="dayWeight"]'); if (w) w.value = row ? row.weightKg : "";
-    state.dayWater = row ? (row.waterCups || 0) : 0;
-    state.dayWaterMl = row ? (row.waterMl != null ? row.waterMl : (row.waterCups || 0) * 250) : 0;
-    var dIn = q('[data-hook="dayWaterVal"]');
-    if (dIn) dIn.value = state.dayWaterMl ? mlToUnit(state.dayWaterMl, waterUnit()) : "";
-    renderWaterUnits(q('[data-hook="dayWaterUnits"]'), function () { renderDay(dayDate); });
-    var sl = q('[data-hook="daySleep"]'); if (sl) sl.value = row ? row.sleepHours : "";
-    var nt = q('[data-hook="dayNote"]'); if (nt) nt.value = row ? (row.note || "") : "";
-    var saved = q('[data-hook="daySaved"]'); if (saved) saved.hidden = true;
-    var mine = (state.photos || []).filter(function (x) { return String(x.takenAt || "").slice(0, 10) === dayDate; });
-    photoGrid(q('[data-hook="dayPhotos"]'), mine, state.mode === "live" ? deletePhotoHandler : null);
+    var editCard = q('[data-hook="dayEditCard"]'), readCard = q('[data-hook="dayReadCard"]');
+    var addWrap = q('[data-hook="dayAddWrap"]');
+    if (editCard) editCard.hidden = !!readOnly;
+    if (readCard) readCard.hidden = !readOnly;
+    if (addWrap) addWrap.hidden = !!readOnly;
+    var rowMl = row ? (row.waterMl != null ? row.waterMl : (Number(row.waterCups) || 0) * 250) : 0;
+
+    if (readOnly) {
+      setText(q('[data-hook="drWeight"]'), row ? fmt(row.weightKg) + " " + S.kg : "—");
+      setText(q('[data-hook="drWater"]'), row ? fmtWater(rowMl) : "—");
+      setText(q('[data-hook="drSleep"]'), row ? fmt(row.sleepHours) + " " + S["home.sleepUnit"] : "—");
+      setText(q('[data-hook="drNote"]'), row && row.note ? row.note : "—");
+    } else {
+      var w = q('[data-hook="dayWeight"]'); if (w) w.value = row ? row.weightKg : "";
+      state.dayWater = row ? (row.waterCups || 0) : 0;
+      state.dayWaterMl = rowMl;
+      var dIn = q('[data-hook="dayWaterVal"]');
+      if (dIn) dIn.value = rowMl ? mlToUnit(rowMl, waterUnit()) : "";
+      renderWaterUnits(q('[data-hook="dayWaterUnits"]'), function () { renderDay(dayDate); });
+      var sl = q('[data-hook="daySleep"]'); if (sl) sl.value = row ? row.sleepHours : "";
+      var nt = q('[data-hook="dayNote"]'); if (nt) nt.value = row ? (row.note || "") : "";
+      var saved = q('[data-hook="daySaved"]'); if (saved) saved.hidden = true;
+    }
+
+    var mine = (photos || []).filter(function (x) { return String(x.takenAt || "").slice(0, 10) === dayDate; });
+    photoGrid(q('[data-hook="dayPhotos"]'), mine, (readOnly || state.mode !== "live") ? null : deletePhotoHandler);
+
+    /* تنقل بين الأيام المسجلة */
+    var dates = (cks || []).map(function (x) { return x.date; }).filter(Boolean).sort();
+    var before = dates.filter(function (d) { return d < dayDate; });
+    var after = dates.filter(function (d) { return d > dayDate; });
+    var prevD = before.length ? before[before.length - 1] : null;
+    var nextD = after.length ? after[0] : null;
+    var pb = q('[data-hook="dayPrev"]'), nb = q('[data-hook="dayNext"]');
+    if (pb) {
+      pb.disabled = !prevD;
+      pb.setAttribute("data-day", prevD || "");
+    }
+    if (nb) {
+      nb.disabled = !nextD;
+      nb.setAttribute("data-day", nextD || "");
+    }
+    var who = q('[data-hook="dayWho"]');
+    if (who) {
+      var cl = null;
+      (state.clients || []).forEach(function (x) { if (x.id === selectedClientId) cl = x; });
+      if (readOnly && cl) { who.hidden = false; who.textContent = cl.name || ""; }
+      else { who.hidden = true; who.textContent = ""; }
+    }
+    var back = q('[data-hook="dayBack"]');
+    if (back) back.setAttribute("data-back", (readOnly && selectedClientId) ? "client" : "home");
+  }
+
+  /* صورة صغيرة للعميل: بنصغرها في المتصفح قبل الرفع */
+  function shrinkImage(file, maxSide) {
+    return new Promise(function (resolve) {
+      try {
+        var img = new Image(), url = URL.createObjectURL(file);
+        img.onload = function () {
+          var w = img.width, h = img.height, k = Math.min(1, maxSide / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+          var cv = document.createElement("canvas");
+          cv.width = cw; cv.height = ch;
+          cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
+          try { URL.revokeObjectURL(url); } catch (e) {}
+          cv.toBlob(function (b) { resolve(new File([b], "avatar.jpg", { type: "image/jpeg" })); }, "image/jpeg", 0.85);
+        };
+        img.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) {} resolve(file); };
+        img.src = url;
+      } catch (e) { resolve(file); }
+    });
+  }
+
+  /* صورة العميل جنب اسمه في ملفه */
+  function renderAvatar(id, c) {
+    var img = q('[data-hook="cAvatar"]'), ini = q('[data-hook="cAvatarIni"]');
+    var nm = ((c && c.name) || "").trim();
+    if (ini) { ini.textContent = nm ? nm.charAt(0) : "?"; ini.hidden = false; }
+    if (img) { img.hidden = true; img.removeAttribute("src"); }
+    if (!id || !window.AYData || !window.AYData.getAvatar) return;
+    window.AYData.getAvatar(id).then(function (url) {
+      if (!url) return;
+      if (img) { img.src = url; img.hidden = false; }
+      if (ini) ini.hidden = true;
+    }, function () {});
   }
 
   function renderHow() {
@@ -2330,6 +2427,53 @@
         if (!f) return;
         window.AYData.addPhoto(null, f, "today").then(function () { return loadClient(); })
           .then(function () { renderPhotos(); photoAdd.value = ""; }).catch(function () {});
+      });
+    }
+
+    /* صورة العميل: تغييرها من جوه الملف */
+    var avBtn = q('[data-hook="cAvatarBtn"]'), avFile = q('[data-hook="cAvatarFile"]');
+    if (avBtn && avFile && avBtn.getAttribute("data-bound") !== "1") {
+      avBtn.setAttribute("data-bound", "1");
+      avBtn.addEventListener("click", function () { avFile.click(); });
+      avFile.addEventListener("change", function () {
+        var f = avFile.files && avFile.files[0];
+        if (!f) return;
+        var id = selectedClientId;
+        if (!id) return;
+        var msg = q('[data-hook="cAvatarMsg"]');
+        if (msg) { msg.hidden = false; msg.textContent = S["avatar.saving"]; }
+        shrinkImage(f, 480).then(function (small) {
+          return window.AYDataLive.setAvatar(id, small);
+        }).then(function () {
+          if (msg) msg.textContent = S["avatar.saved"];
+          avFile.value = "";
+          return renderClient();
+        }, function (err) {
+          if (msg) msg.textContent = S["avatar.failed"] + " " + ((err && err.message) || "");
+          avFile.value = "";
+        });
+      });
+    }
+
+    /* تنقل بين الأيام من شاشة اليوم */
+    [["dayPrev", -1], ["dayNext", 1]].forEach(function (pair) {
+      var b = q('[data-hook="' + pair[0] + '"]');
+      if (!b || b.getAttribute("data-bound") === "1") return;
+      b.setAttribute("data-bound", "1");
+      b.addEventListener("click", function () {
+        var d = b.getAttribute("data-day");
+        if (!d) return;
+        location.hash = "day/" + d;
+        route();
+      });
+    });
+    var dback = q('[data-hook="dayBack"]');
+    if (dback && dback.getAttribute("data-bound") !== "1") {
+      dback.setAttribute("data-bound", "1");
+      dback.addEventListener("click", function () {
+        var to = dback.getAttribute("data-back") || "home";
+        location.hash = to;
+        route();
       });
     }
 

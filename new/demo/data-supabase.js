@@ -139,6 +139,25 @@ window.AYDataLive = (function () {
       return sb.auth.signOut().then(function () { userId = null; coach = false; return { ok: true }; })
         .catch(function (e) { throw fail(e); });
     },
+    /* صورة العميل: بنحطها في فولدر باسم رقمه جوه مخزن التقييمات،
+       عشان المدرب يقدر يرفعها من غير أي صلاحيات زيادة. */
+    getAvatar: function (clientId) {
+      if (!clientId) return Promise.resolve("");
+      return sb.storage.from("assessment-photos").createSignedUrl(clientId + "/avatar.jpg", SIGNED_SECONDS)
+        .then(function (s) { return (s && s.data && s.data.signedUrl) || ""; })
+        .catch(function () { return ""; });
+    },
+    setAvatar: function (clientId, file) {
+      if (!clientId || !file) return Promise.reject(new Error("missing"));
+      var path = clientId + "/avatar.jpg";
+      var bkt = sb.storage.from("assessment-photos");
+      /* مش مسموح نعدّل صف موجود في التخزين، فبنمسح القديم الأول وبعدها بنرفع */
+      return Promise.resolve(bkt.remove([path])).catch(function () { return null; })
+        .then(function () { return bkt.upload(path, file, { upsert: false, contentType: file.type || "image/jpeg" }); })
+        .then(function (u) { check(u); return bkt.createSignedUrl(path, SIGNED_SECONDS); })
+        .then(function (s) { return (s && s.data && s.data.signedUrl) || ""; })
+        .catch(function (e) { throw fail(e); });
+    },
     isCoach: function () { return Promise.resolve(coach); },
     currentClientId: function () { return Promise.resolve(userId); },
 
