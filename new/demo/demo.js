@@ -53,6 +53,7 @@
       "photos.unitMl": "مل",
       "photos.unitL": "لتر",
       "photos.unitCup": "كوب",
+      "water.cupEq": "(250 مل)",
       "photos.unitG": "جرام",
       "water.now": "الماء",
       "water.pick": "اختار الوحدة",
@@ -240,6 +241,7 @@
       "photos.unitMl": "ml",
       "photos.unitL": "L",
       "photos.unitCup": "cup",
+      "water.cupEq": "(250 ml)",
       "photos.unitG": "g",
       "water.now": "Water",
       "water.pick": "Choose the unit",
@@ -507,7 +509,8 @@
       o.className = "dunit__opt" + (x.k === u.k ? " is-on" : "");
       o.setAttribute("role", "option");
       o.setAttribute("aria-selected", x.k === u.k ? "true" : "false");
-      o.textContent = S[x.key];
+      /* جنب كلمة كوب بنكتب إن الكوباية = 250 مل عشان تبقى واضحة */
+      o.textContent = S[x.key] + (x.k === "cup" ? " " + S["water.cupEq"] : "");
       o.addEventListener("click", function () {
         setWaterUnit(x.k);
         menu.hidden = true;
