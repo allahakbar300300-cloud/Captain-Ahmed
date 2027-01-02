@@ -43,8 +43,8 @@
     <b>AY Nutrition</b>
   </div>
 
-  <h1>صلاحيات المسح</h1>
-  <p>الأوامر دي بتخلي المدرب يقدر يمسح من الموقع: عميل كامل بكل اللي يخصه، سجلاته، صوره، خطته، وتقييمه. شغّلها مرة واحدة، ولو شغّلتها تاني مش بيحصل حاجة وحشة.</p>
+  <h1>مسح العميل: الإصلاح والتشخيص</h1>
+  <p>الأوامر دي بتخلي مسح العميل يشتغل فعلا: بتخلي سجلات العميل وصوره وخطته وتقييمه يتمسحوا معاه أوتوماتيك، وبتسمح للمدرب يمسح. في الآخر بتطبع تشخيص لقاعدة البيانات.</p>
 
   <div class="copybar">
     <button class="btn" id="copy" type="button">انسخ الأوامر</button>
@@ -53,41 +53,62 @@
 
   <ol class="sqlsteps small muted">
     <li>اضغط الزرار اللي فوق.</li>
-    <li>افتح Supabase، واختار SQL Editor، وبعدين New query، والصق (Paste) واضغط Run.</li>
-    <li>تحت لازم تشوف سطر <b>delete policies</b> وفيه أسماء السياسات.</li>
-    <li>ارجع للموقع واعمل Refresh، وجرب تمسح تاني.</li>
+    <li>افتح Supabase، SQL Editor، New query، الصق واضغط Run.</li>
+    <li>تحت هتلاقي جدول فيه <b>item</b> و <b>value</b>. خد سكرين شوت ليه وابعتهولي.</li>
+    <li>ارجع للموقع، اعمل Refresh، وجرب تمسح.</li>
   </ol>
 
-  <textarea id="sql" readonly spellcheck="false" aria-label="SQL">-- Coach delete permissions.
--- Run once in Supabase SQL Editor. Safe to run again.
--- After this, the coach can delete a client, his entries, photos, plan and assessment from the site.
+  <textarea id="sql" readonly spellcheck="false" aria-label="SQL">-- AY Nutrition - coach delete: fix + diagnosis.
+-- Run once in Supabase SQL Editor, then send me what the last result rows say.
+-- Safe to run again.
 
--- 1) the client row itself
+-- =========================================================
+-- (1) FIX: when a client is deleted, his rows go with him.
+-- This is what actually unblocks deleting a client: without it the
+-- database refuses because his entries/photos still point at him.
+-- =========================================================
+do $$
+declare t text;
+declare c record;
+begin
+  foreach t in array array['checkins','progress_photos','plans','submissions'] loop
+    if exists (select 1 from information_schema.tables
+               where table_schema = 'public' and table_name = t) then
+      for c in select conname from pg_constraint
+               where conrelid = ('public.' || t)::regclass
+                 and confrelid = 'public.clients'::regclass
+                 and contype = 'f'
+      loop
+        execute format('alter table public.%I drop constraint %I', t, c.conname);
+      end loop;
+      execute format('alter table public.%I add constraint %I foreign key (client_id) references public.clients(id) on delete cascade', t, t || '_client_id_fkey');
+    end if;
+  end loop;
+end $$;
+
+-- =========================================================
+-- (2) FIX: the coach is allowed to delete everywhere.
+-- =========================================================
 drop policy if exists clients_delete on public.clients;
 create policy clients_delete on public.clients for delete to authenticated
   using (public.is_coach());
 
--- 2) daily entries
 drop policy if exists checkins_delete on public.checkins;
 create policy checkins_delete on public.checkins for delete to authenticated
   using (public.is_coach() or client_id = auth.uid());
 
--- 3) progress photos (rows)
 drop policy if exists photos_delete on public.progress_photos;
 create policy photos_delete on public.progress_photos for delete to authenticated
   using (public.is_coach() or client_id = auth.uid());
 
--- 4) plan
 drop policy if exists plans_delete on public.plans;
 create policy plans_delete on public.plans for delete to authenticated
   using (public.is_coach());
 
--- 5) assessment
 drop policy if exists submissions_delete_coach on public.submissions;
 create policy submissions_delete_coach on public.submissions for delete to authenticated
   using (public.is_coach());
 
--- 6) the files themselves in storage
 drop policy if exists photos_obj_delete on storage.objects;
 create policy photos_obj_delete on storage.objects for delete to authenticated
   using (bucket_id = 'progress-photos'
@@ -97,10 +118,30 @@ drop policy if exists assess_obj_delete_coach on storage.objects;
 create policy assess_obj_delete_coach on storage.objects for delete to authenticated
   using (bucket_id = 'assessment-photos' and public.is_coach());
 
--- 7) check: this line must list the policy names below
-select 'delete policies' as item,
-       coalesce((select string_agg(tablename || ':' || policyname, ', ' order by tablename)
-                 from pg_policies where schemaname = 'public' and cmd = 'DELETE'), 'MISSING') as value;</textarea>
+-- =========================================================
+-- (3) DIAGNOSIS - the rows at the bottom tell us what the database thinks.
+-- Note: auth.uid() is empty here on purpose; the SQL editor runs as the
+-- owner, not as your coach login. The site asks the same questions as you.
+-- =========================================================
+select 'auth uid here' as item, coalesce(auth.uid()::text, 'empty (normal in SQL editor)') as value
+union all
+select 'is_coach() function', coalesce((select 'ok' from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'public' and p.proname = 'is_coach'), 'MISSING')
+union all
+select 'coaches table', coalesce((select count(*)::text from public.coaches), 'MISSING')
+union all
+select 'clients rows', coalesce((select count(*)::text from public.clients), 'MISSING')
+union all
+select 'delete policies', coalesce((select string_agg(tablename || ':' || policyname, ', ' order by tablename)
+        from pg_policies where schemaname = 'public' and cmd = 'DELETE'), 'MISSING')
+union all
+select 'child fkeys on clients', coalesce((select string_agg(conrelid::regclass::text || '=' ||
+        case confdeltype when 'c' then 'cascade' when 'n' then 'set null' when 'r' then 'restrict' else 'no action' end, ', '
+        order by conrelid::regclass::text)
+        from pg_constraint where confrelid = 'public.clients'::regclass and contype = 'f'), 'none')
+union all
+select 'clients delete policy', coalesce((select qual from pg_policies
+        where schemaname = 'public' and tablename = 'clients' and cmd = 'DELETE'), 'MISSING');</textarea>
 </div>
 <script>
 (function () {

@@ -158,6 +158,7 @@
       "del.blocked": "قاعدة البيانات رفضت المسح، فمفيش حاجة اتشالت. شغّل صفحة صلاحيات المسح مرة واحدة وجرب تاني.",
       "del.fix": "افتح صفحة صلاحيات المسح",
       "del.blockedShort": "مفيش حاجة اتشالت — صلاحية المسح ناقصة.",
+      "build": "نسخة الموقع",
       "coach.editShort": "عدّل",
       "cancel": "إلغاء",
       "client.date": "التاريخ",
@@ -388,6 +389,7 @@
       "del.blocked": "The database refused the delete, so nothing was removed. Run the delete-permissions page once and try again.",
       "del.fix": "Open the delete-permissions page",
       "del.blockedShort": "Nothing was deleted - the delete permission is missing.",
+      "build": "Site build",
       "coach.editShort": "Edit",
       "cancel": "Cancel",
       "client.date": "Date",
@@ -512,6 +514,8 @@
   var state = { client: null, checkins: [], photos: [], plan: null, clients: [], summary: { totalClients: 0, checkinsToday: 0 }, cur: null, water: 0, waterMl: 0, dayWaterMl: 0, cmpA: null, cmpB: null, subs: [], sub: null, invite: null, inviteState: "", approved: true, mode: "demo", session: null, coach: false };
   var selectedClientId = null;
   var editFocus = false;
+  /* رقم النسخة اللي شغالة فعلا في المتصفح — بيتعرض في لوحة المدرب عشان نتأكد إنه على آخر نسخة */
+  var BUILD = "20270102q";
 
   /* الماء بأي وحدة: بنحسبه بالملي جوه، وبينعرض بالوحدة اللي هو اختارها */
   /* إعدادات الماء اللي أحمد كتبها بنفسه — المدى والخطوة والتحذير */
@@ -685,6 +689,7 @@
   }
 
   function initChrome() {
+    qa('[data-hook="buildStamp"]').forEach(function (el) { el.textContent = (S.build || "build") + " " + BUILD; });
     qa("[data-t]").forEach(function (el) {
       var k = el.getAttribute("data-t");
       if (S[k] != null) el.textContent = S[k];
@@ -839,7 +844,7 @@
               window.AYDataLive.deleteInvite(r.token).then(function () {
                 if (box.parentNode) box.parentNode.removeChild(box);
                 renderInvites();
-              }, function () { deleteFailed(box); });
+              }, function (err) { deleteFailed(box, err); });
             });
           }
         ));
@@ -895,7 +900,7 @@
                 if (box.parentNode) box.parentNode.removeChild(box);
                 coachNotice(S["client.deletedLine"].replace("{photos}", res.photos || 0).replace("{checkins}", res.checkins || 0));
                 renderPendingList(); renderCoach();
-              }, function () { deleteFailed(box); });
+              }, function (err) { deleteFailed(box, err); });
             });
           }
         ));
@@ -1457,7 +1462,7 @@
   }
 
   /* المسح فشل: بنقول له ليه وبنوديه على صفحة الصلاحيات، مش بنسكت */
-  function deleteFailed(box) {
+  function deleteFailed(box, err) {
     if (!box || !box.parentNode) return;
     var old = box.querySelector(".dconfirm__err");
     if (old) return;
@@ -1465,6 +1470,14 @@
     p3.className = "small dconfirm__err";
     p3.textContent = S["del.blocked"];
     box.appendChild(p3);
+    /* نص الخطأ زي ما رجع من قاعدة البيانات — ده اللي بيقولنا السبب الحقيقي */
+    var raw = (err && (err.message || err.error_description)) || "";
+    if (raw) {
+      var pre = document.createElement("p");
+      pre.className = "small dconfirm__raw";
+      pre.textContent = raw;
+      box.appendChild(pre);
+    }
     var a2 = document.createElement("a");
     a2.className = "btn btn--ghost";
     a2.href = "sql/coach-delete.html";
@@ -1730,7 +1743,7 @@
                 if (box.parentNode) box.parentNode.removeChild(box);
                 coachNotice(S["client.deletedLine"].replace("{photos}", res.photos || 0).replace("{checkins}", res.checkins || 0));
                 renderCoach();
-              }, function () { deleteFailed(box); });
+              }, function (err) { deleteFailed(box, err); });
             });
           }
         ));
@@ -1738,6 +1751,7 @@
         list.appendChild(wrap);
       });
       bindCoachSearch();
+      qa('[data-hook="buildStamp"]').forEach(function (el) { el.textContent = (S.build || "build") + " " + BUILD; });
       bindCoachTabs();
       setCoachTab(coachTabNow());
       filterList("pendingSearch", '[data-hook="pendingList"] .dclient', "pendingNoMatch", "coach.noMatchPending");
@@ -1797,7 +1811,7 @@
               if (box.parentNode) box.parentNode.removeChild(box);
               coachNotice(S["sub.deletedLine"].replace("{photos}", (res && res.photos) || 0));
               renderSubs();
-            }, function () { deleteFailed(box); });
+            }, function (err) { deleteFailed(box, err); });
           });
         }));
         host.appendChild(wrap);
@@ -1993,7 +2007,7 @@
                   if (box.parentNode) box.parentNode.removeChild(box);
                   coachNotice(S["sub.deletedLine"].replace("{photos}", (r2 && r2.photos) || 0));
                   renderClient();
-                }, function () { deleteFailed(box); });
+                }, function (err) { deleteFailed(box, err); });
               });
             }));
             ahost.appendChild(wrapA);
