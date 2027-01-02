@@ -6,8 +6,8 @@
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=20270102j">
-<link rel="stylesheet" href="demo.css?v=20270102j">
+<link rel="stylesheet" href="../assets/style.css?v=20270102k">
+<link rel="stylesheet" href="demo.css?v=20270102k">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -195,39 +195,62 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 
   <section class="screen" data-screen="coach">
     <h1 class="dtitle" data-t="coach.h1"></h1>
-    <div class="card dsearch">
-      <label class="dlabel" data-t="coach.search"></label>
-      <input class="dinput" type="search" data-hook="coachSearch" autocomplete="off" placeholder="">
-      <div class="dsearch__res" data-hook="coachSearchRes"></div>
-    </div>
-    <div class="dstats">
-      <div class="card dstat"><span data-t="coach.total"></span><b data-hook="coachTotal">—</b></div>
-      <div class="card dstat"><span data-t="coach.today"></span><b data-hook="coachToday">—</b></div>
-    </div>
-    <div class="card">
-      <b data-t="coach.list"></b>
-      <div class="dclients" data-hook="clients"></div>
-    </div>
-    <div class="card">
-      <b data-t="coach.invites"></b>
-      <p class="muted small" data-t="coach.invitesHint"></p>
-      <label class="dlabel" data-t="coach.invName"></label>
-      <input class="dinput" type="text" data-hook="invNewName">
-      <label class="dlabel" data-t="coach.invPhone"></label>
-      <input class="dinput" type="tel" inputmode="tel" data-hook="invNewPhone">
-      <button class="btn btn--block" type="button" data-hook="invCreate" data-t="coach.invCreate"></button>
-      <div class="invlist" data-hook="invList"></div>
+    <p class="note" data-hook="coachNotice" hidden></p>
+    <div class="dseg" role="tablist">
+      <button class="dseg__btn is-on" type="button" role="tab" aria-selected="true" data-coach-tab="clients" data-t="coach.tabClients"></button>
+      <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-coach-tab="pending"><span data-t="coach.tabPending"></span><span class="dbadge" data-hook="coachN" hidden></span></button>
+      <button class="dseg__btn" type="button" role="tab" aria-selected="false" data-coach-tab="invites" data-t="coach.tabInvites"></button>
     </div>
 
-    <div class="card">
-      <b data-t="coach.pending"></b>
-      <div class="dsubs" data-hook="pendingList"></div>
+    <div data-coach-panel="clients">
+      <div class="dstats">
+        <div class="card dstat"><span data-t="coach.total"></span><b data-hook="coachTotal">—</b></div>
+        <div class="card dstat"><span data-t="coach.today"></span><b data-hook="coachToday">—</b></div>
+      </div>
+      <div class="card dsearch">
+        <label class="dlabel" data-t="coach.search"></label>
+        <input class="dinput" type="search" data-hook="coachSearch" autocomplete="off" placeholder="">
+        <div class="dsearch__res" data-hook="coachSearchRes"></div>
+      </div>
+      <div class="card">
+        <b data-t="coach.list"></b>
+        <div class="dclients" data-hook="clients"></div>
+      </div>
+      <div class="card">
+        <b data-t="coach.subs"></b>
+        <p class="muted small" data-t="coach.subsHint"></p>
+        <div class="dsubs" data-hook="subs"></div>
+      </div>
     </div>
 
-    <div class="card">
-      <b data-t="coach.subs"></b>
-      <p class="muted small" data-t="coach.subsHint"></p>
-      <div class="dsubs" data-hook="subs"></div>
+    <div data-coach-panel="pending" hidden>
+      <div class="card dsearch">
+        <label class="dlabel" data-t="coach.searchPending"></label>
+        <input class="dinput" type="search" data-hook="pendingSearch" autocomplete="off" placeholder="">
+      </div>
+      <div class="card">
+        <b data-t="coach.pending"></b>
+        <div class="dsubs" data-hook="pendingList"></div>
+        <p class="muted small" data-hook="pendingNoMatch" hidden></p>
+      </div>
+    </div>
+
+    <div data-coach-panel="invites" hidden>
+      <div class="card dsearch">
+        <label class="dlabel" data-t="coach.searchInvites"></label>
+        <input class="dinput" type="search" data-hook="inviteSearch" autocomplete="off" placeholder="">
+      </div>
+      <div class="card">
+        <b data-t="coach.invites"></b>
+        <p class="muted small" data-t="coach.invitesHint"></p>
+        <label class="dlabel" data-t="coach.invName"></label>
+        <input class="dinput" type="text" data-hook="invNewName">
+        <label class="dlabel" data-t="coach.invPhone"></label>
+        <input class="dinput" type="tel" inputmode="tel" data-hook="invNewPhone">
+        <button class="btn btn--block" type="button" data-hook="invCreate" data-t="coach.invCreate"></button>
+        <div class="invlist" data-hook="invList"></div>
+        <p class="muted small" data-hook="inviteNoMatch" hidden></p>
+      </div>
     </div>
   </section>
 
@@ -245,12 +268,30 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
       <img class="davatar" data-hook="cAvatar" alt="" width="64" height="64">
       <div><b data-hook="cName"></b><div class="muted small" data-hook="cMeta"></div></div>
     </div>
+    <div class="card ddetails">
+      <b data-t="client.detailsTitle"></b>
+      <div class="drow"><span data-t="client.name"></span><b data-hook="cdName">—</b></div>
+      <div class="drow"><span data-t="client.age"></span><b data-hook="cdAge">—</b></div>
+      <div class="drow"><span data-t="client.height"></span><b data-hook="cdHeight">—</b></div>
+      <div class="drow"><span data-t="client.phone"></span><b data-hook="cdPhone" dir="ltr">—</b></div>
+    </div>
     <div class="dstats">
       <div class="card dstat"><span data-t="home.weight"></span><b data-hook="cWeight" dir="ltr">—</b><em data-hook="cDelta" dir="ltr">—</em></div>
       <div class="card dstat"><span data-t="coach.last"></span><b data-hook="cLast">—</b></div>
     </div>
     <div class="card dchartcard"><b data-t="home.chart"></b><div class="dchart" data-hook="cChart"></div></div>
-    <div class="card"><b data-t="photos.h1"></b><div class="dgrid" data-hook="cPhotos"></div></div>
+    <div class="card">
+      <b data-t="client.entries"></b>
+      <p class="muted small" data-t="client.entriesHint"></p>
+      <div class="ddays" data-hook="cEntries"></div>
+    </div>
+    <div class="card">
+      <b data-t="photos.h1"></b>
+      <div class="dgrid" data-hook="cPhotos"></div>
+      <label class="dlabel" data-t="client.addPhoto"></label>
+      <input class="dinput" type="file" accept="image/*" data-hook="cPhotoAdd">
+      <p class="note" data-hook="cPhotoMsg" hidden></p>
+    </div>
     <div class="card">
       <b data-t="client.editTitle"></b>
       <span class="dwho" data-hook="ceWho"></span>
@@ -339,10 +380,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20270102j"></script>
-<script src="../assets/assessment.js?v=20270102j"></script>
-<script src="data.js?v=20270102j"></script>
-<script src="data-supabase.js?v=20270102j"></script>
-<script src="demo.js?v=20270102j"></script>
+<script src="supabase-config.js?v=20270102k"></script>
+<script src="../assets/assessment.js?v=20270102k"></script>
+<script src="data.js?v=20270102k"></script>
+<script src="data-supabase.js?v=20270102k"></script>
+<script src="demo.js?v=20270102k"></script>
 </body>
 </html>

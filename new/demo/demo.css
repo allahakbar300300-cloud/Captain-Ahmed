@@ -243,3 +243,18 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 
 .dwater__err.is-warn{color:#a86a00}
 [data-theme="dark"] .dwater__err.is-warn{color:#f2cf80}
+
+/* ---------- تابات لوحة المدرب ---------- */
+.dseg{display:flex;gap:6px;padding:6px;margin:6px 0 12px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.dseg__btn{flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;
+  color:var(--muted);font:inherit;font-size:.82rem;font-weight:800;padding:10px 6px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.dseg__btn.is-on{background:var(--green-soft);color:var(--forest)}
+[data-theme="dark"] .dseg__btn.is-on{color:var(--green)}
+.dseg__btn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.dseg__btn .dbadge{margin:0}
+
+/* ---------- بيانات العميل فوق في ملفه ---------- */
+.ddetails .drow{padding:9px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.ddetails .drow:last-child{border-bottom:0}
+.ddetails .drow span{color:var(--muted);font-weight:700}
+.ddetails .drow b{font-weight:800}

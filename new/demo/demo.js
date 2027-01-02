@@ -81,13 +81,14 @@
       "client.save": "احفظ البيانات",
       "client.saved": "اتحفظت ✓",
       "client.dangerTitle": "حذف العميل",
-      "client.dangerLead": "ده بيمسح العميل وكل اللي ليه على الموقع: السجلات، الصور، والتقييم. مش بيرجع تاني.",
+      "client.dangerLead": "ده بيمسح العميل وكل اللي ليه على الموقع: السجلات، الصور، والتقييم. مش بيرجع تاني. حساب الدخول بتاعه في Supabase بيفضل موجود ومش بيتشال من هنا.",
       "client.deleteStart": "امسح العميل",
       "client.typeName": "اكتب اسم العميل بالظبط عشان تتأكد",
       "client.deleteGo": "امسح نهائيًا",
       "client.deleted": "اتمسح:",
       "client.deleteNo": "الاسم مش مطابق — لسه ممسحش حاجة.",
       "client.deleteDone": "اتمسح العميل. لسه حساب الدخول بتاعه موجود في Supabase.",
+      "client.deletedLine": "اتمسح العميل: {photos} صورة و{checkins} سجل. حساب الدخول بتاعه لسه موجود في Supabase ومش بيتشال من هنا.",
       "photos.h1": "صور التقدم",
       "photos.lead": "صور توضيحية للنموذج، مش صور عميل حقيقي.",
       "plan.h1": "خطتك",
@@ -145,6 +146,20 @@
       "sub.photoMissing": "الصورة مش موجودة",
       "sub.open": "افتح بالحجم الكامل",
       "coach.last": "آخر تسجيل",
+      "coach.tabClients": "العملاء",
+      "coach.tabPending": "قايمة الانتظار",
+      "coach.tabInvites": "الدعوات",
+      "coach.searchPending": "دوّر في قايمة الانتظار بالاسم أو الرقم",
+      "coach.searchInvites": "دوّر في الدعوات بالاسم أو الرقم",
+      "coach.noMatchPending": "مفيش حد بالاسم ده في قايمة الانتظار.",
+      "coach.noMatchInvite": "مفيش دعوة بالاسم ده.",
+      "client.detailsTitle": "بيانات العميل",
+      "client.entries": "كل اللي العميل سجله",
+      "client.entriesHint": "كل يوم بسجله، دوس عليه تشوف تفاصيله.",
+      "client.noEntries": "لسه مسجلش حاجة.",
+      "client.addPhoto": "ضيف صورة للعميل",
+      "client.photoAdded": "اتضافت الصورة ✓",
+      "client.photoNo": "الصورة مطلعش تتحفظ — جرب تاني.",
       "pass.show": "إظهار كلمة السر",
       "pass.hide": "إخفاء كلمة السر",
       "assess.title": "التقييم بتاعك",
@@ -269,13 +284,14 @@
       "client.save": "Save details",
       "client.saved": "Saved ✓",
       "client.dangerTitle": "Delete client",
-      "client.dangerLead": "This removes the client and everything of theirs on the site: entries, photos and the assessment. It cannot be undone.",
+      "client.dangerLead": "This removes the client and everything of theirs on the site: entries, photos and the assessment. It cannot be undone. Their sign-in account stays in Supabase; this screen cannot remove it.",
       "client.deleteStart": "Delete client",
       "client.typeName": "Type the client\u2019s name exactly to confirm",
       "client.deleteGo": "Delete permanently",
       "client.deleted": "Deleted:",
       "client.deleteNo": "The name does not match — nothing was deleted.",
       "client.deleteDone": "Client deleted. Their sign-in account still exists in Supabase.",
+      "client.deletedLine": "Client deleted: {photos} photos and {checkins} entries. Their sign-in account still exists in Supabase and cannot be removed here.",
       "photos.h1": "Progress photos",
       "photos.lead": "Illustrative photos for the prototype, not a real client.",
       "plan.h1": "Your plan",
@@ -333,6 +349,20 @@
       "sub.photoMissing": "Photo missing",
       "sub.open": "Open full size",
       "coach.last": "Last check-in",
+      "coach.tabClients": "Clients",
+      "coach.tabPending": "Waiting list",
+      "coach.tabInvites": "Invites",
+      "coach.searchPending": "Search the waiting list by name or number",
+      "coach.searchInvites": "Search invites by name or number",
+      "coach.noMatchPending": "Nobody on the waiting list matches that.",
+      "coach.noMatchInvite": "No invite matches that.",
+      "client.detailsTitle": "Client details",
+      "client.entries": "Everything the client logged",
+      "client.entriesHint": "One row per day; tap it to open that day.",
+      "client.noEntries": "Nothing logged yet.",
+      "client.addPhoto": "Add a photo for the client",
+      "client.photoAdded": "Photo added ✓",
+      "client.photoNo": "The photo did not save — try again.",
       "pass.show": "Show password",
       "pass.hide": "Hide password",
       "assess.title": "Your assessment",
@@ -596,7 +626,7 @@
     if (!d) return "—";
     var t = new Date().toISOString().slice(0, 10);
     if (d === t) return S.today;
-    return d;
+    return dmy(d);
   }
 
   function initChrome() {
@@ -733,6 +763,7 @@
         var url = location.origin + location.pathname + "?invite=" + r.token;
         var row = document.createElement("div");
         row.className = "invrow";
+        row.setAttribute("data-row-name", (r.label || "") + " " + (r.phone || ""));
         row.innerHTML = '<div class="invmeta"><b>' + (r.label || "—") + '</b><span class="dm">' + (r.phone || "") + " · " + stt + "</span></div>";
         var acts = document.createElement("div");
         acts.className = "invacts";
@@ -776,7 +807,8 @@
       rows.forEach(function (r) {
         var row = document.createElement("div");
         row.className = "dclient";
-        row.innerHTML = '<span><span class="dn">' + (r.name || "—") + '</span><br><span class="dm">' + (r.phone || "") + " · " + (r.created_at || "").slice(0, 10) + "</span></span>";
+        row.setAttribute("data-row-name", (r.name || "") + " " + (r.phone || ""));
+        row.innerHTML = '<span><span class="dn">' + (r.name || "—") + '</span><br><span class="dm">' + (r.phone || "") + " · " + dmy(r.created_at) + "</span></span>";
         var acts = document.createElement("span");
         acts.className = "invacts";
         var ok = document.createElement("button");
@@ -1238,6 +1270,43 @@
     if (pm) pm.innerHTML = (state.plan.meals || []).map(function (x) { return "<li>" + x + "</li>"; }).join("");
   }
 
+  /* تابات لوحة المدرب: العملاء / قايمة الانتظار / الدعوات */
+  function setCoachTab(name) {
+    qa("[data-coach-tab]").forEach(function (b) {
+      var on = b.getAttribute("data-coach-tab") === name;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    qa("[data-coach-panel]").forEach(function (p) {
+      p.hidden = p.getAttribute("data-coach-panel") !== name;
+    });
+    try { localStorage.setItem("ay-coach-tab", name); } catch (e) {}
+  }
+  function coachTabNow() {
+    var t = "clients";
+    try { t = localStorage.getItem("ay-coach-tab") || "clients"; } catch (e) {}
+    if (["clients", "pending", "invites"].indexOf(t) < 0) t = "clients";
+    return t;
+  }
+  /* بحث بسيط جوه أي قايمة: بيفلتر الصفوف بالاسم أو الرقم */
+  function filterList(inputHook, rowSel, emptyHook, emptyKey) {
+    var inp = q('[data-hook="' + inputHook + '"]');
+    if (!inp) return;
+    var term = (inp.value || "").trim().toLowerCase();
+    var shown = 0;
+    qa(rowSel).forEach(function (row) {
+      var nm = (row.getAttribute("data-row-name") || "").toLowerCase();
+      var hit = !term || nm.indexOf(term) >= 0;
+      row.hidden = !hit;
+      if (hit) shown++;
+    });
+    var empty = q('[data-hook="' + emptyHook + '"]');
+    if (empty) {
+      if (term && !shown) { empty.hidden = false; empty.textContent = S[emptyKey]; }
+      else { empty.hidden = true; empty.textContent = ""; }
+    }
+  }
+
   /* بحث في عملاء المدرب: بيفلتر القايمة وبيفتح ملف العميل */
   function applyClientSearch() {
     var inp = q('[data-hook="coachSearch"]');
@@ -1318,6 +1387,25 @@
         list.appendChild(wrap);
       });
       bindCoachSearch();
+      bindCoachTabs();
+      setCoachTab(coachTabNow());
+      filterList("pendingSearch", '[data-hook="pendingList"] .dclient', "pendingNoMatch", "coach.noMatchPending");
+      filterList("inviteSearch", '[data-hook="invList"] .invrow', "inviteNoMatch", "coach.noMatchInvite");
+    });
+  }
+
+  function bindCoachTabs() {
+    qa("[data-coach-tab]").forEach(function (b) {
+      if (b.getAttribute("data-bound") === "1") return;
+      b.setAttribute("data-bound", "1");
+      b.addEventListener("click", function () { setCoachTab(b.getAttribute("data-coach-tab")); });
+    });
+    [["pendingSearch", '[data-hook="pendingList"] .dclient', "pendingNoMatch", "coach.noMatchPending"],
+     ["inviteSearch", '[data-hook="invList"] .invrow', "inviteNoMatch", "coach.noMatchInvite"]].forEach(function (cfg) {
+      var inp = q('[data-hook="' + cfg[0] + '"]');
+      if (!inp || inp.getAttribute("data-bound") === "1") return;
+      inp.setAttribute("data-bound", "1");
+      inp.addEventListener("input", function () { filterList(cfg[0], cfg[1], cfg[2], cfg[3]); });
     });
   }
 
@@ -1471,8 +1559,36 @@
     if (!id) return Promise.resolve();
     return Promise.all([window.AYData.getClient(id), window.AYData.listCheckins(id), window.AYData.listPhotos(id)]).then(function (res) {
       var c = res[0] || {}, cks = res[1] || [], ph = res[2] || [];
+      /* ترتيب الأيام من الأقدم للأحدث عشان الرسم وآخر تسجيل يطلعوا صح */
+      cks = cks.slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
       setText(q('[data-hook="cName"]'), c.name || "—");
       setText(q('[data-hook="cMeta"]'), (c.age || "—") + " " + S.years + " · " + (c.heightCm || "—") + " " + S.cm);
+      /* بيانات العميل فوق خالص */
+      setText(q('[data-hook="cdName"]'), c.name || "—");
+      setText(q('[data-hook="cdAge"]'), c.age != null && c.age !== "" ? c.age + " " + S.years : "—");
+      setText(q('[data-hook="cdHeight"]'), c.heightCm != null && c.heightCm !== "" ? c.heightCm + " " + S.cm : "—");
+      setText(q('[data-hook="cdPhone"]'), c.phone || "—");
+      /* وكل اللي هو سجله تحت: ميه ووزن ونوم يوم بيوم */
+      var ent = q('[data-hook="cEntries"]');
+      if (ent) {
+        ent.innerHTML = "";
+        var rowsC = cks.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+        if (!rowsC.length) ent.innerHTML = '<p class="muted small">' + S["client.noEntries"] + "</p>";
+        rowsC.forEach(function (x) {
+          var rowMl = x.waterMl != null ? x.waterMl : (Number(x.waterCups) || 0) * 250;
+          var eb = document.createElement("button");
+          eb.type = "button";
+          eb.className = "dday";
+          eb.setAttribute("data-day", x.date);
+          eb.innerHTML = '<span class="dday__d">' + dmy(x.date) + "</span>" +
+            '<span class="dday__m">' + fmt(x.weightKg) + " " + S.kg + " · " + fmtWater(rowMl) +
+            " · " + fmt(x.sleepHours) + " " + S["home.sleepUnit"] + "</span>";
+          eb.addEventListener("click", function () { location.hash = "day/" + x.date; route(); });
+          ent.appendChild(eb);
+        });
+      }
+      var pm = q('[data-hook="cPhotoMsg"]');
+      if (pm) pm.hidden = true;
       renderClientPending(c);
       var w = cks.map(function (x) { return x.weightKg; });
       var last = w[w.length - 1], first = w[0];
@@ -1598,6 +1714,27 @@
       });
     }
 
+    /* المدرب بيضيف صورة للعميل من جوه ملفه */
+    var cPhotoAdd = q('[data-hook="cPhotoAdd"]');
+    if (cPhotoAdd && cPhotoAdd.getAttribute("data-bound") !== "1") {
+      cPhotoAdd.setAttribute("data-bound", "1");
+      cPhotoAdd.addEventListener("change", function () {
+        var f = cPhotoAdd.files && cPhotoAdd.files[0];
+        var id = selectedClientId;
+        var msg = q('[data-hook="cPhotoMsg"]');
+        if (!f || !id) return;
+        window.AYData.addPhoto(id, f, "coach").then(function () {
+          cPhotoAdd.value = "";
+          return renderClient();
+        }).then(function () {
+          var m2 = q('[data-hook="cPhotoMsg"]');
+          if (m2) { m2.hidden = false; m2.textContent = S["client.photoAdded"]; }
+        }, function () {
+          if (msg) { msg.hidden = false; msg.textContent = S["client.photoNo"]; }
+        });
+      });
+    }
+
     /* تعديل بيانات العميل */
     var ceSave = q('[data-hook="ceSave"]');
     if (ceSave && ceSave.getAttribute("data-bound") !== "1") {
@@ -1648,16 +1785,17 @@
         if (!id) return;
         goBtn.disabled = true;
         window.AYDataLive.deleteClient(id).then(function (res) {
-          var m = q('[data-hook="ceMsg"]');
-          if (m) {
-            m.hidden = false;
-            m.textContent = S["client.deleted"] + " " + (res.photos || 0) + " " + S["photos.h1"] + " · " +
-              (res.checkins || 0) + " " + S["log.h1"] + " · " + S["client.deleteDone"];
-          }
+          var line = S["client.deletedLine"]
+            .replace("{photos}", res.photos || 0)
+            .replace("{checkins}", res.checkins || 0);
           selectedClientId = null;
           location.hash = "coach";
           route();
-          renderCoach();
+          return Promise.resolve(renderCoach()).then(function () {
+            /* الرسالة تفضل ظاهرة في لوحة المدرب: الحساب نفسه لسه موجود في Supabase */
+            var n = q('[data-hook="coachNotice"]');
+            if (n) { n.hidden = false; n.textContent = line; try { n.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }
+          });
         }, function () { goBtn.disabled = false; });
       });
     }
@@ -1832,18 +1970,6 @@
       });
     }
 
-    var coach = q('[data-screen="coach"]');
-    if (coach) {
-      var card = document.createElement("div");
-      card.className = "card";
-      card.style.marginTop = "12px";
-      card.innerHTML = '<b>' + S.howTitle + '</b><p class="muted small" style="margin:6px 0 10px">' + S["how.lead"] + "</p>" +
-        '<button class="btn btn--ghost btn--block" type="button" data-go="how">' + S["how.h1"] + "</button>";
-      coach.appendChild(card);
-      qa("[data-go]", card).forEach(function (b) {
-        b.addEventListener("click", function () { location.hash = b.getAttribute("data-go"); });
-      });
-    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
