@@ -217,6 +217,7 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 .du{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;padding:9px 12px;
   font:inherit;font-size:.82rem;font-weight:800;cursor:pointer}
 .du.is-on{background:var(--forest);border-color:var(--forest);color:#fff}
+[data-theme="dark"] .du{background:#1b261a;border-color:#3c4d36;color:#dfe8dc}
 [data-theme="dark"] .du.is-on{background:var(--green);border-color:var(--green);color:#16210f}
 .du:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 
