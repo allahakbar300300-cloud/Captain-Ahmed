@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ay-build" content="20270102u">
+<meta name="ay-build" content="20270102v">
 <script>
 /* GitHub Pages بيخزن الصفحه عشر دقايق، فالمتصفح ممكن يفضل على نسخه قديمه.
    السكربت ده بيسأل السيرفر عن رقم النسخه الحالي، ولو مختلف بيعيد التحميل بعنوان جديد
    عشان يجيب الصفحه والملفات الجديده — مرة واحدة لكل نسخه، عشان ميعملش لوب. */
 (function () {
-  var BUILD = "20270102u";
+  var BUILD = "20270102v";
   window.AY_BUILD = BUILD;
   try {
     var url = "index.html?_=" + Date.now();
@@ -27,8 +27,8 @@
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=20270102u">
-<link rel="stylesheet" href="demo.css?v=20270102u">
+<link rel="stylesheet" href="../assets/style.css?v=20270102v">
+<link rel="stylesheet" href="demo.css?v=20270102v">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -341,9 +341,11 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
       <p class="muted small" data-t="client.dangerLead"></p>
       <button class="btn btn--ghost btn--block" type="button" data-hook="ceDeleteStart" data-t="client.deleteStart"></button>
       <div class="ddanger__conf" data-hook="ceDeleteConfirm" hidden>
-        <label class="dlabel" data-t="client.typeName"></label>
-        <input class="dinput" type="text" data-hook="ceConfirmName" autocomplete="off">
-        <button class="btn ddanger__go" type="button" data-hook="ceDeleteGo" disabled data-t="client.deleteGo"></button>
+        <p class="small" data-t="client.deleteAsk"></p>
+        <div class="ddanger__acts">
+          <button class="btn ddanger__go" type="button" data-hook="ceDeleteGo" data-t="client.deleteGo"></button>
+          <button class="btn btn--ghost" type="button" data-hook="ceDeleteCancel" data-t="cancel"></button>
+        </div>
       </div>
     </div>
   </section>
@@ -410,10 +412,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20270102u"></script>
-<script src="../assets/assessment.js?v=20270102u"></script>
-<script src="data.js?v=20270102u"></script>
-<script src="data-supabase.js?v=20270102u"></script>
-<script src="demo.js?v=20270102u"></script>
+<script src="supabase-config.js?v=20270102v"></script>
+<script src="../assets/assessment.js?v=20270102v"></script>
+<script src="data.js?v=20270102v"></script>
+<script src="data-supabase.js?v=20270102v"></script>
+<script src="demo.js?v=20270102v"></script>
 </body>
 </html>

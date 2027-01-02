@@ -307,3 +307,8 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 
 /* أزرار لينكات بشكل زرار */
 .dlinkbtn{border:0;background:transparent;font:inherit;font-weight:800;padding:0;cursor:pointer}
+
+/* زرارين المسح في ملف العميل */
+.ddanger__acts{display:flex;gap:8px;flex-wrap:wrap}
+.ddanger__acts .btn{flex:1;min-width:120px;margin:0}
+.ddanger .ddanger__conf p.small{margin:0 0 10px;line-height:1.7}

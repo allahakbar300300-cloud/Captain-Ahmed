@@ -83,6 +83,7 @@
       "client.dangerTitle": "حذف العميل",
       "client.dangerLead": "ده بيمسح العميل وكل اللي ليه على الموقع: السجلات، الصور، والتقييم. مش بيرجع تاني. حساب الدخول بتاعه في Supabase بيفضل موجود ومش بيتشال من هنا.",
       "client.deleteStart": "امسح العميل",
+      "client.deleteAsk": "متأكد؟ ده بيمسح العميل وكل اللي ليه على الموقع: السجلات والصور والتقييم. مش بيرجع تاني.",
       "client.typeName": "اكتب اسم العميل بالظبط عشان تتأكد",
       "client.deleteGo": "امسح نهائيًا",
       "client.deleted": "اتمسح:",
@@ -321,6 +322,7 @@
       "client.dangerTitle": "Delete client",
       "client.dangerLead": "This removes the client and everything of theirs on the site: entries, photos and the assessment. It cannot be undone. Their sign-in account stays in Supabase; this screen cannot remove it.",
       "client.deleteStart": "Delete client",
+      "client.deleteAsk": "Sure? This deletes the client and everything of theirs on the site: entries, photos and assessment. It cannot be undone.",
       "client.typeName": "Type the client\u2019s name exactly to confirm",
       "client.deleteGo": "Delete permanently",
       "client.deleted": "Deleted:",
@@ -531,7 +533,7 @@
   var showHiddenClients = false;
   var showHiddenInvites = false;
   /* رقم النسخة اللي شغالة فعلا في المتصفح — بيتعرض في لوحة المدرب عشان نتأكد إنه على آخر نسخة */
-  var BUILD = window.AY_BUILD || "20270102u";
+  var BUILD = window.AY_BUILD || "20270102v";
 
   /* الماء بأي وحدة: بنحسبه بالملي جوه، وبينعرض بالوحدة اللي هو اختارها */
   /* إعدادات الماء اللي أحمد كتبها بنفسه — المدى والخطوة والتحذير */
@@ -2141,8 +2143,7 @@
       var p1 = q('[data-hook="cePhone"]'); if (p1) p1.value = c.phone || "";
       var m1 = q('[data-hook="ceMsg"]'); if (m1) m1.hidden = true;
       var conf = q('[data-hook="ceDeleteConfirm"]'); if (conf) conf.hidden = true;
-      var cn = q('[data-hook="ceConfirmName"]'); if (cn) cn.value = "";
-      var go = q('[data-hook="ceDeleteGo"]'); if (go) go.disabled = true;
+      var go = q('[data-hook="ceDeleteGo"]'); if (go) go.disabled = false;
     });
   }
 
@@ -2304,17 +2305,16 @@
       start.addEventListener("click", function () {
         var conf = q('[data-hook="ceDeleteConfirm"]');
         if (conf) conf.hidden = false;
-        var cn = q('[data-hook="ceConfirmName"]');
-        if (cn) { cn.value = ""; try { cn.focus(); } catch (e) {} }
+        var go2 = q('[data-hook="ceDeleteGo"]');
+        if (go2) go2.disabled = false;
       });
     }
-    var cnIn = q('[data-hook="ceConfirmName"]');
-    if (cnIn && cnIn.getAttribute("data-bound") !== "1") {
-      cnIn.setAttribute("data-bound", "1");
-      cnIn.addEventListener("input", function () {
-        var want = ((q('[data-hook="ceWho"]') || {}).textContent || "").trim();
-        var go = q('[data-hook="ceDeleteGo"]');
-        if (go) go.disabled = !(want && cnIn.value.trim() === want);
+    var cancelDel = q('[data-hook="ceDeleteCancel"]');
+    if (cancelDel && cancelDel.getAttribute("data-bound") !== "1") {
+      cancelDel.setAttribute("data-bound", "1");
+      cancelDel.addEventListener("click", function () {
+        var conf2 = q('[data-hook="ceDeleteConfirm"]');
+        if (conf2) conf2.hidden = true;
       });
     }
     var goBtn = q('[data-hook="ceDeleteGo"]');
@@ -2336,7 +2336,15 @@
             var n = q('[data-hook="coachNotice"]');
             if (n) { n.hidden = false; n.textContent = line; try { n.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }
           });
-        }, function () { goBtn.disabled = false; });
+        }, function (err) {
+          goBtn.disabled = false;
+          var m2 = q('[data-hook="ceMsg"]');
+          if (m2) {
+            m2.hidden = false;
+            m2.className = "note dconfirm__raw";
+            m2.textContent = S["del.blocked"] + " " + ((err && err.message) || "");
+          }
+        });
       });
     }
   }
