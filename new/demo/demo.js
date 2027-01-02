@@ -1931,7 +1931,19 @@
         var m2 = box.querySelector('[data-e="msg"]');
         if (m2) {
           m2.hidden = false;
-          m2.textContent = (S["save.blocked"] || "") + " " + ((err && err.message) || "");
+          m2.textContent = "";
+          var l1 = document.createElement("span");
+          l1.textContent = S["save.blocked"] || "";
+          var l2 = document.createElement("span");
+          l2.setAttribute("dir", "ltr");
+          l2.style.display = "block";
+          l2.style.textAlign = "left";
+          l2.style.fontSize = ".78rem";
+          l2.style.opacity = ".85";
+          l2.style.marginTop = "4px";
+          l2.textContent = (err && err.message) || "";
+          m2.appendChild(l1);
+          m2.appendChild(l2);
         }
       });
     });
