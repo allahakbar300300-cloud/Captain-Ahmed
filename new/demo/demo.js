@@ -2319,10 +2319,19 @@
       setText(q('[data-hook="cWeight"]'), last != null ? fmt(last) + " " + S.kg : "—");
       setText(q('[data-hook="cDelta"]'), (last != null && first != null) ? (last - first > 0 ? "+" : "") + fmt(last - first) + " " + S.kg : "—");
       setText(q('[data-hook="cLast"]'), relDate(cks.length ? cks[cks.length - 1].date : null));
-      chart(q('[data-hook="cChart"]'), w, {
-        labels: cks.map(function (x) { return x.date; }),
-        onPick: function (d) { location.hash = "day/" + d; route(); }
-      });
+      var cDates = cks.map(function (x) { return x.date; });
+      var cPick = function (d) { location.hash = "day/" + d; route(); };
+      chart(q('[data-hook="cChart"]'), w, { labels: cDates, onPick: cPick });
+      /* رسمة الماء ورسمة النوم بنفس شكل رسمة الوزن */
+      var cwu = waterUnit();
+      setText(q('[data-hook="cWaterTitle"]'), S["trend.water"] + " (" + S[cwu.key] + ")");
+      setText(q('[data-hook="cSleepTitle"]'), S["trend.sleep"]);
+      chart(q('[data-hook="cWaterChart"]'), cks.map(function (x) {
+        var ml = x.waterMl != null ? x.waterMl : (Number(x.waterCups) || 0) * 250;
+        return mlToUnit(ml, cwu);
+      }), { labels: cDates, onPick: cPick, title: S["trend.water"] });
+      chart(q('[data-hook="cSleepChart"]'), cks.map(function (x) { return Number(x.sleepHours) || 0; }),
+        { labels: cDates, onPick: cPick, title: S["trend.sleep"] });
       photoGrid(q('[data-hook="cPhotos"]'), ph, state.mode === "live" ? deletePhotoHandler : null);
 
       /* بيانات العميل قابلة للتعديل من هنا */
