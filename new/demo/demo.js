@@ -1297,7 +1297,10 @@
 
     /* نقاط كتير = نكتب رقم وتاريخ كل نقطة قد إيه عشان مايتلخبطوش */
     var labStep = arr.length > 14 ? Math.ceil(arr.length / 12) : 1;
-    var showLab = function (i) { return i === 0 || i === arr.length - 1 || i % labStep === 0; };
+    var labIdx = {}, lastI = arr.length - 1;
+    for (var li = 0; li < arr.length; li += labStep) labIdx[li] = 1;
+    if (lastI - Math.floor(lastI / labStep) * labStep >= Math.ceil(labStep / 2)) labIdx[lastI] = 1;
+    var showLab = function (i) { return !!labIdx[i]; };
     pts.forEach(function (p, i) {
       dots += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.2" fill="#8BCB35" stroke="#fff" stroke-width="1.6"/>';
       if (!showLab(i)) {
