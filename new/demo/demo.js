@@ -188,6 +188,7 @@
       "sub.slotEmpty": "لسه ماجاش",
       "sub.measures": "المقاسات",
       "sub.photosFor": "صور",
+      "sub.result": "نتيجة التقييم",
       "coach.last": "آخر تسجيل",
       "coach.edit": "عدّل البيانات",
       "coach.delete": "امسح خالص",
@@ -473,6 +474,7 @@
       "sub.slotEmpty": "Not sent yet",
       "sub.measures": "Measurements",
       "sub.photosFor": "Photos",
+      "sub.result": "Assessment result",
       "coach.last": "Last check-in",
       "coach.edit": "Edit details",
       "coach.delete": "Delete",
@@ -2275,94 +2277,101 @@
         metaEl.textContent = dmy(sm.created_at) + " " + String(sm.created_at || "").slice(11, 16) + (sm.phone ? " · " + sm.phone : "") +
           (lnm ? " · " + S["coach.linked"] + ": " + lnm : "");
       }
-      if (ph) {
-        ph.className = "dsubgroups";
-        if (!res.photos.length) ph.innerHTML = '<p class="muted small">' + S["sub.noPhotos"] + "</p>";
-        /* كل صورة في مكانها: مجموعة لكل سؤال، وجوه كل مجموعة خانة لكل صورة باسمها */
-        var form = assessForm();
-        var byQ = {};
-        res.photos.forEach(function (p) {
-          var k = p.questionId || "—";
-          (byQ[k] = byQ[k] || []).push(p);
-        });
-        var photoQs = form.order.filter(function (id) { return byQ[id] || (form.byId[id] && form.byId[id].type === "photo"); });
-        var known = {};
-        photoQs.forEach(function (id) { known[id] = 1; });
-        var extraQs = Object.keys(byQ).filter(function (id) { return !known[id]; });
-        var seq = photoQs.filter(function (id) { return byQ[id]; }).concat(extraQs);
-        seq.forEach(function (qid) {
-          var q = form.byId[qid] || null;
-          var slots = (q && q.photos) ? q.photos.slice() : [];
-          var mine = (byQ[qid] || []).slice().sort(function (a, b) { return (a.slot || 0) - (b.slot || 0); });
-          var total = Math.max(slots.length, mine.length ? (Math.max.apply(null, mine.map(function (p) { return p.slot || 0; })) + 1) : 0);
-          if (!total) return;
-          var group = document.createElement("div");
-          group.className = "dsubgroup";
-          var head = document.createElement("div");
-          head.className = "dsubgroup__t";
-          /* عنوان قصير مقروء، والنص الكامل في العنوان اللي بيظهر بالضغط المطول */
-          var full = q ? String(q.label || qid) : qid;
-          var shortT = full.split("(")[0].split("（")[0].trim();
-          if (shortT.length > 58) shortT = shortT.slice(0, 55).trim() + "…";
-          head.textContent = shortT || full;
-          head.setAttribute("title", full);
-          group.appendChild(head);
-          var grid = document.createElement("div");
-          grid.className = "dsubslots";
-          if (total === 1) grid.style.gridTemplateColumns = "minmax(0,58%)";
-          else if (total === 2) grid.style.gridTemplateColumns = "repeat(2,1fr)";
-          for (var si = 0; si < total; si++) {
-            var p = mine.filter(function (x) { return (x.slot || 0) === si; })[0];
-            var cell = document.createElement(p && p.url ? "a" : "div");
-            cell.className = "dslot" + (p && p.url ? "" : " dslot--empty");
-            if (p && p.url) { cell.href = p.url; cell.target = "_blank"; cell.rel = "noopener"; cell.setAttribute("title", S["sub.open"]); }
-            var cap = document.createElement("span");
-            cap.className = "dslot__tag";
-            var tagTxt = slots[si] || (S["sub.photosFor"] + " " + (si + 1));
-            cap.setAttribute("title", tagTxt);
-            if (tagTxt.length > 34) tagTxt = tagTxt.slice(0, 31).trim() + "…";
-            cap.textContent = tagTxt;
-            if (p && p.url) {
-              var im = document.createElement("img");
-              im.src = p.url;
-              im.alt = cap.textContent;
-              im.addEventListener("error", function () {
-                this.parentNode.classList.add("dslot--empty");
-                this.parentNode.removeChild(this);
-              });
-              cell.appendChild(im);
-            } else {
-              var none = document.createElement("span");
-              none.className = "dslot__none";
-              none.textContent = S["sub.slotEmpty"];
-              cell.appendChild(none);
-            }
-            cell.appendChild(cap);
-            grid.appendChild(cell);
+      var form = assessForm();
+      var byQ = {};
+      res.photos.forEach(function (p) {
+        var k = p.questionId || "—";
+        (byQ[k] = byQ[k] || []).push(p);
+      });
+
+      /* مجموعة صور سؤال واحد: خانة لكل صورة باسمها زي ما الفورم طالبها */
+      function photoGroup(qid) {
+        var q = form.byId[qid] || null;
+        var slots = (q && q.photos) ? q.photos.slice() : [];
+        var mine = (byQ[qid] || []).slice().sort(function (a, b) { return (a.slot || 0) - (b.slot || 0); });
+        var total = Math.max(slots.length, mine.length ? (Math.max.apply(null, mine.map(function (p) { return p.slot || 0; })) + 1) : 0);
+        if (!total) return null;
+        var group = document.createElement("div");
+        group.className = "dsubgroup";
+        var full = q ? String(q.label || qid) : qid;
+        var shortT = full.split("(")[0].split("（")[0].trim();
+        if (shortT.length > 58) shortT = shortT.slice(0, 55).trim() + "…";
+        var head = document.createElement("div");
+        head.className = "dsubgroup__t";
+        head.textContent = shortT || full;
+        head.setAttribute("title", full);
+        group.appendChild(head);
+        var grid = document.createElement("div");
+        grid.className = "dsubslots";
+        if (total === 1) grid.style.gridTemplateColumns = "minmax(0,58%)";
+        else if (total === 2) grid.style.gridTemplateColumns = "repeat(2,1fr)";
+        for (var si = 0; si < total; si++) {
+          var p = mine.filter(function (x) { return (x.slot || 0) === si; })[0];
+          var cell = document.createElement(p && p.url ? "a" : "div");
+          cell.className = "dslot" + (p && p.url ? "" : " dslot--empty");
+          if (p && p.url) { cell.href = p.url; cell.target = "_blank"; cell.rel = "noopener"; cell.setAttribute("title", S["sub.open"]); }
+          var cap = document.createElement("span");
+          cap.className = "dslot__tag";
+          var tagTxt = slots[si] || (S["sub.photosFor"] + " " + (si + 1));
+          cap.setAttribute("title", tagTxt);
+          if (tagTxt.length > 34) tagTxt = tagTxt.slice(0, 31).trim() + "…";
+          cap.textContent = tagTxt;
+          if (p && p.url) {
+            var im = document.createElement("img");
+            im.src = p.url;
+            im.alt = cap.textContent;
+            im.addEventListener("error", function () {
+              this.parentNode.classList.add("dslot--empty");
+              this.parentNode.removeChild(this);
+            });
+            cell.appendChild(im);
+          } else {
+            var none = document.createElement("span");
+            none.className = "dslot__none";
+            none.textContent = S["sub.slotEmpty"];
+            cell.appendChild(none);
           }
-          group.appendChild(grid);
-          ph.appendChild(group);
-        });
+          cell.appendChild(cap);
+          grid.appendChild(cell);
+        }
+        group.appendChild(grid);
+        return group;
       }
+
+      /* كل حاجة بترتيب الفورم: سؤال، وبعده صوره أو إجابته */
       if (an) {
+        an.innerHTML = "";
         var ans = sm.answers || {};
-        var f2 = assessForm();
         var empty = function (v) { return v == null || v === "" || (Array.isArray(v) && !v.length); };
-        var keys = f2.order.filter(function (id) { return ans[id] != null; })
-          .concat(Object.keys(ans).filter(function (k) { return f2.order.indexOf(k) < 0 && k.charAt(0) !== "_"; }));
+        var keys = form.order.concat(Object.keys(ans).filter(function (k) { return form.order.indexOf(k) < 0 && k.charAt(0) !== "_"; }));
+        var seen = {};
         keys.forEach(function (k) {
+          if (seen[k]) return;
+          seen[k] = 1;
+          var q = form.byId[k] || null;
           var v = ans[k];
+          if (q && q.type === "photo") {
+            var g = photoGroup(k);
+            if (g) an.appendChild(g);
+            return;
+          }
           if (empty(v)) return;
-          var q = f2.byId[k] || null;
-          /* سؤال صور: صوره مكانه في الكارت اللي فوق */
-          if (q && q.type === "photo") return;
           if (q && q.type === "measures") {
-            var opts = (q.options || []).slice();
-            var vals = Array.isArray(v) ? v : [v];
             var head2 = document.createElement("div");
             head2.className = "danswers__t";
             head2.textContent = q.label;
             an.appendChild(head2);
+            /* الصورة اللي الفورم بيحطها مع المقاسات، والأرقام تحتها */
+            if (q.image) {
+              var mi = document.createElement("img");
+              mi.className = "dmeasure__img";
+              mi.src = "../" + q.image;
+              mi.alt = q.label;
+              mi.loading = "lazy";
+              an.appendChild(mi);
+            }
+            var opts = (q.options || []).slice();
+            var vals = Array.isArray(v) ? v : [v];
             opts.forEach(function (o, i) {
               var val = vals[i];
               if (val == null || String(val).trim() === "") return;
@@ -2373,7 +2382,6 @@
               r2.appendChild(n2); r2.appendChild(v2);
               an.appendChild(r2);
             });
-            /* أي رقم زيادة مش في القايمة */
             vals.slice(opts.length).forEach(function (extra, i2) {
               if (extra == null || String(extra).trim() === "") return;
               var r3 = document.createElement("div");
@@ -2393,6 +2401,9 @@
           an.appendChild(row);
         });
       }
+      /* كارت الصور القديم اتشال: كل صورة بقت في مكانها جوه الترتيب */
+      var phCard = q('[data-hook="subPhotosCard"]');
+      if (phCard) phCard.hidden = true;
     }).catch(function () { if (nameEl) nameEl.textContent = S["sub.empty"]; });
   }
 

@@ -416,3 +416,7 @@ html[dir="ltr"] .dhello__id{padding-inline-end:146px}
 .dslot--empty .dslot__none{display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;font-size:.72rem;color:var(--muted);padding:6px;text-align:center}
 .danswers__t{font-size:.86rem;font-weight:800;margin:14px 0 6px}
 .danswer--measure .da{font-variant-numeric:tabular-nums}
+
+.danswers .dsubgroup{margin:6px 0 18px}
+.danswers .danswers__t:first-child{margin-top:0}
+.dmeasure__img{display:block;width:100%;max-width:420px;height:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0 12px;background:var(--bg)}
