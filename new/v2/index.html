@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ay-build" content="20270108e">
+<meta name="robots" content="noindex">
+<title>AY Nutrition</title>
+<link rel="icon" href="../assets/logo.png" type="image/png">
+<link rel="stylesheet" href="app.css?v=20270108e">
+<script>
+try{
+  var t=localStorage.getItem("ay2-theme")||"dark";
+  document.documentElement.setAttribute("data-theme",t);
+  var l=localStorage.getItem("ay2-lang")||((navigator.language||"ar").toLowerCase().indexOf("ar")===0?"ar":"en");
+  document.documentElement.setAttribute("lang",l);
+  document.documentElement.setAttribute("dir",l==="en"?"ltr":"rtl");
+}catch(e){}
+</script>
+</head>
+<body>
+
+<!-- ============ icon set: one grid (24), one stroke (1.6), round caps ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6"/><path d="M6 9.6V20h12V9.6"/><path d="M10 20v-5h4v5"/></symbol>
+<symbol id="i-log" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
+<symbol id="i-photos" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5 10 12l3.5 3 2.5-2 3.5 3.5"/></symbol>
+<symbol id="i-plan" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+<symbol id="i-coach" viewBox="0 0 24 24"><circle cx="9.5" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><path d="M16.5 6.2a2.8 2.8 0 0 1 0 5.2"/><path d="M18 14.4c1.6.8 2.6 2.5 2.9 5.1"/></symbol>
+<symbol id="i-progress" viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15.5l3.5-4 3 2.5L20 8"/></symbol>
+<symbol id="i-cog" viewBox="0 0 24 24"><path d="M12 3.4l1.35 2.3a6.9 6.9 0 0 1 2.05.85l2.5-.6 1.3 2.25-1.7 1.95a6.9 6.9 0 0 1 0 2.3l1.7 1.95-1.3 2.25-2.5-.6a6.9 6.9 0 0 1-2.05.85L12 20.6l-1.35-2.3a6.9 6.9 0 0 1-2.05-.85l-2.5.6-1.3-2.25 1.7-1.95a6.9 6.9 0 0 1 0-2.3L4.8 8.2l1.3-2.25 2.5.6A6.9 6.9 0 0 1 10.65 5.7z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M14 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H14"/><path d="M11 12h9M17 8.5 20.5 12 17 15.5"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M9.5 6 15 12l-5.5 6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M14.5 6 9 12l5.5 6"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5h4L20 8l-4-4L4.5 15.5z"/><path d="M14 6l4 4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7 7.6 20h8.8L17.5 7"/><path d="M10.5 11v5M13.5 11v5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10.5 13.5a4 4 0 0 0 5.6 0l2.2-2.2a4 4 0 0 0-5.6-5.6l-1 1"/><path d="M13.5 10.5a4 4 0 0 0-5.6 0l-2.2 2.2a4 4 0 0 0 5.6 5.6l1-1"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15.5 9V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5H9"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M20.5 3.5 3.5 10.2l6.6 2.3 2.3 6.6z"/><path d="M20.5 3.5 10.1 12.5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.2 3.5h2.9l1.7 4.3-2.1 1.4a11.4 11.4 0 0 0 5.7 5.7l1.4-2.1 4.3 1.7v2.9a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.2 5.7a2 2 0 0 1 2-2.2z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M4.5 7.5 12 13l7.5-5.5"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.4"/><path d="M5.5 20c.7-3.5 3.2-5.4 6.5-5.4s5.8 1.9 6.5 5.4"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v3.5M16 3.5v3.5M4 10h16"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3.2 1.9"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="6" rx="2"/><path d="M8 9v3M12 9v3M16 9v3"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="15" rx="4"/><path d="M8.5 10.5h7"/><circle cx="12" cy="14.8" r="1.1"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5c3.8 4.6 5.8 7.2 5.8 9.8a5.8 5.8 0 0 1-11.6 0c0-2.6 2-5.2 5.8-9.8z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.4 8.4 0 0 1 9.4 4 8.4 8.4 0 1 0 20 14.6z"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3.5c3 3.8 4.8 5.4 4.8 8.4a4.8 4.8 0 0 1-9.6 0c0-1.9.9-3.3 2.2-4.8.6 1.3 1.5 2 2.4 2 0-2.3.1-3.8.2-5.6z"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8.5h3.2L9 5.8h6l1.8 2.7H20V19H4z"/><circle cx="12" cy="13.4" r="3"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6.5 3.5h7.5l4 4V20.5h-11.5z"/><path d="M14 3.5V8h4"/><path d="M9 12.5h6M9 16h4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M9.8 6.2A9.6 9.6 0 0 1 12 5.8c6 0 9.5 6.2 9.5 6.2a17 17 0 0 1-3.2 3.9"/><path d="M6.4 7.5A17 17 0 0 0 2.5 12S6 18.2 12 18.2a9.4 9.4 0 0 0 3.6-.7"/><path d="M10.2 10.2a2.8 2.8 0 0 0 3.7 3.7"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="6.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="17.5" cy="12" r="1.4"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4.5v15M6 13.5l6 6 6-6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19.5v-15M6 10.5l6-6 6 6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 11v5.2"/><circle cx="12" cy="8.2" r=".9" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8.5 10V8a3.5 3.5 0 0 1 7 0v2"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/></symbol>
+</defs></svg>
+
+<div class="app">
+  <!-- ============ rail ============ -->
+  <nav class="rail" aria-label="التنقل">
+    <div class="rail__mark">AY</div>
+    <div class="rail__nav" id="railNav">
+      <button class="rail__item" data-nav="home"><svg class="i"><use href="#i-home"/></svg><span data-t="nav.home">الرئيسية</span></button>
+      <button class="rail__item" data-nav="log"><svg class="i"><use href="#i-log"/></svg><span data-t="nav.log">سجل</span></button>
+      <button class="rail__item" data-nav="photos"><svg class="i"><use href="#i-photos"/></svg><span data-t="nav.photos">الصور</span></button>
+      <button class="rail__item" data-nav="plan"><svg class="i"><use href="#i-plan"/></svg><span data-t="nav.plan">الخطة</span></button>
+      <button class="rail__item" data-nav="coach"><svg class="i"><use href="#i-coach"/></svg><span data-t="nav.coach">العملاء</span></button>
+      <button class="rail__item" data-nav="progress"><svg class="i"><use href="#i-progress"/></svg><span data-t="nav.progress">التقدم</span></button>
+    </div>
+    <div class="rail__sp"></div>
+    <button class="rail__item" id="btnSettings"><svg class="i"><use href="#i-cog"/></svg><span data-t="nav.settings">الإعدادات</span></button>
+    <button class="rail__me" id="btnMe">AY</button>
+  </nav>
+
+  <!-- ============ main ============ -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar__crumb" id="crumb"><span data-t="nav.coach">العملاء</span></div>
+      <div class="topbar__sp"></div>
+      <button class="icon-btn" id="btnLang" title="EN / ع">EN</button>
+      <button class="icon-btn" id="btnTheme" title="نهار / ليل"><svg class="i"><use href="#i-moon"/></svg></button>
+      <button class="btn btn--ghost" id="btnSignOut" hidden><svg class="i"><use href="#i-out"/></svg><span data-t="auth.out">خروج</span></button>
+    </header>
+
+    <!-- ---------- sign in ---------- -->
+    <section class="screen" data-screen="signin" id="screen-signin">
+      <div class="signin">
+        <div class="signin__art">
+          <div class="signin__mark">AY</div>
+          <h1 data-t="signin.h1">صحتك. تقدمك. رحلتك.</h1>
+          <p data-t="signin.lead">سجّل يومك، شوف تقدمك، وخلي الكوتش يتابعك خطوة بخطوة.</p>
+          <ul class="signin__list">
+            <li><svg class="i"><use href="#i-check"/></svg><span data-t="signin.f1">وزنك ومايتك ونومك في مكان واحد</span></li>
+            <li><svg class="i"><use href="#i-check"/></svg><span data-t="signin.f2">صور تقدمك بالتاريخ</span></li>
+            <li><svg class="i"><use href="#i-check"/></svg><span data-t="signin.f3">الكوتش بيشوف كل حاجه أول بأول</span></li>
+          </ul>
+        </div>
+        <div class="signin__card card" id="loginCard">
+          <div class="card__b">
+            <h2 data-t="signin.title">تسجيل الدخول</h2>
+            <p class="signin__hint" data-t="signin.hint">بإيميلك وكلمة السر.</p>
+            <div class="field" style="margin-top:16px">
+              <label data-t="signin.email">الإيميل</label>
+              <input class="input input--ltr" type="email" id="authEmail" autocomplete="username" placeholder="you@example.com">
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label data-t="signin.pass">كلمة السر</label>
+              <input class="input input--ltr" type="password" id="authPass" autocomplete="current-password" placeholder="••••••••">
+            </div>
+            <button class="btn btn--go btn--block" id="btnSignIn" style="margin-top:16px;height:40px" data-t="signin.go">دخول</button>
+            <p class="signin__msg" id="authMsg" hidden></p>
+          </div>
+        </div>
+        <div class="signin__card card" id="inviteCard" hidden>
+          <div class="card__b">
+            <h2 data-t="invite.h1">سجل بياناتك</h2>
+            <p class="signin__hint" data-t="invite.lead">الكوتش بعتلك لينك، اكتب بياناتك.</p>
+            <p class="note" id="invName" style="margin:10px 0 0"></p>
+            <div class="field" style="margin-top:14px">
+              <label data-t="invite.name">الاسم</label>
+              <input class="input" type="text" id="invFullName" autocomplete="name">
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label data-t="invite.phone">الموبايل</label>
+              <input class="input input--ltr" type="tel" id="invPhone" inputmode="tel" autocomplete="tel">
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label data-t="invite.email">الإيميل</label>
+              <input class="input input--ltr" type="email" id="invEmail" autocomplete="username">
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label data-t="invite.pass">كلمة السر</label>
+              <input class="input input--ltr" type="password" id="invPass" autocomplete="new-password">
+            </div>
+            <button class="btn btn--go btn--block" id="btnInvite" style="margin-top:16px;height:40px" data-t="invite.btn">سجّل</button>
+            <p class="signin__msg" id="invMsg" hidden></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- coach console ---------- -->
+    <section class="screen" data-screen="coach" id="screen-coach">
+      <div class="coach">
+        <!-- KPI strip -->
+        <div class="kpis">
+          <div class="kpi">
+            <span class="kpi__k" data-t="coach.kTotal">العملاء</span>
+            <b class="kpi__v num" id="kTotal">—</b>
+            <span class="kpi__s" data-t="coach.kTotalSub">مسجلين على الموقع</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi__k" data-t="coach.kToday">سجلوا النهارده</span>
+            <b class="kpi__v num" id="kToday">—</b>
+            <span class="kpi__s" id="kTodaySub">—</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi__k" data-t="coach.kWait">مستنيين موافقة</span>
+            <b class="kpi__v num" id="kWait">—</b>
+            <span class="kpi__s" data-t="coach.kWaitSub">محتاجين قرار منك</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi__k" data-t="coach.kInv">دعوات شغالة</span>
+            <b class="kpi__v num" id="kInv">—</b>
+            <span class="kpi__s" data-t="coach.kInvSub">لينكات لسه مستخدمتش</span>
+          </div>
+          <div class="kpi kpi--acc">
+            <span class="kpi__k" data-t="coach.kAssess">تقييمات وصلت</span>
+            <b class="kpi__v num" id="kAssess">—</b>
+            <span class="kpi__s" data-t="coach.kAssessSub">مستنية مراجعة</span>
+          </div>
+        </div>
+
+        <!-- ledger -->
+        <section class="card ledger">
+          <div class="card__h">
+            <h3 data-t="coach.ledger">دفتر العملاء</h3>
+            <div class="tabs" id="coachTabs" style="border:0;margin-inline-start:6px">
+              <button data-tab="clients" class="is-on"><span data-t="coach.tClients">العملاء</span><span class="count" id="cClients">0</span></button>
+              <button data-tab="pending"><span data-t="coach.tPending">الانتظار</span><span class="count" id="cPending">0</span></button>
+              <button data-tab="invites"><span data-t="coach.tInvites">الدعوات</span><span class="count" id="cInvites">0</span></button>
+              <button data-tab="subs"><span data-t="coach.tSubs">التقييمات</span><span class="count" id="cSubs">0</span></button>
+            </div>
+            <div class="sp"></div>
+            <div class="search">
+              <svg class="i"><use href="#i-search"/></svg>
+              <input id="coachSearch" placeholder="دوّر بالاسم أو الرقم">
+            </div>
+            <button class="btn btn--sm" id="btnInvNew"><svg class="i"><use href="#i-plus"/></svg><span data-t="coach.newInvite">دعوة</span></button>
+          </div>
+          <div class="ledger__head">
+            <span data-t="coach.colName">العميل</span>
+            <span data-t="coach.colLast">آخر تسجيل</span>
+            <span data-t="coach.colWeight">الوزن</span>
+            <span data-t="coach.colState">الحالة</span>
+            <span></span>
+          </div>
+          <div class="ledger__body scroll" id="ledgerBody"></div>
+          <div class="card__f">
+            <svg class="i" style="width:13px;height:13px"><use href="#i-info"/></svg>
+            <span id="ledgerFoot">—</span>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ---------- rendered screens ---------- -->
+    <section class="screen" data-screen="home"><div class="page" id="page-home"></div></section>
+    <section class="screen" data-screen="log"><div class="page" id="page-log"></div></section>
+    <section class="screen" data-screen="photos"><div class="page" id="page-photos"></div></section>
+    <section class="screen" data-screen="plan"><div class="page" id="page-plan"></div></section>
+    <section class="screen" data-screen="client"><div class="page" id="page-client"></div></section>
+    <section class="screen" data-screen="progress"><div class="page" id="page-progress"></div></section>
+    <section class="screen" data-screen="sub"><div class="page" id="page-sub"></div></section>
+    <section class="screen" data-screen="day"><div class="page" id="page-day"></div></section>
+    <section class="screen" data-screen="how"><div class="page" id="page-how"></div></section>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="../demo/supabase-config.js?v=20270108e"></script>
+<script src="../assets/assessment.js?v=20270108e"></script>
+<script src="../demo/data.js?v=20270108e"></script>
+<script src="../demo/data-supabase.js?v=20270108e"></script>
+<script src="app.js?v=20270108e"></script>
+</body>
+</html>
