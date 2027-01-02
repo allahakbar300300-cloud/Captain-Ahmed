@@ -419,4 +419,4 @@ html[dir="ltr"] .dhello__id{padding-inline-end:146px}
 
 .danswers .dsubgroup{margin:6px 0 18px}
 .danswers .danswers__t:first-child{margin-top:0}
-.dmeasure__img{display:block;width:100%;max-width:420px;height:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0 12px;background:var(--bg)}
+.dmeasure__img{display:block;width:100%;max-width:340px;max-height:400px;object-fit:contain;height:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0 12px;background:var(--bg)}
