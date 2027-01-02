@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ay-build" content="20270102w">
+<meta name="ay-build" content="20270102x">
 <script>
 /* GitHub Pages بيخزن الصفحه عشر دقايق، فالمتصفح ممكن يفضل على نسخه قديمه.
    السكربت ده بيسأل السيرفر عن رقم النسخه الحالي، ولو مختلف بيعيد التحميل بعنوان جديد
    عشان يجيب الصفحه والملفات الجديده — مرة واحدة لكل نسخه، عشان ميعملش لوب. */
 (function () {
-  var BUILD = "20270102w";
+  var BUILD = "20270102x";
   window.AY_BUILD = BUILD;
   try {
     var url = "index.html?_=" + Date.now();
@@ -27,8 +27,8 @@
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=20270102w">
-<link rel="stylesheet" href="demo.css?v=20270102w">
+<link rel="stylesheet" href="../assets/style.css?v=20270102x">
+<link rel="stylesheet" href="demo.css?v=20270102x">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -37,6 +37,28 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
   <a class="dbrand" href="#home"><img src="../assets/logo.png" alt="" width="34" height="34"><span>AY Nutrition</span></a>
   <span class="dbadge" data-t="badge"></span>
   <div class="dtools">
+    <div class="dacct" data-hook="acct" hidden>
+      <button class="acct-btn" type="button" data-hook="acctBtn" aria-haspopup="menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        <span class="acct-btn__t" data-hook="acctLabel"></span>
+      </button>
+      <div class="acct-menu" data-hook="acctMenu" role="menu" hidden>
+        <p class="acct-menu__who" data-hook="acctWho"></p>
+        <p class="acct-menu__role" data-hook="acctRole"></p>
+        <button class="acct-item" type="button" data-hook="acctSwitch" role="menuitem">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+          <span data-t="acct.switch"></span>
+        </button>
+        <button class="acct-item acct-item--out" type="button" data-hook="acctOut" role="menuitem">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg>
+          <span data-t="acct.out"></span>
+        </button>
+      </div>
+    </div>
+    <button class="acct-btn acct-btn--in" type="button" data-hook="acctIn" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      <span data-t="acct.in"></span>
+    </button>
     <button class="icon-btn dcoach" type="button" data-hook="coachBtn" hidden aria-label="لوحة المدرب">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21a6 6 0 0 1 12 0"/><path d="M17 11a3 3 0 1 0 0-6"/><path d="M21 21a5 5 0 0 0-4-4.9"/></svg>
       <span class="dcoach__n" data-hook="coachN" hidden>0</span>
@@ -412,10 +434,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20270102w"></script>
-<script src="../assets/assessment.js?v=20270102w"></script>
-<script src="data.js?v=20270102w"></script>
-<script src="data-supabase.js?v=20270102w"></script>
-<script src="demo.js?v=20270102w"></script>
+<script src="supabase-config.js?v=20270102x"></script>
+<script src="../assets/assessment.js?v=20270102x"></script>
+<script src="data.js?v=20270102x"></script>
+<script src="data-supabase.js?v=20270102x"></script>
+<script src="demo.js?v=20270102x"></script>
 </body>
 </html>

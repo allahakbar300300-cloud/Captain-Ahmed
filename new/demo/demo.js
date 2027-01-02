@@ -241,6 +241,11 @@
       authConfirmResend: "لو الرسالة مجتش في دقيقة، اضغط الزرار اللي تحت.",
       "auth.resend": "ابعت رسالة التأكيد تاني",
       authResent: "بعتناها تاني على {email}. شوف الإيميل (وكمان الـSpam).",
+      "acct.in": "تسجيل الدخول",
+      "acct.coach": "مدرب",
+      "acct.client": "عميل",
+      "acct.out": "تسجيل الخروج",
+      "acct.switch": "تبديل الحساب",
       authCoach: "انت داخل كمدرب — هتشوف كل العملاء.",
       authClient: "انت داخل كعميل — هتشوف بياناتك انت بس.",
       noticeSignin: "مفيش حساب مفتوح دلوقتي. سجّل دخول أو اعمل حساب جديد، أو افتح الشاشات بالبيانات الوهمية.",
@@ -480,6 +485,11 @@
       authConfirmResend: "If it has not arrived in a minute, use the button below.",
       "auth.resend": "Send the confirmation email again",
       authResent: "Sent again to {email}. Check the inbox and the spam folder.",
+      "acct.in": "Sign in",
+      "acct.coach": "Coach",
+      "acct.client": "Client",
+      "acct.out": "Sign out",
+      "acct.switch": "Switch account",
       authCoach: "You are signed in as the coach — you see every client.",
       authClient: "You are signed in as a client — you see your own data only.",
       noticeSignin: "No account is open. Sign in or create one, or open the screens with sample data.",
@@ -974,6 +984,74 @@
     if (coachBtn) coachBtn.hidden = !(live && state.coach);
     var who = q('[data-hook="authWho"]');
     if (who) who.textContent = (state.session && state.session.email ? state.session.email + " · " : "") + (state.coach ? S.authCoach : S.authClient);
+    renderAcct();
+  }
+
+  /* ---------- حساب المستخدم في الشريط العلوي ---------- */
+  function closeAcctMenu() {
+    var m = q('[data-hook="acctMenu"]'), b = q('[data-hook="acctBtn"]');
+    if (m) m.hidden = true;
+    if (b) b.setAttribute("aria-expanded", "false");
+  }
+
+  function acctGoSignin() {
+    /* خروج كامل ثم رجوع لشاشة الدخول عشان يدخل حساب تاني من الأول */
+    closeAcctMenu();
+    var done = function () {
+      try { sessionStorage.removeItem("ay-reloaded-for"); } catch (e) {}
+      location.hash = "signin";
+      location.reload();
+    };
+    if (window.AYDataLive && window.AYDataLive.signOut) window.AYDataLive.signOut().then(done, done);
+    else done();
+  }
+
+  function renderAcct() {
+    var box = q('[data-hook="acct"]'), btnIn = q('[data-hook="acctIn"]');
+    if (!box || !btnIn) return;
+    var live = state.mode === "live";
+    var signedIn = !!(state.session && state.session.user);
+    box.hidden = !(live && signedIn);
+    btnIn.hidden = !(live && !signedIn);
+    if (!live) { closeAcctMenu(); return; }
+    if (signedIn) {
+      var email = (state.session && state.session.email) || "";
+      var short = email ? email.split("@")[0] : (state.coach ? S["acct.coach"] || "coach" : "");
+      var lab = q('[data-hook="acctLabel"]'), who = q('[data-hook="acctWho"]'), b = q('[data-hook="acctBtn"]');
+      if (lab) lab.textContent = short || "—";
+      if (who) who.textContent = email || short;
+      var role = q('[data-hook="acctRole"]');
+      if (role) role.textContent = state.coach ? S["acct.coach"] : S["acct.client"];
+      if (b) { b.setAttribute("aria-label", (email || short) + " · " + S["acct.switch"]); b.title = email || short; }
+    } else {
+      closeAcctMenu();
+    }
+  }
+
+  function bindAcct() {
+    var b = q('[data-hook="acctBtn"]'), m = q('[data-hook="acctMenu"]');
+    var btnIn = q('[data-hook="acctIn"]');
+    var out = q('[data-hook="acctOut"]'), sw = q('[data-hook="acctSwitch"]');
+    if (btnIn) btnIn.addEventListener("click", function () {
+      location.hash = "signin";
+      route();
+      var em = q('[data-hook="authEmail"]');
+      if (em) { try { em.focus(); } catch (e) {} }
+    });
+    if (b && m) b.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var open = m.hidden;
+      m.hidden = !open;
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    if (out) out.addEventListener("click", acctGoSignin);
+    if (sw) sw.addEventListener("click", acctGoSignin);
+    document.addEventListener("click", function (ev) {
+      if (!m || m.hidden) return;
+      if (m.contains(ev.target) || (b && b.contains(ev.target))) return;
+      closeAcctMenu();
+    });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeAcctMenu(); });
   }
 
   /* ---------- الدخول الحقيقي ---------- */
@@ -2385,6 +2463,7 @@
   /* ---------- interactions ---------- */
   function init() {
     initChrome();
+    bindAcct();
     initPasswordToggles();
     bindEditToday();
     bindDayAndAdmin();

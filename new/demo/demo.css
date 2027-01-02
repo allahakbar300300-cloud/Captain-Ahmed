@@ -312,3 +312,30 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 .ddanger__acts{display:flex;gap:8px;flex-wrap:wrap}
 .ddanger__acts .btn{flex:1;min-width:120px;margin:0}
 .ddanger .ddanger__conf p.small{margin:0 0 10px;line-height:1.7}
+
+/* ---------- حساب المستخدم في الشريط العلوي ---------- */
+.dacct{position:relative}
+.acct-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border-radius:999px;
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.8rem;font-weight:800;
+  cursor:pointer;max-width:130px}
+.acct-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.acct-btn__t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+.acct-btn--in{max-width:none}
+.acct-btn--in .acct-btn__t{white-space:nowrap}
+.acct-menu{position:absolute;top:calc(100% + 8px);inset-inline-end:0;z-index:60;min-width:248px;max-width:88vw;
+  background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+.acct-menu__who{margin:2px 6px 0;font-size:.74rem;font-weight:700;color:var(--muted);overflow-wrap:anywhere;direction:ltr;text-align:start}
+.acct-menu__role{margin:2px 6px 8px;font-size:.72rem;font-weight:700;color:var(--muted)}
+.acct-item{display:flex;align-items:center;gap:8px;width:100%;padding:10px 8px;border:0;background:none;
+  border-radius:10px;font:inherit;font-size:.9rem;font-weight:700;color:var(--ink);cursor:pointer;text-align:start}
+.acct-item:hover{background:var(--green-soft)}
+.acct-item svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.acct-item--out{color:#c0392b}
+[data-theme="dark"] .acct-menu{box-shadow:0 14px 34px rgba(0,0,0,.55)}
+@media(max-width:480px){
+  .dtools .dcoach{display:none}
+  .dtools{gap:6px}
+  .dbrand span{display:none}
+  .acct-btn{max-width:150px;padding:0 10px;font-size:.78rem}
+  .acct-btn svg{width:16px;height:16px}
+}
