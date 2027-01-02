@@ -185,6 +185,9 @@
       "sub.noPhotos": "التقييم ده مفيش معاه صور.",
       "sub.photoMissing": "الصورة مش موجودة",
       "sub.open": "افتح بالحجم الكامل",
+      "sub.slotEmpty": "لسه ماجاش",
+      "sub.measures": "المقاسات",
+      "sub.photosFor": "صور",
       "coach.last": "آخر تسجيل",
       "coach.edit": "عدّل البيانات",
       "coach.delete": "امسح خالص",
@@ -467,6 +470,9 @@
       "sub.noPhotos": "This assessment has no photos.",
       "sub.photoMissing": "Photo missing",
       "sub.open": "Open full size",
+      "sub.slotEmpty": "Not sent yet",
+      "sub.measures": "Measurements",
+      "sub.photosFor": "Photos",
       "coach.last": "Last check-in",
       "coach.edit": "Edit details",
       "coach.delete": "Delete",
@@ -2199,6 +2205,22 @@
     return out;
   }
 
+  /* فهرس أسئلة التقييم: الترتيب والصياغة زي الفورم الأصلي بالظبط */
+  function assessForm() {
+    var byId = {}, order = [];
+    try {
+      var A = window.ASSESSMENT;
+      if (A && A.steps) A.steps.forEach(function (st) {
+        (st.qs || []).forEach(function (q) {
+          if (!q || !q.id || byId[q.id]) return;
+          byId[q.id] = q;
+          order.push(q.id);
+        });
+      });
+    } catch (e) {}
+    return { byId: byId, order: order };
+  }
+
   function renderSubs() {
     var host = q('[data-hook="subs"]');
     if (!host) return Promise.resolve();
@@ -2254,37 +2276,108 @@
           (lnm ? " · " + S["coach.linked"] + ": " + lnm : "");
       }
       if (ph) {
+        ph.className = "dsubgroups";
         if (!res.photos.length) ph.innerHTML = '<p class="muted small">' + S["sub.noPhotos"] + "</p>";
+        /* كل صورة في مكانها: مجموعة لكل سؤال، وجوه كل مجموعة خانة لكل صورة باسمها */
+        var form = assessForm();
+        var byQ = {};
         res.photos.forEach(function (p) {
-          var cell = document.createElement(p.url ? "a" : "div");
-          cell.className = "dphoto";
-          if (p.url) { cell.href = p.url; cell.target = "_blank"; cell.rel = "noopener"; }
-          function missing() {
-            cell.className = "dphoto dphoto--missing";
-            cell.removeAttribute("href");
-            cell.innerHTML = "<span>" + S["sub.photoMissing"] + "</span>";
+          var k = p.questionId || "—";
+          (byQ[k] = byQ[k] || []).push(p);
+        });
+        var photoQs = form.order.filter(function (id) { return byQ[id] || (form.byId[id] && form.byId[id].type === "photo"); });
+        var known = {};
+        photoQs.forEach(function (id) { known[id] = 1; });
+        var extraQs = Object.keys(byQ).filter(function (id) { return !known[id]; });
+        var seq = photoQs.filter(function (id) { return byQ[id]; }).concat(extraQs);
+        seq.forEach(function (qid) {
+          var q = form.byId[qid] || null;
+          var slots = (q && q.photos) ? q.photos.slice() : [];
+          var mine = (byQ[qid] || []).slice().sort(function (a, b) { return (a.slot || 0) - (b.slot || 0); });
+          var total = Math.max(slots.length, mine.length ? (Math.max.apply(null, mine.map(function (p) { return p.slot || 0; })) + 1) : 0);
+          if (!total) return;
+          var group = document.createElement("div");
+          group.className = "dsubgroup";
+          var head = document.createElement("div");
+          head.className = "dsubgroup__t";
+          head.textContent = q ? q.label : qid;
+          group.appendChild(head);
+          var grid = document.createElement("div");
+          grid.className = "dsubslots";
+          for (var si = 0; si < total; si++) {
+            var p = mine.filter(function (x) { return (x.slot || 0) === si; })[0];
+            var cell = document.createElement(p && p.url ? "a" : "div");
+            cell.className = "dslot" + (p && p.url ? "" : " dslot--empty");
+            if (p && p.url) { cell.href = p.url; cell.target = "_blank"; cell.rel = "noopener"; cell.setAttribute("title", S["sub.open"]); }
+            var cap = document.createElement("span");
+            cap.className = "dslot__tag";
+            cap.textContent = slots[si] || (S["sub.photosFor"] + " " + (si + 1));
+            if (p && p.url) {
+              var im = document.createElement("img");
+              im.src = p.url;
+              im.alt = cap.textContent;
+              im.addEventListener("error", function () {
+                this.parentNode.classList.add("dslot--empty");
+                this.parentNode.removeChild(this);
+              });
+              cell.appendChild(im);
+            } else {
+              var none = document.createElement("span");
+              none.className = "dslot__none";
+              none.textContent = S["sub.slotEmpty"];
+              cell.appendChild(none);
+            }
+            cell.appendChild(cap);
+            grid.appendChild(cell);
           }
-          if (p.url) {
-            var im = document.createElement("img");
-            im.src = p.url;
-            im.alt = "";
-            im.addEventListener("error", missing);
-            cell.appendChild(im);
-          } else {
-            missing();
-          }
-          ph.appendChild(cell);
+          group.appendChild(grid);
+          ph.appendChild(group);
         });
       }
       if (an) {
         var ans = sm.answers || {};
-        Object.keys(ans).forEach(function (k) {
-          if (k.charAt(0) === "_") return;
+        var f2 = assessForm();
+        var empty = function (v) { return v == null || v === "" || (Array.isArray(v) && !v.length); };
+        var keys = f2.order.filter(function (id) { return ans[id] != null; })
+          .concat(Object.keys(ans).filter(function (k) { return f2.order.indexOf(k) < 0 && k.charAt(0) !== "_"; }));
+        keys.forEach(function (k) {
           var v = ans[k];
-          if (v == null || v === "" || (Array.isArray(v) && !v.length)) return;
+          if (empty(v)) return;
+          var q = f2.byId[k] || null;
+          /* سؤال صور: صوره مكانه في الكارت اللي فوق */
+          if (q && q.type === "photo") return;
+          if (q && q.type === "measures") {
+            var opts = (q.options || []).slice();
+            var vals = Array.isArray(v) ? v : [v];
+            var head2 = document.createElement("div");
+            head2.className = "danswers__t";
+            head2.textContent = q.label;
+            an.appendChild(head2);
+            opts.forEach(function (o, i) {
+              var val = vals[i];
+              if (val == null || String(val).trim() === "") return;
+              var r2 = document.createElement("div");
+              r2.className = "danswer danswer--measure";
+              var n2 = document.createElement("div"); n2.className = "dq"; n2.textContent = o;
+              var v2 = document.createElement("div"); v2.className = "da"; v2.textContent = String(val);
+              r2.appendChild(n2); r2.appendChild(v2);
+              an.appendChild(r2);
+            });
+            /* أي رقم زيادة مش في القايمة */
+            vals.slice(opts.length).forEach(function (extra, i2) {
+              if (extra == null || String(extra).trim() === "") return;
+              var r3 = document.createElement("div");
+              r3.className = "danswer danswer--measure";
+              var n3 = document.createElement("div"); n3.className = "dq"; n3.textContent = String(opts.length + i2 + 1);
+              var v3 = document.createElement("div"); v3.className = "da"; v3.textContent = String(extra);
+              r3.appendChild(n3); r3.appendChild(v3);
+              an.appendChild(r3);
+            });
+            return;
+          }
           var row = document.createElement("div");
           row.className = "danswer";
-          var qq = document.createElement("div"); qq.className = "dq"; qq.textContent = qLabel(k);
+          var qq = document.createElement("div"); qq.className = "dq"; qq.textContent = q ? q.label : qLabel(k);
           var aa = document.createElement("div"); aa.className = "da"; aa.textContent = Array.isArray(v) ? v.join(" · ") : String(v);
           row.appendChild(qq); row.appendChild(aa);
           an.appendChild(row);
