@@ -1296,10 +1296,14 @@
     });
 
     /* نقاط كتير = نكتب رقم وتاريخ كل نقطة قد إيه عشان مايتلخبطوش */
-    var labStep = arr.length > 14 ? Math.ceil(arr.length / 12) : 1;
+    /* كل ما النقط تزيد، المسافة بينها بالبكسل تقل: نكتبش تاريخ إلا لو فيه مساحة */
+    var pxPerPt = arr.length > 1 ? plotW / (arr.length - 1) : plotW;
+    var minGap = 34;
+    var labStep = Math.max(1, Math.ceil(minGap / Math.max(pxPerPt, 1)));
     var labIdx = {}, lastI = arr.length - 1;
     for (var li = 0; li < arr.length; li += labStep) labIdx[li] = 1;
-    if (lastI - Math.floor(lastI / labStep) * labStep >= Math.ceil(labStep / 2)) labIdx[lastI] = 1;
+    var prevLab = lastI - (lastI % labStep);
+    if (!labIdx[lastI] && (lastI - prevLab) * pxPerPt >= minGap) labIdx[lastI] = 1;
     var showLab = function (i) { return !!labIdx[i]; };
     pts.forEach(function (p, i) {
       dots += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.2" fill="#8BCB35" stroke="#fff" stroke-width="1.6"/>';
@@ -1552,7 +1556,7 @@
     var perName = homePeriod.mode === "week" ? S["period.week"]
       : homePeriod.mode === "month" ? S["period.month"]
       : homePeriod.mode === "year" ? S["period.year"]
-      : dmy(hpFrom) + " – " + dmy(hpTo);
+      : "\u2066" + dmy(hpFrom) + " – " + dmy(hpTo) + "\u2069";
     setText(q('[data-hook="homeChartTitle"]'), S["period.weight"] + " · " + perName);
     setText(q('[data-hook="waterTrendTitle"]'), S["period.waterShort"] + " · " + perName);
     setText(q('[data-hook="sleepTrendTitle"]'), S["period.sleepShort"] + " · " + perName);
