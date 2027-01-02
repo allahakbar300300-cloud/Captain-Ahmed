@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ay-build" content="20270103m">
+<meta name="ay-build" content="20270103n">
 <script>
 /* GitHub Pages بيخزن الصفحه عشر دقايق، فالمتصفح ممكن يفضل على نسخه قديمه.
    السكربت ده بيسأل السيرفر عن رقم النسخه الحالي، ولو مختلف بيعيد التحميل بعنوان جديد
    عشان يجيب الصفحه والملفات الجديده — مرة واحدة لكل نسخه، عشان ميعملش لوب. */
 (function () {
-  var BUILD = "20270103m";
+  var BUILD = "20270103n";
   window.AY_BUILD = BUILD;
   try {
     var url = "index.html?_=" + Date.now();
@@ -27,8 +27,8 @@
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=20270103m">
-<link rel="stylesheet" href="demo.css?v=20270103m">
+<link rel="stylesheet" href="../assets/style.css?v=20270103n">
+<link rel="stylesheet" href="demo.css?v=20270103n">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -341,8 +341,6 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
       <div class="card dstat"><span data-t="coach.last"></span><b data-hook="cLast">—</b></div>
     </div>
     <div class="card dchartcard"><b data-t="home.chart"></b><div class="dchart" data-hook="cChart"></div></div>
-    <div class="card dchartcard"><b data-hook="cWaterTitle"></b><div class="dchart" data-hook="cWaterChart"></div></div>
-    <div class="card dchartcard"><b data-hook="cSleepTitle"></b><div class="dchart" data-hook="cSleepChart"></div></div>
     <div class="card">
       <b data-t="client.entries"></b>
       <p class="muted small" data-t="client.entriesHint"></p>
@@ -421,6 +419,9 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
         <span data-t="day.edit"></span>
       </button>
     </div>
+    <div class="card dchartcard"><b data-hook="dayWTitle"></b><div class="dchart" data-hook="dayWChart"></div></div>
+    <div class="card dchartcard"><b data-hook="dayWaTitle"></b><div class="dchart" data-hook="dayWaChart"></div></div>
+    <div class="card dchartcard"><b data-hook="daySlTitle"></b><div class="dchart" data-hook="daySlChart"></div></div>
     <div class="card" data-hook="dayEditCard">
       <label class="dlabel" data-t="log.weight"></label>
       <input class="dinput" type="number" step="0.1" inputmode="decimal" data-hook="dayWeight">
@@ -466,10 +467,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20270103m"></script>
-<script src="../assets/assessment.js?v=20270103m"></script>
-<script src="data.js?v=20270103m"></script>
-<script src="data-supabase.js?v=20270103m"></script>
-<script src="demo.js?v=20270103m"></script>
+<script src="supabase-config.js?v=20270103n"></script>
+<script src="../assets/assessment.js?v=20270103n"></script>
+<script src="data.js?v=20270103n"></script>
+<script src="data-supabase.js?v=20270103n"></script>
+<script src="demo.js?v=20270103n"></script>
 </body>
 </html>

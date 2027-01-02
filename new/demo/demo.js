@@ -2322,16 +2322,7 @@
       var cDates = cks.map(function (x) { return x.date; });
       var cPick = function (d) { location.hash = "day/" + d; route(); };
       chart(q('[data-hook="cChart"]'), w, { labels: cDates, onPick: cPick });
-      /* رسمة الماء ورسمة النوم بنفس شكل رسمة الوزن */
-      var cwu = waterUnit();
-      setText(q('[data-hook="cWaterTitle"]'), S["trend.water"] + " (" + S[cwu.key] + ")");
-      setText(q('[data-hook="cSleepTitle"]'), S["trend.sleep"]);
-      chart(q('[data-hook="cWaterChart"]'), cks.map(function (x) {
-        var ml = x.waterMl != null ? x.waterMl : (Number(x.waterCups) || 0) * 250;
-        return mlToUnit(ml, cwu);
-      }), { labels: cDates, onPick: cPick, title: S["trend.water"] });
-      chart(q('[data-hook="cSleepChart"]'), cks.map(function (x) { return Number(x.sleepHours) || 0; }),
-        { labels: cDates, onPick: cPick, title: S["trend.sleep"] });
+
       photoGrid(q('[data-hook="cPhotos"]'), ph, state.mode === "live" ? deletePhotoHandler : null);
 
       /* بيانات العميل قابلة للتعديل من هنا */
@@ -2395,6 +2386,22 @@
 
     var mine = (photos || []).filter(function (x) { return String(x.takenAt || "").slice(0, 10) === dayDate; });
     photoGrid(q('[data-hook="dayPhotos"]'), mine, (readOnly || state.mode !== "live") ? null : deletePhotoHandler);
+
+    /* تلات رسومات مع بعض: الوزن والماء والنوم */
+    var dDates = (cks || []).map(function (x) { return x.date; }).filter(Boolean);
+    var dPick = function (d) { location.hash = "day/" + d; route(); };
+    var dUnit = waterUnit();
+    setText(q('[data-hook="dayWTitle"]'), S["home.chart"]);
+    setText(q('[data-hook="dayWaTitle"]'), S["trend.water"] + " (" + S[dUnit.key] + ")");
+    setText(q('[data-hook="daySlTitle"]'), S["trend.sleep"]);
+    chart(q('[data-hook="dayWChart"]'), (cks || []).map(function (x) { return Number(x.weightKg) || 0; }),
+      { labels: dDates, onPick: dPick, title: S["home.chart"] });
+    chart(q('[data-hook="dayWaChart"]'), (cks || []).map(function (x) {
+      var ml = x.waterMl != null ? x.waterMl : (Number(x.waterCups) || 0) * 250;
+      return mlToUnit(ml, dUnit);
+    }), { labels: dDates, onPick: dPick, title: S["trend.water"] });
+    chart(q('[data-hook="daySlChart"]'), (cks || []).map(function (x) { return Number(x.sleepHours) || 0; }),
+      { labels: dDates, onPick: dPick, title: S["trend.sleep"] });
 
     /* تنقل بين الأيام المسجلة */
     var dates = (cks || []).map(function (x) { return x.date; }).filter(Boolean).sort();
