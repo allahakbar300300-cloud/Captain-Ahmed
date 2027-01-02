@@ -1295,8 +1295,18 @@
         '<text x="' + (padL - 6) + '" y="' + (parseFloat(y) + 3.2).toFixed(1) + '" font-size="9" fill="currentColor" fill-opacity=".55" text-anchor="end">' + fmt(v) + "</text>";
     });
 
+    /* نقاط كتير = نكتب رقم وتاريخ كل نقطة قد إيه عشان مايتلخبطوش */
+    var labStep = arr.length > 14 ? Math.ceil(arr.length / 12) : 1;
+    var showLab = function (i) { return i === 0 || i === arr.length - 1 || i % labStep === 0; };
     pts.forEach(function (p, i) {
       dots += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.2" fill="#8BCB35" stroke="#fff" stroke-width="1.6"/>';
+      if (!showLab(i)) {
+        if (onPick) {
+          dots += '<circle class="cpt" data-i="' + i + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) +
+            '" r="14" fill="transparent" style="cursor:pointer"><title>' + (labels[i] || "") + " · " + fmt(arr[i]) + "</title></circle>";
+        }
+        return;
+      }
       /* الرقم مكتوب جنب النقطة نفسها */
       var flip = (p[0] - lastLabX) < 26;
       var vy = flip ? p[1] + 15 : p[1] - 9;
