@@ -2478,6 +2478,11 @@
     }
 
     /* المدرب بيضيف صورة للعميل من جوه ملفه */
+    var cPhotoBtn = q('[data-hook="cPhotoBtn"]');
+    if (cPhotoBtn && cPhotoBtn.getAttribute("data-bound") !== "1") {
+      cPhotoBtn.setAttribute("data-bound", "1");
+      cPhotoBtn.addEventListener("click", function () { var i = q('[data-hook="cPhotoAdd"]'); if (i) i.click(); });
+    }
     var cPhotoAdd = q('[data-hook="cPhotoAdd"]');
     if (cPhotoAdd && cPhotoAdd.getAttribute("data-bound") !== "1") {
       cPhotoAdd.setAttribute("data-bound", "1");
