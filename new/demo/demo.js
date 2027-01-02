@@ -244,6 +244,7 @@
       "acct.in": "تسجيل الدخول",
       "acct.coach": "مدرب",
       "avatar.saving": "بنرفع الصورة…",
+      "save.blocked": "البيانات ماتحفظتش:",
       "avatar.saved": "صورة العميل اتغيرت.",
       "avatar.failed": "الصورة ماترفعتش:",
       "acct.client": "عميل",
@@ -491,6 +492,7 @@
       "acct.in": "Sign in",
       "acct.coach": "Coach",
       "avatar.saving": "Uploading the photo…",
+      "save.blocked": "The data was not saved:",
       "avatar.saved": "Client photo updated.",
       "avatar.failed": "The photo was not uploaded:",
       "acct.client": "Client",
@@ -1795,7 +1797,8 @@
       '<label class="dlabel">' + S["client.phone"] + '</label>' +
       '<input class="dinput" type="tel" inputmode="tel" data-e="phone">' +
       '<div class="invacts"><button type="button" class="btn" data-e="save">' + S["client.save"] + '</button>' +
-      '<button type="button" class="btn btn--ghost" data-e="cancel">' + S.cancel + '</button></div>';
+      '<button type="button" class="btn btn--ghost" data-e="cancel">' + S.cancel + '</button></div>' +
+      '<p class="note" data-e="msg" hidden></p>';
     row.parentNode.insertBefore(box, row.nextSibling);
     box.querySelector('[data-e="name"]').value = r.name || "";
     box.querySelector('[data-e="phone"]').value = r.phone || "";
@@ -1851,8 +1854,10 @@
       '<input class="dinput" type="date" data-e="date">' +
       '<label class="dlabel">' + S["log.weight"] + '</label>' +
       '<input class="dinput" type="number" step="0.1" inputmode="decimal" data-e="weight">' +
-      '<label class="dlabel">' + S["client.waterMl"] + '</label>' +
-      '<input class="dinput" type="number" step="50" inputmode="numeric" data-e="water">' +
+      '<label class="dlabel">' + S["log.water"] + '</label>' +
+      '<div class="dwater"><input class="dinput dwater__val" type="number" step="0.1" min="0" inputmode="decimal" data-e="water">' +
+      '<div class="dwater__units" data-e="waterUnits"></div></div>' +
+      '<p class="dwater__err" data-e="waterErr" role="alert" hidden></p>' +
       '<label class="dlabel">' + S["log.sleep"] + '</label>' +
       '<input class="dinput" type="number" step="0.5" inputmode="decimal" data-e="sleep">' +
       '<label class="dlabel">' + S["client.note"] + '</label>' +
@@ -1863,18 +1868,52 @@
     var rowMl = x.waterMl != null ? x.waterMl : (Number(x.waterCups) || 0) * 250;
     box.querySelector('[data-e="date"]').value = x.date || "";
     box.querySelector('[data-e="weight"]').value = x.weightKg != null ? x.weightKg : "";
-    box.querySelector('[data-e="water"]').value = rowMl;
+    box.setAttribute("data-ml", String(rowMl || 0));
+    box.querySelector('[data-e="water"]').value = rowMl ? mlToUnit(rowMl, waterUnit()) : "";
+    renderWaterUnits(box.querySelector('[data-e="waterUnits"]'), function () {
+      var ml = Number(box.getAttribute("data-ml")) || 0;
+      box.querySelector('[data-e="water"]').value = ml ? mlToUnit(ml, waterUnit()) : "";
+      var err = box.querySelector('[data-e="waterErr"]');
+      if (err) err.hidden = true;
+    });
+    var wIn = box.querySelector('[data-e="water"]');
+    wIn.addEventListener("input", function () {
+      var err = box.querySelector('[data-e="waterErr"]');
+      if (err) err.hidden = true;
+    });
     box.querySelector('[data-e="sleep"]').value = x.sleepHours != null ? x.sleepHours : "";
     box.querySelector('[data-e="note"]').value = x.note || "";
     box.querySelector('[data-e="cancel"]').addEventListener("click", function () { box.parentNode && box.parentNode.removeChild(box); });
     box.querySelector('[data-e="save"]').addEventListener("click", function (ev) {
       var btn = ev.currentTarget;
+      var msg = box.querySelector('[data-e="msg"]');
+      if (msg) msg.hidden = true;
+      /* الماء بالوحدة اللي اختارها، وبيتحفظ مللي في قاعدة البيانات */
+      var wVal = box.querySelector('[data-e="water"]').value;
+      var u = waterUnit();
+      var amountMl = 0;
+      if (String(wVal).trim() !== "") {
+        var wc = validateWater(wVal, u.k);
+        if (!wc.valid) {
+          var eBox = box.querySelector('[data-e="waterErr"]');
+          if (eBox) {
+            eBox.hidden = false;
+            eBox.textContent = wc.code === "range"
+              ? S["water.errRange"].replace("{min}", wc.min).replace("{max}", wc.max).replace("{unit}", S[u.key])
+              : wc.code === "step"
+                ? S["water.errStep"].replace("{step}", wc.step).replace("{nearest}", wc.nearest).replace("{unit}", S[u.key])
+                : S["water.errInvalid"];
+          }
+          return;
+        }
+        amountMl = wc.amountMl;
+      }
       btn.disabled = true;
       var newDate = box.querySelector('[data-e="date"]').value || x.date;
       var data = {
         date: newDate,
         weightKg: parseFloat(box.querySelector('[data-e="weight"]').value),
-        waterMl: Math.max(0, Math.round(Number(box.querySelector('[data-e="water"]').value) || 0)),
+        waterMl: amountMl,
         sleepHours: parseFloat(box.querySelector('[data-e="sleep"]').value) || 0,
         note: (box.querySelector('[data-e="note"]').value || "").trim()
       };
@@ -1887,7 +1926,14 @@
       }).then(function () {
         box.parentNode && box.parentNode.removeChild(box);
         renderClient();
-      }, function () { btn.disabled = false; });
+      }, function (err) {
+        btn.disabled = false;
+        var m2 = box.querySelector('[data-e="msg"]');
+        if (m2) {
+          m2.hidden = false;
+          m2.textContent = (S["save.blocked"] || "") + " " + ((err && err.message) || "");
+        }
+      });
     });
   }
 
