@@ -2300,7 +2300,12 @@
           group.className = "dsubgroup";
           var head = document.createElement("div");
           head.className = "dsubgroup__t";
-          head.textContent = q ? q.label : qid;
+          /* عنوان قصير مقروء، والنص الكامل في العنوان اللي بيظهر بالضغط المطول */
+          var full = q ? String(q.label || qid) : qid;
+          var shortT = full.split("(")[0].split("（")[0].trim();
+          if (shortT.length > 58) shortT = shortT.slice(0, 55).trim() + "…";
+          head.textContent = shortT || full;
+          head.setAttribute("title", full);
           group.appendChild(head);
           var grid = document.createElement("div");
           grid.className = "dsubslots";
