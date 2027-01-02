@@ -55,6 +55,8 @@
       "photos.unitCup": "كوب",
       "photos.unitG": "جرام",
       "water.now": "الماء",
+      "water.err": "الرقم ده مش مناسب للوحدة اللي اخترتها — في {unit} اليوم من {min} لـ {max} بس",
+      "water.pick": "اختار الوحدة",
       "photos.compare": "المقارنة",
       "photos.first": "أول صورة",
       "photos.last": "آخر صورة",
@@ -237,6 +239,8 @@
       "photos.unitCup": "cup",
       "photos.unitG": "g",
       "water.now": "Water",
+      "water.err": "That number does not fit the unit you picked — a day is between {min} and {max} {unit}",
+      "water.pick": "Choose the unit",
       "photos.compare": "Compare",
       "photos.first": "First photo",
       "photos.last": "Latest photo",
@@ -417,15 +421,16 @@
   var selectedClientId = null;
 
   /* الماء بأي وحدة: بنحسبه بالملي جوه، وبينعرض بالوحدة اللي هو اختارها */
+  /* اللتر الأول، وبعده باقي الوحدات — واللتر هو الافتراضي */
   var WATER_UNITS = [
-    { k: "ml", ml: 1, key: "photos.unitMl" },
-    { k: "l", ml: 1000, key: "photos.unitL" },
-    { k: "cup", ml: 250, key: "photos.unitCup" },
-    { k: "g", ml: 1, key: "photos.unitG" }
+    { k: "l", ml: 1000, key: "photos.unitL", min: 0.1, max: 6 },
+    { k: "ml", ml: 1, key: "photos.unitMl", min: 100, max: 6000 },
+    { k: "cup", ml: 250, key: "photos.unitCup", min: 0.5, max: 24 },
+    { k: "g", ml: 1, key: "photos.unitG", min: 100, max: 6000 }
   ];
   function waterUnit() {
-    var k = "ml";
-    try { k = localStorage.getItem("ay-water-unit") || "ml"; } catch (e) {}
+    var k = "l";
+    try { k = localStorage.getItem("ay-water-unit") || "l"; } catch (e) {}
     for (var i = 0; i < WATER_UNITS.length; i++) if (WATER_UNITS[i].k === k) return WATER_UNITS[i];
     return WATER_UNITS[0];
   }
@@ -436,19 +441,82 @@
     var u = waterUnit();
     return mlToUnit(ml, u) + " " + S[u.key];
   }
+  /* خانة الوحدة: زرار واحد بيفتح قايمة، مش أربع اختيارات جنب بعض */
   function renderWaterUnits(host, onPick) {
     if (!host) return;
     var u = waterUnit();
     host.innerHTML = "";
+    var wrap = document.createElement("div");
+    wrap.className = "dunit";
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dunit__btn";
+    btn.setAttribute("aria-haspopup", "listbox");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", S["water.pick"]);
+    btn.innerHTML = '<span>' + S[u.key] + '</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
+
+    var menu = document.createElement("div");
+    menu.className = "dunit__menu";
+    menu.setAttribute("role", "listbox");
+    menu.hidden = true;
+
     WATER_UNITS.forEach(function (x) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "du" + (x.k === u.k ? " is-on" : "");
-      b.textContent = S[x.key];
-      b.setAttribute("aria-pressed", x.k === u.k ? "true" : "false");
-      b.addEventListener("click", function () { setWaterUnit(x.k); onPick(); });
-      host.appendChild(b);
+      var o = document.createElement("button");
+      o.type = "button";
+      o.className = "dunit__opt" + (x.k === u.k ? " is-on" : "");
+      o.setAttribute("role", "option");
+      o.setAttribute("aria-selected", x.k === u.k ? "true" : "false");
+      o.textContent = S[x.key];
+      o.addEventListener("click", function () {
+        setWaterUnit(x.k);
+        menu.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
+        onPick();
+      });
+      menu.appendChild(o);
     });
+
+    btn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var open = menu.hidden;
+      menu.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    host.appendChild(wrap);
+
+    if (!document.__ayUnitOutside) {
+      document.__ayUnitOutside = true;
+      document.addEventListener("click", function () {
+        qa(".dunit__menu").forEach(function (m) { m.hidden = true; });
+        qa(".dunit__btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+      });
+    }
+  }
+
+  /* الرقم لازم يناسب الوحدة: لو مش مناسب بنقول له ومبنحفظش */
+  function waterMlFromInput(hook) {
+    var raw = parseFloat((q('[data-hook="' + hook + '"]') || {}).value);
+    if (isNaN(raw) || raw <= 0) return 0;
+    return unitToMl(raw, waterUnit());
+  }
+  function waterCheck(hook, errHook) {
+    var raw = parseFloat((q('[data-hook="' + hook + '"]') || {}).value);
+    var box = q('[data-hook="' + errHook + '"]');
+    var u = waterUnit();
+    var bad = false;
+    if (!isNaN(raw) && raw > 0) {
+      var ml = unitToMl(raw, u);
+      bad = ml < 100 || ml > 6000;
+    }
+    if (box) {
+      box.hidden = !bad;
+      if (bad) box.textContent = S["water.err"].replace("{unit}", S[u.key]).replace("{min}", u.min).replace("{max}", u.max);
+    }
+    return !bad;
   }
 
   /* تاريخ النهاردة بتوقيت الجهاز نفسه — toISOString بيحسب UTC، وبعد نص الليل في مصر
@@ -1421,6 +1489,16 @@
       });
     });
 
+    [["inWaterVal", "waterErr"], ["dayWaterVal", "dayWaterErr"]].forEach(function (pair) {
+      var inp = q('[data-hook="' + pair[0] + '"]');
+      if (!inp || inp.getAttribute("data-vbound") === "1") return;
+      inp.setAttribute("data-vbound", "1");
+      inp.addEventListener("input", function () {
+        var box = q('[data-hook="' + pair[1] + '"]');
+        if (box) box.hidden = true;
+      });
+    });
+
     var daySave = q('[data-hook="daySave"]');
     if (daySave && daySave.getAttribute("data-bound") !== "1") {
       daySave.setAttribute("data-bound", "1");
@@ -1429,8 +1507,8 @@
         var sl = parseFloat((q('[data-hook="daySleep"]') || {}).value);
         var nt = (q('[data-hook="dayNote"]') || {}).value || "";
         daySave.disabled = true;
-        var dRaw = parseFloat((q('[data-hook="dayWaterVal"]') || {}).value);
-        var dMl = unitToMl(isNaN(dRaw) ? 0 : dRaw, waterUnit());
+        if (!waterCheck("dayWaterVal", "dayWaterErr")) { daySave.disabled = false; return; }
+        var dMl = waterMlFromInput("dayWaterVal");
         window.AYData.addCheckin(null, {
           date: dayDate, weightKg: isNaN(w) ? 0 : w, waterMl: dMl, waterCups: Math.round(dMl / 250),
           sleepHours: isNaN(sl) ? 0 : sl, note: nt.trim()
@@ -1671,8 +1749,8 @@
         var done = function (okFlag) {
           if (note) { note.hidden = false; note.textContent = okFlag ? (already ? S["log.savedEdit"] : S["log.saved"]) : S.notSaved; }
         };
-        var wRaw = parseFloat((q('[data-hook="inWaterVal"]') || {}).value);
-        var mlNow = unitToMl(isNaN(wRaw) ? 0 : wRaw, waterUnit());
+        if (!waterCheck("inWaterVal", "waterErr")) { save.disabled = false; return; }
+        var mlNow = waterMlFromInput("inWaterVal");
         window.AYData.addCheckin(null, {
           weightKg: isNaN(wv) ? (state.checkins.length ? state.checkins[state.checkins.length - 1].weightKg : 0) : wv,
           waterMl: mlNow, waterCups: Math.round(mlNow / 250), sleepHours: isNaN(sv) ? 0 : sv,
