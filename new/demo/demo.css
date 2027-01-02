@@ -378,3 +378,13 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 .dperiod__custom{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}
 .dperiod__f{flex:1 1 140px;display:flex;flex-direction:column;gap:6px;font-size:.78rem;font-weight:700;color:var(--muted)}
 .dperiod__f .dinput{padding:9px 12px;font-size:.9rem}
+
+/* زرار تقييم العميل في كارت العميل */
+.dhello{position:relative}
+.dhello__assess{position:absolute;top:10px;inset-inline-end:10px;width:42px;height:42px;border-radius:13px;
+  border:1px solid var(--line);background:var(--green-soft);color:var(--forest);display:grid;place-items:center;
+  cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.dhello__assess svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dhello__assess:disabled{opacity:.4;cursor:default}
+.dhello__assess:active:not(:disabled){transform:scale(.96)}
+[data-theme="dark"] .dhello__assess{color:var(--green)}

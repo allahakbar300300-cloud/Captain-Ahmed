@@ -2306,6 +2306,14 @@
       renderClientPending(c);
 
       /* تقييم العميل جوه ملفه: زرار بيفتحه، وزرار مسح لو عايز يشيله */
+      /* تقييم العميل من زرار في كارت العميل فوق */
+      var mineA = subsAll.filter(function (x) { return x.client_id === id; });
+      state.clientAssessId = mineA.length ? mineA[0].id : null;
+      var aBtn0 = q('[data-hook="cAssessBtn"]');
+      if (aBtn0) {
+        aBtn0.disabled = !state.clientAssessId;
+        aBtn0.title = state.clientAssessId ? S["sub.openOne"] : S["sub.none"];
+      }
       var ahost = q('[data-hook="cAssess"]');
       if (ahost) {
         ahost.innerHTML = "";
@@ -2656,6 +2664,15 @@
         renderDay(dayDate);
       });
     });
+    var aBtn = q('[data-hook="cAssessBtn"]');
+    if (aBtn && aBtn.getAttribute("data-bound") !== "1") {
+      aBtn.setAttribute("data-bound", "1");
+      aBtn.addEventListener("click", function () {
+        if (!state.clientAssessId) return;
+        location.hash = "sub/" + state.clientAssessId;
+        route();
+      });
+    }
     var dEditBtn = q('[data-hook="dayEditBtn"]');
     if (dEditBtn && dEditBtn.getAttribute("data-bound") !== "1") {
       dEditBtn.setAttribute("data-bound", "1");
