@@ -373,7 +373,3 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
 
 /* رقم النقطة على الرسم */
 .cval{paint-order:stroke;stroke:var(--bg);stroke-width:2.8px;stroke-linejoin:round;pointer-events:none}
-
-/* بيانات العميل والتقييم جنب بعض على الشاشات الكبيرة */
-.dduo{display:grid;gap:12px}
-@media(min-width:680px){.dduo{grid-template-columns:1fr 1fr;align-items:start}}
