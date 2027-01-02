@@ -156,6 +156,13 @@
       "coach.deleteAsk": "متأكد إنك عايز تمسح {name} خالص؟ ده بيمسح سجلاته وصوره.",
       "coach.deleteYes": "امسح خالص",
       "del.blocked": "قاعدة البيانات رفضت المسح، فمفيش حاجة اتشالت. شغّل صفحة صلاحيات المسح مرة واحدة وجرب تاني.",
+      "coach.hide": "اخفي من القوايم",
+      "coach.hideAsk": "تخفي {name} من القوايم؟ مش هيتمسح، وتقدر ترجعه من المخفي.",
+      "coach.hidden": "المخفي",
+      "coach.restore": "رجّع",
+      "coach.hiddenEmpty": "مفيش حاجة مخفية.",
+      "coach.backList": "رجوع للقايمة",
+      "coach.hideInvite": "اخفي الدعوة",
       "del.fix": "افتح صفحة صلاحيات المسح",
       "del.blockedShort": "مفيش حاجة اتشالت — صلاحية المسح ناقصة.",
       "build": "نسخة الموقع",
@@ -387,6 +394,13 @@
       "coach.deleteAsk": "Delete {name} completely? This removes their entries and photos.",
       "coach.deleteYes": "Delete",
       "del.blocked": "The database refused the delete, so nothing was removed. Run the delete-permissions page once and try again.",
+      "coach.hide": "Hide from the lists",
+      "coach.hideAsk": "Hide {name} from the lists? Nothing is deleted, and you can bring it back from Hidden.",
+      "coach.hidden": "Hidden",
+      "coach.restore": "Restore",
+      "coach.hiddenEmpty": "Nothing is hidden.",
+      "coach.backList": "Back to the list",
+      "coach.hideInvite": "Hide this invite",
       "del.fix": "Open the delete-permissions page",
       "del.blockedShort": "Nothing was deleted - the delete permission is missing.",
       "build": "Site build",
@@ -514,8 +528,10 @@
   var state = { client: null, checkins: [], photos: [], plan: null, clients: [], summary: { totalClients: 0, checkinsToday: 0 }, cur: null, water: 0, waterMl: 0, dayWaterMl: 0, cmpA: null, cmpB: null, subs: [], sub: null, invite: null, inviteState: "", approved: true, mode: "demo", session: null, coach: false };
   var selectedClientId = null;
   var editFocus = false;
+  var showHiddenClients = false;
+  var showHiddenInvites = false;
   /* رقم النسخة اللي شغالة فعلا في المتصفح — بيتعرض في لوحة المدرب عشان نتأكد إنه على آخر نسخة */
-  var BUILD = window.AY_BUILD || "20270102t";
+  var BUILD = window.AY_BUILD || "20270102u";
 
   /* الماء بأي وحدة: بنحسبه بالملي جوه، وبينعرض بالوحدة اللي هو اختارها */
   /* إعدادات الماء اللي أحمد كتبها بنفسه — المدى والخطوة والتحذير */
@@ -826,8 +842,16 @@
     if (state.mode !== "live" || !state.coach) { host.innerHTML = ""; return Promise.resolve(); }
     return window.AYDataLive.listInvites().then(function (rows) {
       host.innerHTML = "";
-      if (!rows.length) { host.innerHTML = '<p class="muted small">' + S["coach.noInvites"] + "</p>"; return; }
-      rows.forEach(function (r) {
+      rows = rows || [];
+      var hiddenInv = rows.filter(function (r) { return r.revoked; });
+      var shownInv = rows.filter(function (r) { return showHiddenInvites ? r.revoked : !r.revoked; });
+      var tog = q('[data-hook="hiddenInvToggle"]');
+      if (tog) {
+        tog.hidden = !hiddenInv.length && !showHiddenInvites;
+        tog.textContent = showHiddenInvites ? S["coach.backList"] : (S["coach.hidden"] + " (" + hiddenInv.length + ")");
+      }
+      if (!shownInv.length) { host.innerHTML = '<p class="muted small">' + (showHiddenInvites ? S["coach.hiddenEmpty"] : S["coach.noInvites"]) + "</p>"; return; }
+      shownInv.forEach(function (r) {
         var used = !!r.used_at, exp = new Date(r.expires_at) < new Date();
         var stt = r.revoked ? S["coach.invRevoked"] : used ? S["coach.invUsed"] : exp ? S["coach.invExpired"] : S["coach.invUnused"];
         var url = location.origin + location.pathname + "?invite=" + r.token;
@@ -846,7 +870,24 @@
                 renderInvites();
               }, function (err) { deleteFailed(box, err); });
             });
-          }
+          },
+          showHiddenInvites
+            ? function () {
+                window.AYDataLive.setInviteRevoked(r.token, false).then(function () { showHiddenInvites = false; renderInvites(); },
+                  function (err) { coachNotice((err && err.message) || S["del.blockedShort"]); });
+              }
+            : function () {
+                askHide(row, (r.label || r.phone || S["coach.invites"]), function (box) {
+                  window.AYDataLive.setInviteRevoked(r.token, true).then(function () {
+                    if (box.parentNode) box.parentNode.removeChild(box);
+                    renderInvites();
+                  }, function (err) {
+                    if (box.parentNode) box.parentNode.removeChild(box);
+                    coachNotice((err && err.message) || S["del.blockedShort"]);
+                  });
+                });
+              },
+          showHiddenInvites ? "restore" : null
         ));
         if (!used && !r.revoked) {
           var cp = document.createElement("button");
@@ -1416,7 +1457,7 @@
   }
 
   /* أزرار صغيرة جوه أي صف: تعديل ومسح */
-  function rowActions(onEdit, onDelete) {
+  function rowActions(onEdit, onDelete, onHide, hideIcon) {
     var box = document.createElement("div");
     box.className = "drowacts";
     if (onEdit) {
@@ -1426,6 +1467,16 @@
       e.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
       e.addEventListener("click", onEdit);
       box.appendChild(e);
+    }
+    if (onHide) {
+      var h = document.createElement("button");
+      h.type = "button"; h.className = "diconbtn";
+      h.title = S["coach.hide"]; h.setAttribute("aria-label", S["coach.hide"]);
+      h.innerHTML = hideIcon === "restore"
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.3 4.1"/><path d="M6.2 6.4A16.6 16.6 0 0 0 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.3-.9"/></svg>';
+      h.addEventListener("click", onHide);
+      box.appendChild(h);
     }
     if (onDelete) {
       var d = document.createElement("button");
@@ -1439,6 +1490,28 @@
   }
 
   /* تأكيد المسح جوه القايمة نفسها */
+  function askHide(host, name, onYes) {
+    var old = q(".dconfirm--row");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = document.createElement("div");
+    box.className = "dconfirm dconfirm--row";
+    var p2 = document.createElement("p");
+    p2.className = "small";
+    p2.textContent = S["coach.hideAsk"].replace("{name}", name || "");
+    var yes = document.createElement("button");
+    yes.type = "button"; yes.className = "btn"; yes.textContent = S["coach.hide"];
+    var no = document.createElement("button");
+    no.type = "button"; no.className = "btn btn--ghost"; no.textContent = S.cancel;
+    no.addEventListener("click", function () { if (box.parentNode) box.parentNode.removeChild(box); });
+    yes.addEventListener("click", function () { yes.disabled = true; no.disabled = true; onYes(box); });
+    var acts = document.createElement("div");
+    acts.className = "invacts";
+    acts.appendChild(yes); acts.appendChild(no);
+    box.appendChild(p2); box.appendChild(acts);
+    host.parentNode.insertBefore(box, host.nextSibling);
+    return box;
+  }
+
   function askDelete(host, name, onYes) {
     var old = q(".dconfirm--row");
     if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -1710,9 +1783,11 @@
       }
       return Promise.resolve();
     }
-    return Promise.all([window.AYData.coachSummary(), window.AYData.listClients()]).then(function (res) {
+    return Promise.all([window.AYData.coachSummary(), window.AYData.listClients(true)]).then(function (res) {
       state.summary = res[0];
-      state.clients = res[1];
+      var allClients = res[1] || [];
+      state.hiddenClients = allClients.filter(function (c) { return c.status === "archived"; });
+      state.clients = allClients.filter(function (c) { return c.status !== "archived"; });
       setText(q('[data-hook="coachTotal"]'), state.summary.totalClients);
       setText(q('[data-hook="coachToday"]'), state.summary.checkinsToday);
       var list = q('[data-hook="clients"]');
@@ -1721,7 +1796,16 @@
       renderSubs();
       renderInvites();
       renderPendingList();
-      state.clients.forEach(function (c) {
+      var tog = q('[data-hook="hiddenToggle"]');
+      if (tog) {
+        tog.hidden = !state.hiddenClients.length && !showHiddenClients;
+        tog.textContent = showHiddenClients ? S["coach.backList"] : (S["coach.hidden"] + " (" + state.hiddenClients.length + ")");
+      }
+      var rowsToShow = showHiddenClients ? state.hiddenClients : state.clients;
+      if (!rowsToShow.length) {
+        list.innerHTML = '<p class="muted small">' + (showHiddenClients ? S["coach.hiddenEmpty"] : "") + "</p>";
+      }
+      rowsToShow.forEach(function (c) {
         var wrap = document.createElement("div");
         wrap.className = "dclientrow";
         var b = document.createElement("button");
@@ -1736,8 +1820,8 @@
         b.addEventListener("click", function () { selectedClientId = c.id; location.hash = "client"; });
         wrap.appendChild(b);
         wrap.appendChild(rowActions(
-          function () { selectedClientId = c.id; editFocus = true; location.hash = "client"; route(); },
-          function () {
+          showHiddenClients ? null : function () { selectedClientId = c.id; editFocus = true; location.hash = "client"; route(); },
+          showHiddenClients ? null : function () {
             askDelete(wrap, c.name, function (box) {
               window.AYDataLive.deleteClient(c.id).then(function (res) {
                 if (box.parentNode) box.parentNode.removeChild(box);
@@ -1745,7 +1829,24 @@
                 renderCoach();
               }, function (err) { deleteFailed(box, err); });
             });
-          }
+          },
+          showHiddenClients
+            ? function () {
+                window.AYDataLive.updateClient(c.id, { status: "active" }).then(function () { showHiddenClients = false; renderCoach(); },
+                  function (err) { coachNotice((err && err.message) || S["del.blockedShort"]); });
+              }
+            : function () {
+                askHide(wrap, c.name, function (box) {
+                  window.AYDataLive.updateClient(c.id, { status: "archived" }).then(function () {
+                    if (box.parentNode) box.parentNode.removeChild(box);
+                    renderCoach();
+                  }, function (err) {
+                    if (box.parentNode) box.parentNode.removeChild(box);
+                    coachNotice((err && err.message) || S["del.blockedShort"]);
+                  });
+                });
+              },
+          showHiddenClients ? "restore" : null
         ));
         if (pending) wrap.appendChild(approveButton(c.id, function () { renderCoach(); renderPendingList(); }));
         list.appendChild(wrap);
@@ -1760,6 +1861,16 @@
   }
 
   function bindCoachTabs() {
+    var t1 = q('[data-hook="hiddenToggle"]');
+    if (t1 && t1.getAttribute("data-bound") !== "1") {
+      t1.setAttribute("data-bound", "1");
+      t1.addEventListener("click", function () { showHiddenClients = !showHiddenClients; renderCoach(); });
+    }
+    var t2 = q('[data-hook="hiddenInvToggle"]');
+    if (t2 && t2.getAttribute("data-bound") !== "1") {
+      t2.setAttribute("data-bound", "1");
+      t2.addEventListener("click", function () { showHiddenInvites = !showHiddenInvites; renderInvites(); });
+    }
     qa("[data-coach-tab]").forEach(function (b) {
       if (b.getAttribute("data-bound") === "1") return;
       b.setAttribute("data-bound", "1");

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ay-build" content="20270102t">
+<meta name="ay-build" content="20270102u">
 <script>
 /* GitHub Pages بيخزن الصفحه عشر دقايق، فالمتصفح ممكن يفضل على نسخه قديمه.
    السكربت ده بيسأل السيرفر عن رقم النسخه الحالي، ولو مختلف بيعيد التحميل بعنوان جديد
    عشان يجيب الصفحه والملفات الجديده — مرة واحدة لكل نسخه، عشان ميعملش لوب. */
 (function () {
-  var BUILD = "20270102t";
+  var BUILD = "20270102u";
   window.AY_BUILD = BUILD;
   try {
     var url = "index.html?_=" + Date.now();
@@ -27,8 +27,8 @@
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=20270102t">
-<link rel="stylesheet" href="demo.css?v=20270102t">
+<link rel="stylesheet" href="../assets/style.css?v=20270102u">
+<link rel="stylesheet" href="demo.css?v=20270102u">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -237,6 +237,7 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
       <div class="card">
         <b data-t="coach.list"></b>
         <div class="dclients" data-hook="clients"></div>
+        <p class="muted small" style="margin-top:10px"><button class="dlink dlinkbtn" type="button" data-hook="hiddenToggle" hidden></button></p>
       </div>
       <div class="card">
         <b data-t="coach.subs"></b>
@@ -273,6 +274,7 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
         <input class="dinput" type="tel" inputmode="tel" data-hook="invNewPhone">
         <button class="btn btn--block" type="button" data-hook="invCreate" data-t="coach.invCreate"></button>
         <div class="invlist" data-hook="invList"></div>
+        <p class="muted small" style="margin-top:10px"><button class="dlink dlinkbtn" type="button" data-hook="hiddenInvToggle" hidden></button></p>
         <p class="muted small" data-hook="inviteNoMatch" hidden></p>
       </div>
     </div>
@@ -408,10 +410,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20270102t"></script>
-<script src="../assets/assessment.js?v=20270102t"></script>
-<script src="data.js?v=20270102t"></script>
-<script src="data-supabase.js?v=20270102t"></script>
-<script src="demo.js?v=20270102t"></script>
+<script src="supabase-config.js?v=20270102u"></script>
+<script src="../assets/assessment.js?v=20270102u"></script>
+<script src="data.js?v=20270102u"></script>
+<script src="data-supabase.js?v=20270102u"></script>
+<script src="demo.js?v=20270102u"></script>
 </body>
 </html>

@@ -304,3 +304,6 @@ body[data-mode="live"] .dbadge{background:var(--green-soft);color:var(--green)}
   color:#d9534f;background:rgba(217,83,79,.08);border-radius:8px;padding:8px 10px;margin:8px 0 0;
   direction:ltr;text-align:left;word-break:break-word}
 [data-theme="dark"] .dconfirm__raw{color:#ffb4ab;background:rgba(255,143,134,.1)}
+
+/* أزرار لينكات بشكل زرار */
+.dlinkbtn{border:0;background:transparent;font:inherit;font-weight:800;padding:0;cursor:pointer}

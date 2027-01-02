@@ -43,49 +43,49 @@
     <b>AY Nutrition</b>
   </div>
 
-  <h1>مسح العميل: الإصلاح والتشخيص</h1>
-  <p>الأوامر دي بتخلي مسح العميل يشتغل: بتخلي سجلات العميل وصوره وخطته وتقييمه يتمسحوا معاه، وبتسمح للمدرب يمسح، وفي الآخر بتطبع تشخيص.</p>
-  <p class="small muted">شغّل الكل مرة واحدة. لو ظهر أي خطأ بالأحمر، ابعتلي صورته — مش هيكمل الباقي.</p>
+  <h1>تصليح زرار مسح العميل</h1>
+  <p>الأمر ده بيعمل كل حاجة لوحده: بيعرّف دالة المدرب، وبعدين يظبط صلاحيات المسح. مش محتاج أي صفحة تانية تتشغل قبله.</p>
 
   <div class="copybar">
-    <button class="btn" id="copy" type="button">انسخ الأوامر</button>
+    <button class="btn" id="copy" type="button">انسخ الأمر</button>
   </div>
   <p id="copymsg" role="status"></p>
 
   <ol class="sqlsteps small muted">
-    <li>اضغط الزرار اللي فوق.</li>
-    <li>Supabase، SQL Editor، New query، الصق، Run.</li>
-    <li>هتلاقي جدول <b>item / value</b> في الآخر — خد سكرين شوت ليه.</li>
-    <li>ارجع للموقع، Refresh، وجرب تمسح العميل تاني.</li>
+    <li>اضغط "انسخ الأمر".</li>
+    <li>Supabase ← SQL Editor ← New query ← الصق ← Run.</li>
+    <li>في الآخر لازم تشوف <b>clients delete policy</b> قدامها كلام، مش MISSING.</li>
+    <li>ارجع للموقع، Refresh، وجرب تمسح.</li>
   </ol>
 
-  <textarea id="sql" readonly spellcheck="false" aria-label="SQL">-- AY Nutrition - coach delete: fix + diagnosis.
--- Plain statements only. Run the whole thing in Supabase SQL Editor.
--- Safe to run again.
+  <textarea id="sql" readonly spellcheck="false" aria-label="SQL">-- AY Nutrition - make the red bin delete a client for good.
+-- Self-contained: it does not depend on any earlier page.
+-- Paste all of it in Supabase SQL Editor and press Run.
 
--- (1) when a client is deleted, his rows go with him
-alter table public.checkins        drop constraint if exists checkins_client_id_fkey;
-alter table public.checkins        add  constraint checkins_client_id_fkey
-  foreign key (client_id) references public.clients(id) on delete cascade;
+-- (1) the coach check the policies use, created here in case it is missing
+create or replace function public.is_coach()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, auth
+as $$
+  select exists (
+    select 1
+    from public.coaches c
+    join auth.users u on lower(u.email) = lower(c.email)
+    where u.id = auth.uid()
+      and u.email_confirmed_at is not null
+  );
+$$;
 
-alter table public.progress_photos drop constraint if exists progress_photos_client_id_fkey;
-alter table public.progress_photos add  constraint progress_photos_client_id_fkey
-  foreign key (client_id) references public.clients(id) on delete cascade;
+grant execute on function public.is_coach() to anon, authenticated;
 
-alter table public.plans           drop constraint if exists plans_client_id_fkey;
-alter table public.plans           add  constraint plans_client_id_fkey
-  foreign key (client_id) references public.clients(id) on delete cascade;
-
-alter table public.submissions     drop constraint if exists submissions_client_id_fkey;
-alter table public.submissions     add  constraint submissions_client_id_fkey
-  foreign key (client_id) references public.clients(id) on delete cascade;
-
--- (2) the coach is allowed to delete the client row itself
+-- (2) delete policies
 drop policy if exists clients_delete on public.clients;
 create policy clients_delete on public.clients for delete to authenticated
   using (public.is_coach());
 
--- (3) and the rows under him
 drop policy if exists checkins_delete on public.checkins;
 create policy checkins_delete on public.checkins for delete to authenticated
   using (public.is_coach() or client_id = auth.uid());
@@ -102,7 +102,6 @@ drop policy if exists submissions_delete_coach on public.submissions;
 create policy submissions_delete_coach on public.submissions for delete to authenticated
   using (public.is_coach());
 
--- (4) the files in storage
 drop policy if exists photos_obj_delete on storage.objects;
 create policy photos_obj_delete on storage.objects for delete to authenticated
   using (bucket_id = 'progress-photos'
@@ -112,26 +111,18 @@ drop policy if exists assess_obj_delete_coach on storage.objects;
 create policy assess_obj_delete_coach on storage.objects for delete to authenticated
   using (bucket_id = 'assessment-photos' and public.is_coach());
 
--- (5) diagnosis: these rows tell us what the database thinks
+-- (3) result
 select 'clients delete policy' as item,
        coalesce((select qual from pg_policies
                  where schemaname = 'public' and tablename = 'clients' and cmd = 'DELETE'), 'MISSING') as value
 union all
-select 'delete policies',
-       coalesce((select string_agg(tablename || ':' || policyname, ', ' order by tablename)
-                 from pg_policies where schemaname = 'public' and cmd = 'DELETE'), 'MISSING')
+select 'is_coach()', coalesce((select 'ok' from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'public' and p.proname = 'is_coach'), 'MISSING')
 union all
-select 'fkeys pointing at clients',
-       coalesce((select string_agg(conrelid::regclass::text || '=' ||
-                 case confdeltype when 'c' then 'cascade' when 'n' then 'set null' when 'r' then 'restrict' else 'no action' end, ', '
-                 order by conrelid::regclass::text)
-                 from pg_constraint where confrelid = 'public.clients'::regclass and contype = 'f'), 'none')
+select 'coach emails', coalesce((select string_agg(email, ', ') from public.coaches), 'none')
 union all
-select 'is_coach() exists',
-       coalesce((select 'yes' from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-                 where n.nspname = 'public' and p.proname = 'is_coach'), 'MISSING')
-union all
-select 'clients rows', (select count(*)::text from public.clients);</textarea>
+select 'all delete policies', coalesce((select string_agg(tablename || ':' || policyname, ', ' order by tablename)
+        from pg_policies where schemaname = 'public' and cmd = 'DELETE'), 'MISSING');</textarea>
 </div>
 <script>
 (function () {

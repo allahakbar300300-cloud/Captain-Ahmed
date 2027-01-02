@@ -228,6 +228,7 @@ window.AYDataLive = (function () {
       if (patch.age != null) row.age = patch.age === "" ? null : Number(patch.age);
       if (patch.heightCm != null) row.height_cm = patch.heightCm === "" ? null : Number(patch.heightCm);
       if (patch.goal != null) row.goal = patch.goal;
+      if (patch.status != null) row.status = patch.status;
       return sb.from("clients").update(row).eq("id", id).select().then(function (r) {
         check(r);
         return mapClient((r.data || [])[0]);
@@ -351,6 +352,10 @@ window.AYDataLive = (function () {
       return sb.from("invites").update({ label: patch.label, phone: patch.phone }).eq("token", token)
         .then(function (r) { check(r); return true; }).catch(function (e) { throw fail(e); });
     },
+    setInviteRevoked: function (token, val) {
+      return sb.from("invites").update({ revoked: !!val }).eq("token", token).select()
+        .then(function (r) { check(r); return true; }).catch(function (e) { throw fail(e); });
+    },
     revokeInvite: function (token) {
       return sb.from("invites").update({ revoked: true }).eq("token", token)
         .then(function (r) { check(r); return true; })
@@ -459,9 +464,10 @@ window.AYDataLive = (function () {
       }).catch(function (e) { throw fail(e); });
     },
 
-    listClients: function () {
-      return sb.from("clients").select("id,name,age,height_cm,status,created_at,approved")
-        .neq("status", "archived").order("created_at", { ascending: false })
+    listClients: function (includeArchived) {
+      var q0 = sb.from("clients").select("id,name,age,height_cm,status,created_at,approved,phone");
+      if (!includeArchived) q0 = q0.neq("status", "archived");
+      return q0.order("created_at", { ascending: false })
         .then(function (r) {
           check(r);
           var rows = r.data || [];
@@ -475,6 +481,7 @@ window.AYDataLive = (function () {
               var w = arr.map(function (x) { return Number(x.weight_kg); });
               return {
                 id: cl.id, name: cl.name, age: cl.age, approved: cl.approved !== false,
+                phone: cl.phone || "", status: cl.status || "active",
                 heightCm: cl.height_cm != null ? Number(cl.height_cm) : null,
                 currentWeightKg: w.length ? w[w.length - 1] : null,
                 startWeightKg: w.length ? w[0] : null,
