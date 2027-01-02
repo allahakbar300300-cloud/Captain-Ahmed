@@ -381,6 +381,37 @@ window.AYDataLive = (function () {
         .then(function (r) { check(r); return true; })
         .catch(function (e) { throw fail(e); });
     },
+    /* لينك العميل اللي بيدخل منه ويسجل: مربوط بالعميل، ولو مفيش ندوّر برقمه */
+    clientInvite: function (clientId, phone) {
+      var tok = null, ph = phone || "";
+      return sb.from("clients").select("invite_token,phone").eq("id", clientId).maybeSingle()
+        .then(function (r) { if (r && r.data) { tok = r.data.invite_token || null; ph = r.data.phone || ph; } })
+        .catch(function () {})
+        .then(function () {
+          return sb.from("invites").select("token,label,phone,created_at,expires_at,used_at,revoked")
+            .order("created_at", { ascending: false }).limit(200);
+        })
+        .then(function (r) {
+          check(r);
+          var rows = r.data || [];
+          if (tok) {
+            var m = rows.filter(function (x) { return x.token === tok; })[0];
+            if (m) return m;
+          }
+          var d = String(ph || "").replace(/\D/g, "").slice(-9);
+          if (!d) return null;
+          var hit = rows.filter(function (x) {
+            return String(x.phone || "").replace(/\D/g, "").slice(-9) === d;
+          })[0];
+          return hit || null;
+        })
+        .catch(function (e) { throw fail(e); });
+    },
+    linkInviteToClient: function (clientId, token) {
+      return sb.from("clients").update({ invite_token: token }).eq("id", clientId)
+        .then(function (r) { check(r); return true; })
+        .catch(function () { return false; });
+    },
     inviteStatus: function (token) {
       return sb.rpc("invite_status", { t: token })
         .then(function (r) { check(r); return r.data || { valid: false }; })

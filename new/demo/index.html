@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ay-build" content="20270103u">
+<meta name="ay-build" content="20270103v">
 <script>
 /* GitHub Pages بيخزن الصفحه عشر دقايق، فالمتصفح ممكن يفضل على نسخه قديمه.
    السكربت ده بيسأل السيرفر عن رقم النسخه الحالي، ولو مختلف بيعيد التحميل بعنوان جديد
    عشان يجيب الصفحه والملفات الجديده — مرة واحدة لكل نسخه، عشان ميعملش لوب. */
 (function () {
-  var BUILD = "20270103u";
+  var BUILD = "20270103v";
   window.AY_BUILD = BUILD;
   try {
     var url = "index.html?_=" + Date.now();
@@ -27,8 +27,8 @@
 <title>AY Nutrition — نموذج تجريبي</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/logo.png" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=20270103u">
-<link rel="stylesheet" href="demo.css?v=20270103u">
+<link rel="stylesheet" href="../assets/style.css?v=20270103v">
+<link rel="stylesheet" href="demo.css?v=20270103v">
 <script>try{var t=localStorage.getItem('ay-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');
 var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerCase().indexOf('ar')===0?'ar':'en');var H=document.documentElement;H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');}catch(e){}</script>
 </head>
@@ -337,7 +337,27 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
       <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg><span data-t="client.phone"></span></span><b data-hook="cdPhone" dir="ltr">—</b></div>
       <div class="drow drow--ico"><span class="dico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg><span data-t="client.email"></span></span><b data-hook="cdEmail" dir="ltr">—</b></div>
     </div>
-    <div class="card">
+    <div class="card dlinkcard">
+      <b data-t="client.linkTitle"></b>
+      <p class="muted small" data-t="client.linkHint"></p>
+      <input class="dinput dlink__in" type="text" readonly data-hook="clLink" dir="ltr" autocomplete="off" spellcheck="false">
+      <p class="note dlink__st" data-hook="clStatus"></p>
+      <div class="dlink__acts" data-hook="clActs">
+        <button class="btn btn--ghost" type="button" data-hook="clCopy" data-t="client.linkCopy" hidden></button>
+        <button class="btn btn--ghost" type="button" data-hook="clEdit" data-t="client.linkEdit" hidden></button>
+        <button class="btn btn--ghost dlink__del" type="button" data-hook="clDel" data-t="client.linkDel" hidden></button>
+      </div>
+      <div class="dlink__edit" data-hook="clEditBox" hidden>
+        <p class="muted small" data-t="client.linkEditHint"></p>
+        <label class="dlabel" data-t="client.name"></label>
+        <input class="dinput" type="text" data-hook="clName">
+        <label class="dlabel" data-t="client.phone"></label>
+        <input class="dinput" type="tel" inputmode="tel" data-hook="clPhone">
+        <button class="btn btn--block" type="button" data-hook="clSave" data-t="client.save"></button>
+      </div>
+      <button class="btn btn--ghost btn--block" type="button" data-hook="clNew" data-t="client.linkNew" hidden></button>
+      <p class="note" data-hook="clMsg" hidden></p>
+      <div class="dsep"></div>
       <b data-t="client.assessTitle"></b>
       <div class="dsubs" data-hook="cAssess"></div>
     </div>
@@ -485,10 +505,10 @@ var l=localStorage.getItem('ay-lang')||(((navigator.language||'ar')+'').toLowerC
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-config.js?v=20270103u"></script>
-<script src="../assets/assessment.js?v=20270103u"></script>
-<script src="data.js?v=20270103u"></script>
-<script src="data-supabase.js?v=20270103u"></script>
-<script src="demo.js?v=20270103u"></script>
+<script src="supabase-config.js?v=20270103v"></script>
+<script src="../assets/assessment.js?v=20270103v"></script>
+<script src="data.js?v=20270103v"></script>
+<script src="data-supabase.js?v=20270103v"></script>
+<script src="demo.js?v=20270103v"></script>
 </body>
 </html>

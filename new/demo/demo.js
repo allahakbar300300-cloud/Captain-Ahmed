@@ -152,6 +152,27 @@
       "coach.subsHint": "كل تقييم بيوصل بإجاباته وصوره. دوس على أي واحد تشوفه كامل.",
       "sub.deleteAsk": "متأكد إنك عايز تمسح تقييم {name} خالص؟ ده بيمسح إجاباته وصوره.",
       "client.assessTitle": "تقييم العميل",
+      "client.linkTitle": "لينك العميل",
+      "client.linkHint": "ده اللينك اللي العميل بيدخل منه ويسجل بياناته. انسخه وابعتهوله على واتساب.",
+      "client.linkCopy": "نسخ",
+      "client.linkCopied": "اتنسخ",
+      "client.linkEdit": "تعديل",
+      "client.linkDel": "مسح",
+      "client.linkNew": "اعمل لينك جديد",
+      "client.linkReady": "جاهز، مستخدمش",
+      "client.linkUsed": "اتستخدم خلاص ومش هيفتح تاني",
+      "client.linkExpired": "انتهت صلاحيته",
+      "client.linkOff": "موقوف",
+      "client.linkUntil": "لحد {d}",
+      "client.linkNone": "مفيش لينك للعميل ده لسه",
+      "client.linkLoading": "بنقرا اللينك...",
+      "client.linkEditHint": "غيّر الاسم أو الرقم اللي اللينك مقفول عليه، وبعدها احفظ.",
+      "client.linkSaved": "اتحفظ.",
+      "client.linkDeleted": "اللينك اتمسح.",
+      "client.linkCreated": "اتعمل لينك جديد.",
+      "client.linkDelAsk": "تمسح لينك العميل ده؟ اللي معاه اللينك مش هيعرف يسجل بيه.",
+      "client.linkDelYes": "امسح اللينك",
+
       "sub.none": "العميل ده مابعتش تقييم لسه.",
       "sub.openOne": "افتح التقييم",
       "sub.deletedLine": "اتمسح التقييم: {photos} صورة معاه. مش هيرجع تاني.",
@@ -410,6 +431,27 @@
       "coach.subsHint": "Each assessment arrives with its answers and photos. Tap one to open it.",
       "sub.deleteAsk": "Delete this assessment completely? This removes the answers and the photos.",
       "client.assessTitle": "Client assessment",
+      "client.linkTitle": "Client link",
+      "client.linkHint": "This is the link the client opens to come in and record his data. Copy it and send it to him on WhatsApp.",
+      "client.linkCopy": "Copy",
+      "client.linkCopied": "Copied",
+      "client.linkEdit": "Edit",
+      "client.linkDel": "Delete",
+      "client.linkNew": "Make a new link",
+      "client.linkReady": "Ready, not used yet",
+      "client.linkUsed": "Already used, it will not open again",
+      "client.linkExpired": "Expired",
+      "client.linkOff": "Switched off",
+      "client.linkUntil": "until {d}",
+      "client.linkNone": "No link for this client yet",
+      "client.linkLoading": "Reading the link...",
+      "client.linkEditHint": "Change the name or the number the link is locked to, then save.",
+      "client.linkSaved": "Saved.",
+      "client.linkDeleted": "Link deleted.",
+      "client.linkCreated": "New link made.",
+      "client.linkDelAsk": "Delete this client link? Whoever has it will not be able to sign up with it.",
+      "client.linkDelYes": "Delete the link",
+
       "sub.none": "This client has not sent an assessment yet.",
       "sub.openOne": "Open the assessment",
       "sub.deletedLine": "Assessment deleted: {photos} photos went with it. It cannot be undone.",
@@ -2249,6 +2291,140 @@
     }
   }
 
+  /* لينك العميل: بيتقري من الدعوة المربوطة بيه، ولو مفيش ندوّر برقمه */
+  function linkUrl(tok) { return location.origin + location.pathname + "?invite=" + tok; }
+
+  function linkConfirm(host, text, yesText, onYes) {
+    var old = q(".dconfirm--row");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (!host || !host.parentNode) return;
+    var box = document.createElement("div");
+    box.className = "dconfirm dconfirm--row";
+    var p2 = document.createElement("p");
+    p2.className = "small";
+    p2.textContent = text;
+    var yes = document.createElement("button");
+    yes.type = "button"; yes.className = "btn ddanger__go"; yes.textContent = yesText;
+    var no = document.createElement("button");
+    no.type = "button"; no.className = "btn btn--ghost"; no.textContent = S.cancel;
+    no.addEventListener("click", function () { if (box.parentNode) box.parentNode.removeChild(box); });
+    yes.addEventListener("click", function () { yes.disabled = true; no.disabled = true; onYes(box); });
+    var acts = document.createElement("div");
+    acts.className = "invacts";
+    acts.appendChild(yes); acts.appendChild(no);
+    box.appendChild(p2); box.appendChild(acts);
+    host.parentNode.insertBefore(box, host.nextSibling);
+  }
+
+  function renderClientLink(c) {
+    var inp = q('[data-hook="clLink"]');
+    if (!inp) return Promise.resolve();
+    var st = q('[data-hook="clStatus"]'), msg = q('[data-hook="clMsg"]');
+    var copyB = q('[data-hook="clCopy"]'), editB = q('[data-hook="clEdit"]'),
+        delB = q('[data-hook="clDel"]'), newB = q('[data-hook="clNew"]'), saveB = q('[data-hook="clSave"]');
+    var box = q('[data-hook="clEditBox"]'), acts = q('[data-hook="clActs"]');
+    var nEl = q('[data-hook="clName"]'), pEl = q('[data-hook="clPhone"]');
+    var cid = c.id;
+    inp.value = ""; inp.placeholder = S["client.linkLoading"];
+    setText(st, "");
+    if (msg) { msg.hidden = true; msg.textContent = ""; }
+    if (box) box.hidden = true;
+    [copyB, editB, delB, newB].forEach(function (b) { if (b) b.hidden = true; });
+    if (state.mode !== "live" || !state.coach) return Promise.resolve();
+
+    function say(txt) { if (msg) { msg.hidden = false; msg.textContent = txt; } }
+
+    function paint(inv) {
+      state.clientInvite = inv || null;
+      if (!inv) {
+        inp.value = ""; inp.placeholder = S["client.linkNone"];
+        if (newB) newB.hidden = false;
+        return;
+      }
+      var used = !!inv.used_at, exp = new Date(inv.expires_at) < new Date(), off = !!inv.revoked;
+      inp.value = linkUrl(inv.token);
+      if (copyB) copyB.hidden = false;
+      if (editB) editB.hidden = false;
+      if (delB) delB.hidden = false;
+      if (newB) newB.hidden = !(used || exp || off);
+      var word = off ? S["client.linkOff"] : used ? S["client.linkUsed"] : exp ? S["client.linkExpired"] : S["client.linkReady"];
+      setText(st, word + (inv.expires_at ? " · " + S["client.linkUntil"].replace("{d}", dmy(String(inv.expires_at).slice(0, 10))) : ""));
+    }
+
+    function reload() {
+      return window.AYDataLive.clientInvite(cid, c.phone).then(paint, function () { paint(null); });
+    }
+
+    inp.onclick = function () { try { inp.focus(); inp.select(); } catch (e) {} };
+
+    if (copyB) copyB.onclick = function () {
+      var val = inp.value;
+      if (!val) return;
+      var done = function () {
+        copyB.textContent = S["client.linkCopied"];
+        setTimeout(function () { copyB.textContent = S["client.linkCopy"]; }, 1800);
+      };
+      var pick = function () { try { inp.focus(); inp.select(); } catch (e) {} done(); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).then(done, pick);
+        else pick();
+      } catch (e) { pick(); }
+    };
+
+    if (editB) editB.onclick = function () {
+      if (!box) return;
+      var inv = state.clientInvite || {};
+      if (nEl) nEl.value = inv.label || c.name || "";
+      if (pEl) pEl.value = inv.phone || c.phone || "";
+      box.hidden = !box.hidden;
+      if (!box.hidden && nEl) { try { nEl.focus(); } catch (e) {} }
+    };
+
+    if (saveB) saveB.onclick = function () {
+      var inv = state.clientInvite;
+      if (!inv) return;
+      saveB.disabled = true;
+      window.AYDataLive.updateInvite(inv.token, {
+        label: (nEl && nEl.value || "").trim(),
+        phone: (pEl && pEl.value || "").trim()
+      }).then(function () {
+        if (box) box.hidden = true;
+        say(S["client.linkSaved"]);
+        return reload();
+      }, function (err) {
+        say((err && err.message) || S["client.linkSaved"]);
+      }).then(function () { saveB.disabled = false; });
+    };
+
+    if (delB) delB.onclick = function () {
+      var inv = state.clientInvite;
+      if (!inv) return;
+      linkConfirm(acts, S["client.linkDelAsk"], S["client.linkDelYes"], function (b) {
+        window.AYDataLive.deleteInvite(inv.token).then(function () {
+          if (b && b.parentNode) b.parentNode.removeChild(b);
+          window.AYDataLive.linkInviteToClient(cid, null);
+          say(S["client.linkDeleted"]);
+          return reload();
+        }, function (err) { deleteFailed(b, err); });
+      });
+    };
+
+    if (newB) newB.onclick = function () {
+      newB.disabled = true;
+      window.AYDataLive.createInvite(c.name || "", c.phone || "").then(function (row) {
+        if (!row || !row.token) throw new Error("no token");
+        return window.AYDataLive.linkInviteToClient(cid, row.token).then(function () {
+          say(S["client.linkCreated"]);
+          return reload();
+        });
+      }, function (err) {
+        say((err && err.message) || S["client.linkNone"]);
+      }).then(function () { newB.disabled = false; });
+    };
+
+    return reload();
+  }
+
   function renderClient() {
     /* أمان: الشاشة دي بتعرض ملف عميل، فمش بتترسم غير للمدرب */
     if (state.mode === "live" && !state.coach) { location.hash = "home"; return Promise.resolve(); }
@@ -2315,6 +2491,7 @@
       if (aBtn0) aBtn0.title = state.clientAssessId ? S["sub.openOne"] : S["sub.none"];
       var aNote = q('[data-hook="cAssessNote"]');
       if (aNote) { aNote.hidden = true; aNote.textContent = ""; }
+      renderClientLink(c);
       var ahost = q('[data-hook="cAssess"]');
       if (ahost) {
         ahost.innerHTML = "";

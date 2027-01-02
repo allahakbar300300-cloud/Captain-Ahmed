@@ -392,3 +392,12 @@ html[dir="ltr"] .dhello__id{padding-inline-end:146px}
 .dhello__assess:active{transform:scale(.97)}
 [data-theme="dark"] .dhello__assess{color:var(--green)}
 @media(max-width:400px){.dhello__assess{padding:0 11px;font-size:.76rem;gap:5px}.dhello__id{padding-inline-end:96px}html[dir="ltr"] .dhello__id{padding-inline-end:126px}}
+
+/* لينك العميل جوه ملفه: قراية، نسخ، تعديل، مسح */
+.dlink__in{font-size:.82rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:0;text-overflow:ellipsis}
+.dlink__st{margin:8px 0 0}
+.dlink__acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.dlink__acts .btn{flex:1 1 auto;margin:0}
+.dlink__del{color:#b3261e;border-color:#b3261e}
+.dlink__edit{margin-top:10px}
+.dsep{height:1px;background:var(--line);margin:16px 0}
