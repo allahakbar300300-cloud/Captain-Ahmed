@@ -1224,12 +1224,13 @@
       }
       if (labels[i]) {
         var lx = p[0].toFixed(1);
-        var lab = '<text x="' + lx + '" y="' + (H - 20) + '" font-size="10" font-weight="700" fill="currentColor" fill-opacity=".75" text-anchor="middle">' + dm(labels[i]) + "</text>" +
+        var lab = '<text x="' + lx + '" y="' + (H - 20) + '" font-size="11" font-weight="700" fill="currentColor" fill-opacity=".75" text-anchor="middle">' + dm(labels[i]) + "</text>" +
           '<text x="' + lx + '" y="' + (H - 8) + '" font-size="8" fill="currentColor" fill-opacity=".45" text-anchor="middle">' + yr(labels[i]) + "</text>";
         /* التاريخ نفسه زرار: مساحة دوس كبيرة حواليه وحالة ضغط واضحة */
+        var hitW = Math.max(30, Math.min(56, plotW / Math.max(1, arr.length)));
         xlab += onPick
           ? '<g class="clabel" data-i="' + i + '" role="button" tabindex="0" aria-label="' + dmy(labels[i]) + '">' +
-            '<rect class="clabel__hit" x="' + (p[0] - 24).toFixed(1) + '" y="' + (H - 40) + '" width="48" height="36" rx="10" fill="transparent"/>' +
+            '<rect class="clabel__hit" x="' + (p[0] - hitW / 2).toFixed(1) + '" y="' + (H - 44) + '" width="' + hitW.toFixed(1) + '" height="44" rx="11" fill="transparent"/>' +
             lab + "</g>"
           : lab;
       }
