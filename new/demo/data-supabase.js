@@ -363,6 +363,22 @@ window.AYDataLive = (function () {
         .catch(function (e) { throw fail(e); });
     },
 
+    /* مسح تقييم بكل صوره: الصور من المخزن، وبعدها الصف نفسه (صور الجدول بتتمسح معاه) */
+    deleteSubmission: function (id) {
+      if (!id) return Promise.reject(new Error("no id"));
+      var out = { photos: 0, submission: 0 };
+      return sb.from("submission_photos").select("storage_path").eq("submission_id", id).then(function (r) {
+        var paths = ((r && r.data) || []).map(function (x) { return x.storage_path; }).filter(Boolean);
+        out.photos = paths.length;
+        return paths.length ? sb.storage.from("assessment-photos").remove(paths).catch(function () { return null; }) : null;
+      }).then(function () {
+        return sb.from("submissions").delete().eq("id", id).select();
+      }).then(function (r) {
+        out.submission = ((r && r.data) || []).length;
+        return out;
+      }).catch(function (e) { throw fail(e); });
+    },
+
     listSubmissions: function () {
       var cols = "id,created_at,name,phone,lang,status";
       return sb.from("submissions").select(cols + ",client_id")

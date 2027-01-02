@@ -139,6 +139,8 @@
       "coach.noInvites": "لسه مفيش دعوات.",
       "coach.subs": "التقييمات اللي وصلت من الموقع",
       "coach.subsHint": "كل تقييم بيوصل بإجاباته وصوره. دوس على أي واحد تشوفه كامل.",
+      "sub.deleteAsk": "متأكد إنك عايز تمسح تقييم {name} خالص؟ ده بيمسح إجاباته وصوره.",
+      "sub.deletedLine": "اتمسح التقييم: {photos} صورة معاه. مش هيرجع تاني.",
       "sub.photos": "صور التقييم",
       "sub.answers": "الإجابات",
       "sub.empty": "لسه مفيش تقييمات واصلة من الموقع.",
@@ -361,6 +363,8 @@
       "coach.noInvites": "No invites yet.",
       "coach.subs": "Assessments submitted on the site",
       "coach.subsHint": "Each assessment arrives with its answers and photos. Tap one to open it.",
+      "sub.deleteAsk": "Delete this assessment completely? This removes the answers and the photos.",
+      "sub.deletedLine": "Assessment deleted: {photos} photos went with it. It cannot be undone.",
       "sub.photos": "Assessment photos",
       "sub.answers": "Answers",
       "sub.empty": "No assessments have arrived from the site yet.",
@@ -1744,6 +1748,8 @@
       var byId = {};
       (state.clients || []).forEach(function (c) { byId[c.id] = c; });
       state.subs.forEach(function (r) {
+        var wrap = document.createElement("div");
+        wrap.className = "dclientrow";
         var b = document.createElement("button");
         b.type = "button";
         b.className = "dclient";
@@ -1752,7 +1758,17 @@
         b.innerHTML = '<span><span class="dn">' + (r.name || "—") + '</span><br><span class="dm">' + meta + "</span></span>" +
           '<span class="dd">' + dmy(r.created_at) + "</span>";
         b.addEventListener("click", function () { location.hash = "sub/" + r.id; });
-        host.appendChild(b);
+        wrap.appendChild(b);
+        wrap.appendChild(rowActions(null, function () {
+          askDelete(wrap, (r.name || S["coach.subs"]), function (box) {
+            window.AYDataLive.deleteSubmission(r.id).then(function (res) {
+              if (box.parentNode) box.parentNode.removeChild(box);
+              coachNotice(S["sub.deletedLine"].replace("{photos}", (res && res.photos) || 0));
+              renderSubs();
+            }, function () { if (box.parentNode) box.parentNode.removeChild(box); });
+          });
+        }));
+        host.appendChild(wrap);
       });
     }).catch(function () { host.innerHTML = '<p class="muted small">' + S["sub.empty"] + "</p>"; });
   }
