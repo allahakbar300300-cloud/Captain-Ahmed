@@ -78,6 +78,7 @@
       "client.age": "السن",
       "client.height": "الطول (سم)",
       "client.phone": "الموبايل",
+      "client.email": "الإيميل",
       "client.save": "احفظ البيانات",
       "client.saved": "اتحفظت ✓",
       "client.dangerTitle": "حذف العميل",
@@ -326,6 +327,7 @@
       "client.age": "Age",
       "client.height": "Height (cm)",
       "client.phone": "Phone",
+      "client.email": "Email",
       "client.save": "Save details",
       "client.saved": "Saved ✓",
       "client.dangerTitle": "Delete client",
@@ -2238,6 +2240,7 @@
       setText(q('[data-hook="cdAge"]'), c.age != null && c.age !== "" ? c.age + " " + S.years : "—");
       setText(q('[data-hook="cdHeight"]'), c.heightCm != null && c.heightCm !== "" ? c.heightCm + " " + S.cm : "—");
       setText(q('[data-hook="cdPhone"]'), c.phone || "—");
+      setText(q('[data-hook="cdEmail"]'), c.email || "—");
       /* وكل اللي هو سجله تحت: ميه ووزن ونوم يوم بيوم */
       var ent = q('[data-hook="cEntries"]');
       if (ent) {
