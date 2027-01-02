@@ -1797,8 +1797,7 @@
       '<label class="dlabel">' + S["client.phone"] + '</label>' +
       '<input class="dinput" type="tel" inputmode="tel" data-e="phone">' +
       '<div class="invacts"><button type="button" class="btn" data-e="save">' + S["client.save"] + '</button>' +
-      '<button type="button" class="btn btn--ghost" data-e="cancel">' + S.cancel + '</button></div>' +
-      '<p class="note" data-e="msg" hidden></p>';
+      '<button type="button" class="btn btn--ghost" data-e="cancel">' + S.cancel + '</button></div>';
     row.parentNode.insertBefore(box, row.nextSibling);
     box.querySelector('[data-e="name"]').value = r.name || "";
     box.querySelector('[data-e="phone"]').value = r.phone || "";
@@ -1863,7 +1862,8 @@
       '<label class="dlabel">' + S["client.note"] + '</label>' +
       '<input class="dinput" type="text" data-e="note">' +
       '<div class="invacts"><button type="button" class="btn" data-e="save">' + S["client.save"] + '</button>' +
-      '<button type="button" class="btn btn--ghost" data-e="cancel">' + S.cancel + '</button></div>';
+      '<button type="button" class="btn btn--ghost" data-e="cancel">' + S.cancel + '</button></div>' +
+      '<p class="note" data-e="msg" hidden></p>';
     host.parentNode.insertBefore(box, host.nextSibling);
     var rowMl = x.waterMl != null ? x.waterMl : (Number(x.waterCups) || 0) * 250;
     box.querySelector('[data-e="date"]').value = x.date || "";
